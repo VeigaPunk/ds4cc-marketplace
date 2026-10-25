@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Exa.ai — the real deal · DS4CC</title>
 <meta name="description" content="Exa.ai: the research product we actually praise. Titanium CLIs stay no-MCP." />
+<meta property="og:title" content="Exa.ai — the real deal" />
+<meta property="og:description" content="Exa.ai: the research product we actually praise. Titanium CLIs stay no-MCP." />
+<meta property="og:url" content="https://ds4cc.com/exa.html" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#050605" />
+<link rel="canonical" href="https://ds4cc.com/exa.html" />
+<link rel="icon" type="image/svg+xml" href="burnerchrome/favicon.svg" />
 <style>
 @font-face {
   font-family: "JetBrainsMonoNL";
@@ -25,11 +33,6 @@
   font-family: "JetBrainsMonoNL";
   src: url("assets/fonts/JetBrainsMonoNLNerdFontMono-Bold.woff2") format("woff2");
   font-weight: 700; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "JetBrainsMonoNL";
-  src: url("assets/fonts/JetBrainsMonoNLNerdFontMono-ExtraBold.woff2") format("woff2");
-  font-weight: 800; font-style: normal; font-display: swap;
 }
 
 :root {
@@ -66,6 +69,12 @@ a { color: var(--green); text-decoration: none; }
 a:hover { text-decoration: underline; }
 code { color: var(--code); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.skip {
+  position: fixed; top: 8px; left: 8px; z-index: 100;
+  transform: translateY(-160%); padding: 8px 12px;
+  background: var(--green); color: #000; border-radius: 4px;
+}
+.skip:focus { transform: none; }
 
 .page { max-width: 1120px; margin: 0 auto; padding: 0 16px 90px; }
 
@@ -92,22 +101,6 @@ nav {
   padding: 5px 10px; font-size: 0.78rem; border-radius: 4px;
 }
 .nav-cta:hover { background: #51ff0022; text-decoration: none; }
-.nav-toggle {
-  display: none; margin-left: auto;
-  background: #000; color: var(--muted); border: 1px solid var(--border2);
-  border-radius: 4px; padding: 6px 10px; font-family: inherit; font-size: 0.78rem;
-}
-.nav-toggle:hover { color: var(--green); border-color: var(--green); }
-@media (max-width: 720px) {
-  .nav-toggle { display: block; }
-  .nav-links {
-    display: none; width: 100%; flex-direction: column; align-items: flex-start;
-    gap: 8px; padding: 8px 0 4px; border-top: 1px solid var(--rule); margin-top: 6px;
-  }
-  .nav-links.open { display: flex; }
-  .nav-links a { font-size: 0.9rem; padding: 4px 0; }
-  .nav-inner { flex-wrap: wrap; }
-}
 
 /* ---------- shared ---------- */
 .badge {
@@ -343,13 +336,12 @@ ol.gate li b { color: var(--fg); }
 
 /* ---------- footer ---------- */
 footer {
-  margin-top: 44px; color: var(--muted); font-size: 0.78rem;
-  border-top: 1px solid var(--rule); padding-top: 16px; line-height: 1.8;
+  max-width: 820px; margin: 44px auto 0; color: var(--muted); font-size: 0.78rem;
+  border-top: 1px solid var(--rule); padding: 16px 20px 80px; line-height: 1.8;
 }
-footer .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 12px; }
-@media (max-width: 900px) { footer .cols { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { footer .cols { grid-template-columns: 1fr; } }
-footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.8rem; }
+footer .footer-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+footer a { margin-right: 12px; }
+footer strong { color: var(--body); }
 
 /* ---------- reveal ---------- */
 .js .reveal { opacity: 0; transform: translateY(12px); transition: opacity 420ms ease, transform 420ms ease; }
@@ -361,7 +353,7 @@ footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.
 }
 </style>
 <style>
-  .page-exa { max-width: 820px; margin: 0 auto; padding: 48px 20px 80px; }
+  .page-exa { max-width: 820px; margin: 0 auto; padding: 48px 20px 0; }
   .page-exa h1 { font-size: 1.85rem; letter-spacing: -0.03em; margin: 12px 0 8px; }
   .page-exa .lead { color: var(--muted); font-size: 1.05rem; line-height: 1.55; margin-bottom: 28px; }
   .policy-box {
@@ -390,13 +382,13 @@ footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.
     margin: 28px 0 8px; letter-spacing: -0.02em;
   }
 </style>
-  <link rel="canonical" href="https://ds4cc.com/exa" />
 </head>
 <body>
-<nav>
+<a class="skip" href="#content">Skip to content</a>
+<nav aria-label="Primary navigation">
   <div class="nav-inner">
     <a class="brand" href="./"><b>DS4CC</b> <span>// marketplace</span></a>
-    <div class="nav-links" id="navLinks" style="display:flex">
+    <div class="nav-links">
       <a href="./">home</a>
       <a href="./#plugins">plugins</a>
       <a href="./#install">install</a>
@@ -406,7 +398,7 @@ footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.
   </div>
 </nav>
 
-<div class="page-exa">
+<main class="page-exa" id="content">
   <p class="back"><a href="./">← marketplace</a> · separate tab · not a Titanium install path</p>
   <span class="badge">operator praise</span>
   <span class="badge dark">not CLI policy</span>
@@ -479,6 +471,20 @@ footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.
     · Marketplace home: <a href="./">ds4cc.com</a>
     · Anti-patterns: <a href="https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/docs/ANTI-PATTERNS.md">ANTI-PATTERNS.md</a>
   </p>
-</div>
+</main>
+
+<footer>
+  <div class="footer-row">
+    <div>
+      <strong>DS4CC · exa tab</strong><br />
+      Operator praise, not a Titanium install path.
+    </div>
+    <div>
+      <a href="./">marketplace</a>
+      <a href="./bloat.html">bloat</a>
+      <a href="https://exa.ai" target="_blank" rel="noopener">exa.ai ↗</a>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

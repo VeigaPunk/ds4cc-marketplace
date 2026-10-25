@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Bloat we refuse · DS4CC</title>
 <meta name="description" content="Anti-patterns: Honcho, Hermes agent slime, mise, MCP zoos. Operator kills." />
+<meta property="og:title" content="Bloat we refuse — anti-patterns" />
+<meta property="og:description" content="Anti-patterns: Honcho, Hermes agent slime, mise, MCP zoos. Operator kills." />
+<meta property="og:url" content="https://ds4cc.com/bloat.html" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta name="theme-color" content="#050605" />
+<link rel="canonical" href="https://ds4cc.com/bloat.html" />
+<link rel="icon" type="image/svg+xml" href="burnerchrome/favicon.svg" />
 <style>
 @font-face {
   font-family: "JetBrainsMonoNL";
@@ -25,11 +33,6 @@
   font-family: "JetBrainsMonoNL";
   src: url("assets/fonts/JetBrainsMonoNLNerdFontMono-Bold.woff2") format("woff2");
   font-weight: 700; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: "JetBrainsMonoNL";
-  src: url("assets/fonts/JetBrainsMonoNLNerdFontMono-ExtraBold.woff2") format("woff2");
-  font-weight: 800; font-style: normal; font-display: swap;
 }
 
 :root {
@@ -66,8 +69,12 @@ a { color: var(--green); text-decoration: none; }
 a:hover { text-decoration: underline; }
 code { color: var(--code); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-
-.page { max-width: 1120px; margin: 0 auto; padding: 0 16px 90px; }
+.skip {
+  position: fixed; top: 8px; left: 8px; z-index: 100;
+  transform: translateY(-160%); padding: 8px 12px;
+  background: var(--green); color: #000; border-radius: 4px;
+}
+.skip:focus { transform: none; }
 
 /* ---------- nav ---------- */
 nav {
@@ -92,22 +99,6 @@ nav {
   padding: 5px 10px; font-size: 0.78rem; border-radius: 4px;
 }
 .nav-cta:hover { background: #51ff0022; text-decoration: none; }
-.nav-toggle {
-  display: none; margin-left: auto;
-  background: #000; color: var(--muted); border: 1px solid var(--border2);
-  border-radius: 4px; padding: 6px 10px; font-family: inherit; font-size: 0.78rem;
-}
-.nav-toggle:hover { color: var(--green); border-color: var(--green); }
-@media (max-width: 720px) {
-  .nav-toggle { display: block; }
-  .nav-links {
-    display: none; width: 100%; flex-direction: column; align-items: flex-start;
-    gap: 8px; padding: 8px 0 4px; border-top: 1px solid var(--rule); margin-top: 6px;
-  }
-  .nav-links.open { display: flex; }
-  .nav-links a { font-size: 0.9rem; padding: 4px 0; }
-  .nav-inner { flex-wrap: wrap; }
-}
 
 /* ---------- shared ---------- */
 .badge {
@@ -343,13 +334,12 @@ ol.gate li b { color: var(--fg); }
 
 /* ---------- footer ---------- */
 footer {
-  margin-top: 44px; color: var(--muted); font-size: 0.78rem;
-  border-top: 1px solid var(--rule); padding-top: 16px; line-height: 1.8;
+  max-width: 860px; margin: 44px auto 0; color: var(--muted); font-size: 0.78rem;
+  border-top: 1px solid var(--rule); padding: 16px 20px 90px; line-height: 1.8;
 }
-footer .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 12px; }
-@media (max-width: 900px) { footer .cols { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { footer .cols { grid-template-columns: 1fr; } }
-footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.8rem; }
+footer .footer-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+footer a { margin-right: 12px; }
+footer strong { color: var(--body); }
 
 /* ---------- reveal ---------- */
 .js .reveal { opacity: 0; transform: translateY(12px); transition: opacity 420ms ease, transform 420ms ease; }
@@ -361,7 +351,7 @@ footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.
 }
 </style>
 <style>
-  .page-b { max-width: 860px; margin: 0 auto; padding: 48px 20px 90px; }
+  .page-b { max-width: 860px; margin: 0 auto; padding: 48px 20px 0; }
   .page-b h1 { font-size: 1.85rem; letter-spacing: -0.03em; margin: 12px 0 8px; }
   .lead { color: var(--muted); font-size: 1.02rem; line-height: 1.55; margin-bottom: 22px; }
   .roast {
@@ -381,13 +371,13 @@ footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.
     font-size: 0.88rem; color: var(--muted); margin-top: 28px; }
   .ok-note a { color: var(--green); }
 </style>
-  <link rel="canonical" href="https://ds4cc.com/bloat" />
 </head>
 <body>
-<nav>
+<a class="skip" href="#content">Skip to content</a>
+<nav aria-label="Primary navigation">
   <div class="nav-inner">
     <a class="brand" href="./"><b>DS4CC</b> <span>// marketplace</span></a>
-    <div class="nav-links" style="display:flex">
+    <div class="nav-links">
       <a href="./">home</a>
       <a href="./exa.html">exa</a>
       <a href="./bloat.html" style="color:#ff8a8a">bloat</a>
@@ -396,7 +386,7 @@ footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.
   </div>
 </nav>
 
-<div class="page-b">
+<main class="page-b" id="content">
   <p class="back"><a href="./">← marketplace</a> · operator kills · dual of curation</p>
   <span class="badge">anti-patterns</span>
   <span class="badge dark">no MCP on Titanium</span>
@@ -583,6 +573,20 @@ footer b { color: var(--body); display: block; margin-bottom: 4px; font-size: 0.
     <a href="https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/docs/ANTI-PATTERNS.md" target="_blank" rel="noopener">docs/ANTI-PATTERNS.md</a>.
     Titanium stays clean. Curation stays sharp. Bloat stays named.
   </div>
-</div>
+</main>
+
+<footer>
+  <div class="footer-row">
+    <div>
+      <strong>DS4CC · bloat tab</strong><br />
+      Operator kills — dual of curation. Titanium stays clean.
+    </div>
+    <div>
+      <a href="./">marketplace</a>
+      <a href="./exa.html">exa</a>
+      <a href="https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/docs/ANTI-PATTERNS.md" target="_blank" rel="noopener">ANTI-PATTERNS ↗</a>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

@@ -38,11 +38,6 @@ try { localStorage.removeItem('ds4cc-rinnegan'); } catch (_) {}
   src: url("assets/fonts/JetBrainsMonoNLNerdFontMono-Bold.woff2") format("woff2");
   font-weight: 700; font-style: normal; font-display: swap;
 }
-@font-face {
-  font-family: "JetBrainsMonoNL";
-  src: url("assets/fonts/JetBrainsMonoNLNerdFontMono-ExtraBold.woff2") format("woff2");
-  font-weight: 800; font-style: normal; font-display: swap;
-}
 
 :root {
   --bg: #050605;
@@ -85,7 +80,7 @@ code { color: var(--code); }
 }
 .skip:focus { transform: none; }
 
-.page { max-width: 1120px; margin: 0 auto; padding: 0 16px 90px; }
+.page { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 
 /* ---------- nav ---------- */
 nav {
@@ -393,8 +388,8 @@ ol.gate li b { color: var(--fg); }
 
 /* ---------- footer ---------- */
 footer {
-  margin-top: 44px; color: var(--muted); font-size: 0.78rem;
-  border-top: 1px solid var(--rule); padding-top: 16px; line-height: 1.8;
+  max-width: 1120px; margin: 44px auto 0; color: var(--muted); font-size: 0.78rem;
+  border-top: 1px solid var(--rule); padding: 16px 16px 90px; line-height: 1.8;
 }
 footer .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 12px; }
 @media (max-width: 900px) { footer .cols { grid-template-columns: repeat(2, 1fr); } }
@@ -427,6 +422,9 @@ html.rinnegan body {
     var(--bg);
 }
 html.rinnegan .page {
+  max-width: 44rem;
+}
+html.rinnegan footer {
   max-width: 44rem;
   padding-bottom: 120px;
 }
@@ -529,12 +527,12 @@ html.rinnegan ::selection {
   </div>
 </nav>
 
-<div class="page" id="top">
+<main class="page" id="top">
 
   <header class="hero">
     <div>
       <span class="badge">ship-ready distribution</span>
-      <span class="badge badge-count">19 plugins</span>
+      <span class="badge badge-count">20 plugins</span>
       <span class="badge dark badge-count">5 agent CLIs</span>
       <span class="badge dark">rust-validated</span>
       <span class="badge cyan">MIT</span>
@@ -557,7 +555,7 @@ html.rinnegan ::selection {
       <span data-rinnegan-only>The <strong>omp</strong> CLI is the <strong>SS+ tier</strong> — and it keeps getting better, everyday.</span>
     </p>
     <div class="hero-row hero-chips">
-      <span class="chip"><span class="dot"></span> all 19 plugins available</span>
+      <span class="chip"><span class="dot"></span> all 20 plugins available</span>
       <span class="chip amber"><span class="dot"></span> curation-gated</span>
       <span class="chip"><span class="dot"></span> Titanium L3 substrate</span>
       <span class="chip"><span class="dot"></span> Titanium = no MCP</span>
@@ -596,13 +594,13 @@ html.rinnegan ::selection {
     <p class="sub">Live terminal. Few Good CLIs™ · five hosts, one repo. Commands below are the real install paths — outputs are representative.</p>
     <div class="term-wrap">
         <div class="host-tabs" role="tablist" aria-label="agent CLI hosts">
-        <button type="button" class="host-tab active" data-host="grok" role="tab">grok</button>
-        <button type="button" class="host-tab" data-host="codex" role="tab">codex</button>
-        <button type="button" class="host-tab" data-host="kimi" role="tab">kimi</button>
-        <button type="button" class="host-tab" data-host="opencode" role="tab">opencode</button>
-        <button type="button" class="host-tab" data-host="cursor" role="tab">cursor-agent</button>
+        <button type="button" class="host-tab active" data-host="grok" role="tab" id="tab-grok" aria-selected="true" aria-controls="termPanel">grok</button>
+        <button type="button" class="host-tab" data-host="codex" role="tab" id="tab-codex" aria-selected="false" aria-controls="termPanel" tabindex="-1">codex</button>
+        <button type="button" class="host-tab" data-host="kimi" role="tab" id="tab-kimi" aria-selected="false" aria-controls="termPanel" tabindex="-1">kimi</button>
+        <button type="button" class="host-tab" data-host="opencode" role="tab" id="tab-opencode" aria-selected="false" aria-controls="termPanel" tabindex="-1">opencode</button>
+        <button type="button" class="host-tab" data-host="cursor" role="tab" id="tab-cursor" aria-selected="false" aria-controls="termPanel" tabindex="-1">cursor-agent</button>
       </div>
-      <div class="term" aria-live="polite">
+      <div class="term" id="termPanel" role="tabpanel" aria-labelledby="tab-grok" tabindex="0" aria-live="polite">
         <div class="term-bar">
           <span class="sq r"></span><span class="sq a"></span><span class="sq g"></span>
           <span class="title" id="termTitle">ds4cc — grok build</span>
@@ -645,7 +643,7 @@ html.rinnegan ::selection {
     <p class="sub">Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate) and passes the Rust validator. Filter by name, category chips, or capability. Companion OS tools appear under <strong>os tuning</strong>.</p>
     <div class="grid-tools">
       <input class="filter" id="plugFilter" type="search" placeholder="filter plugins… (try: agents, grok, papers, godspeed)" aria-label="filter plugins" />
-      <span class="count" id="plugCount">19 / 19</span>
+      <span class="count" id="plugCount">20 / 20</span>
     </div>
     <div class="cat-chips" id="catChips" role="group" aria-label="filter by category">
       <button type="button" class="cat-chip active" data-cat="all">all</button>
@@ -660,6 +658,7 @@ html.rinnegan ::selection {
       <button type="button" class="cat-chip" data-cat="security">security</button>
       <button type="button" class="cat-chip" data-cat="viz">viz</button>
       <button type="button" class="cat-chip" data-cat="meta">meta</button>
+      <button type="button" class="cat-chip" data-cat="posture">posture</button>
       <button type="button" class="cat-chip" data-cat="os-tuning">os tuning</button>
     </div>
     <div class="plugins" id="plugGrid"></div>
@@ -821,7 +820,7 @@ done</pre>
           <code><span class="p">›</span> https://app.ds4cc.com/mcp</code>
           <button type="button" class="copy-btn" data-copy="https://app.ds4cc.com/mcp">COPY</button>
         </div>
-        <p>Scoped to an explicitly reviewed, read-only tool surface with required annotations and widget CSP/domain metadata. It is <em>not</em> the public 19-plugin marketplace, and this page makes no claim that it is published in the public ChatGPT app directory.</p>
+        <p>Scoped to an explicitly reviewed, read-only tool surface with required annotations and widget CSP/domain metadata. It is <em>not</em> the public 20-plugin marketplace, and this page makes no claim that it is published in the public ChatGPT app directory.</p>
         <div class="kv">
           <span class="ok-chip">read-only</span>
           <span class="ok-chip">reviewed subset</span>
@@ -1014,6 +1013,8 @@ done</pre>
   </section>
 
 
+</main>
+
   <footer>
     <div class="cols">
       <div>
@@ -1057,10 +1058,9 @@ done</pre>
     <p class="note">Disclosure: <a href="https://www.kimi.com/activities/invite/share?scenario=invite&amp;from=share_poster&amp;invitation_code=W6NGNP" target="_blank" rel="sponsored nofollow noopener">the Kimi invite link</a> is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
     <p class="note">Disclosure: <a href="https://opencode.ai/go?ref=GF5DFYD5MJ" target="_blank" rel="sponsored nofollow noopener">the OpenCode link</a> is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
     <p class="note">Disclosure: <a href="https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY" target="_blank" rel="sponsored nofollow noopener">the Alibaba Cloud benefits campaign link</a> (Model Studio / intl benefits, code <code>A927SY</code>) is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
-    <div>DS4CC · VeigaPunk · MIT License · shipped 2026-07-29 · updated 2026-09-26</div>
+    <div>DS4CC · VeigaPunk · MIT License · shipped 2026-07-29 · updated 2026-10-25</div>
     <div>Design language: <a href="https://veigapunk.github.io/horizon-halo-comma-design/" target="_blank" rel="noopener">Horizon Halo</a> — green console, JetBrainsMonoNL Nerd Font.</div>
   </footer>
-</div>
 
 <script src="./rinnegan/catalog.js"></script>
 <script src="./rinnegan/policy.js"></script>
@@ -1267,7 +1267,7 @@ done</pre>
         ["warn", "third-party plugin — trust confirmation shown"],
         ["ok",  "DS4CC bootstrap plugin installed"],
         ["tui", "/plugins marketplace https://ds4cc.com/.kimi-plugin/marketplace.json"],
-        ["ok",  "catalog registered — 19 packaged plugins"],
+        ["ok",  "catalog registered — 20 packaged plugins"],
         ["tui", "/reload"],
         ["out", "skills live as /skill:<name> · commands as /<plugin>:<command>"],
       ],
@@ -1301,6 +1301,7 @@ done</pre>
 
   const termBody = document.getElementById("termBody");
   const termTitle = document.getElementById("termTitle");
+  const termPanel = document.getElementById("termPanel");
   const tabs = Array.from(document.querySelectorAll(".host-tab"));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let playToken = 0;
@@ -1357,14 +1358,32 @@ done</pre>
     termBody.appendChild(idle);
   }
 
-  tabs.forEach((t) => {
-    t.addEventListener("click", () => {
-      tabs.forEach((x) => {
-        x.classList.toggle("active", x === t);
-      });
-      play(t.dataset.host);
+  function selectTab(tab) {
+    tabs.forEach((x) => {
+      const on = x === tab;
+      x.classList.toggle("active", on);
+      x.setAttribute("aria-selected", on ? "true" : "false");
+      x.setAttribute("tabindex", on ? "0" : "-1");
     });
+    if (termPanel) termPanel.setAttribute("aria-labelledby", tab.id);
+    play(tab.dataset.host);
+  }
+  tabs.forEach((t) => {
+    t.addEventListener("click", () => selectTab(t));
   });
+  const tablist = document.querySelector(".host-tabs");
+  if (tablist) {
+    tablist.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i === -1) return;
+      let next = null;
+      if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+      else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (e.key === "Home") next = tabs[0];
+      else if (e.key === "End") next = tabs[tabs.length - 1];
+      if (next) { e.preventDefault(); next.focus(); selectTab(next); }
+    });
+  }
   play("grok");
 
   const io = new IntersectionObserver((entries) => {
