@@ -463,6 +463,9 @@ html.rinnegan #referrals,
 html.rinnegan nav a[href="#modelstudio"],
 html.rinnegan nav a[href="#referrals"],
 html.rinnegan footer .ref-legacy,
+html.rinnegan #ship-ready,
+html.rinnegan .xbgst-ref,
+html.rinnegan a[href="./xbgst.html"],
 html.rinnegan #plugins h2.catalog-h2 {
   display: none !important;
 }
@@ -572,7 +575,7 @@ html.rinnegan ::selection {
       <span class="chip"><span class="dot"></span> Titanium = no MCP</span>
     </div>
     <div class="hero-row">
-      <div class="oneliner">
+      <div class="oneliner xbgst-ref">
         <code><span class="p">$</span> curl -fsSL https://raw.githubusercontent.com/VeigaPunk/grok-marketplace/main/scripts/install-xbgst-codex.sh | bash</code>
         <button type="button" class="copy-btn" data-copy="curl -fsSL https://raw.githubusercontent.com/VeigaPunk/grok-marketplace/main/scripts/install-xbgst-codex.sh | bash">COPY</button>
       </div>
@@ -1054,8 +1057,8 @@ done</pre>
         <b>related stack</b>
         <a href="https://github.com/VeigaPunk/xbrd-spark" target="_blank" rel="noopener">xbrd-spark</a> · sekhmet L3 binary<br/>
         <a href="https://github.com/VeigaPunk/sekhmet-l3" target="_blank" rel="noopener">sekhmet-l3</a> · GATE evidence<br/>
-        <a href="https://github.com/VeigaPunk/grok-marketplace" target="_blank" rel="noopener">grok-marketplace</a> · Grok Build marketplace (xbgst-stack / xbgst-codex)<br/>
-        <a href="https://veigapunk.github.io/xbgst-site/" target="_blank" rel="noopener">xbgst-site</a> · public hub<br/>
+        <span class="xbgst-ref"><a href="https://github.com/VeigaPunk/grok-marketplace" target="_blank" rel="noopener">grok-marketplace</a> · Grok Build marketplace (xbgst-stack / xbgst-codex)<br/></span>
+        <span class="xbgst-ref"><a href="https://veigapunk.github.io/xbgst-site/" target="_blank" rel="noopener">xbgst-site</a> · public hub<br/></span>
         <a href="./omegag/">omegaG</a> · controller product<br/>
         <a href="./omarchy-usage/">omarchy usage</a> · OS tuning / Waybar limits<br/>
         <a href="./gkeep/">gkeep</a> · OS tuning / bar post-it notes<br/>
@@ -1063,7 +1066,7 @@ done</pre>
       </div>
       <div>
         <b>distribution & optional app</b>
-        <a href="./xbgst.html">XBGST for Codex</a> · local-first install<br/>
+        <span class="xbgst-ref"><a href="./xbgst.html">XBGST for Codex</a> · local-first install<br/></span>
         <a href="https://app.ds4cc.com/mcp" target="_blank" rel="noopener">app.ds4cc.com/mcp</a><br/>
         <a href="https://app.ds4cc.com/privacy" target="_blank" rel="noopener">privacy</a> ·
         <a href="https://app.ds4cc.com/terms" target="_blank" rel="noopener">terms</a> ·
@@ -1131,7 +1134,7 @@ done</pre>
   const REPO = "https://github.com/VeigaPunk/ds4cc-marketplace";
   const PLUGINS = [
     { n: "aaronplug", v: "0.4.0", cat: "research", rinnegan: true, d: "Academic paper retrieval across arXiv, Semantic Scholar and Sci-Hub.", c: 'npx @veigapunk/aaron papers search "..."' },
-    { n: "ds4cc", v: "0.3.0", cat: "meta", rinnegan: true, d: "Marketplace meta-plugin — discover/install plugins and run ds4cc/orch mode.", c: "codex plugin marketplace add VeigaPunk/ds4cc-marketplace" },
+    { n: "ds4cc", v: "0.3.0", cat: "meta", d: "Marketplace meta-plugin — discover/install plugins and run ds4cc/orch mode.", c: "codex plugin marketplace add VeigaPunk/ds4cc-marketplace" },
     { n: "godspeed-codex-command", v: "0.2.0", cat: "commands", d: "Command-mode bootstrap & Codex posture controls.", c: "bash ./scripts/install-commands.sh" },
     { n: "godspeed-core", v: "0.2.0", cat: "orchestration", d: "Adaptive execution doctrine & Pareto walk policy for long tasks.", c: 'codex "godspeed: <task>"' },
     { n: "heuer-planning", v: "0.1.0", cat: "skills", rinnegan: true, d: "Standalone Heuer-style structured planning skill (ACH, assumptions, devil's advocate).", c: 'Skill(skill=\"heuer-planning\")' },

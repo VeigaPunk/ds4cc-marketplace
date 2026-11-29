@@ -47,7 +47,7 @@ class RinneganCatalogTests(unittest.TestCase):
             if re.search(r"rinnegan:\s*true", chunk) and not re.search(r'kind:\s*"page"', chunk)
         }
         self.assertEqual(flagged, {
-            "aaronplug", "ds4cc", "heuer-planning", "myagents",
+            "aaronplug", "heuer-planning", "myagents",
             "punk-records-brain", "the-almanacker", "the-kimiraikoner", "the-musketeer",
             "the-netsshark", "the-puppeteer", "sekhmet", "xbrd-gdsp-fknpft",
         })
