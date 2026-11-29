@@ -469,50 +469,7 @@ html.rinnegan #plugins h2.catalog-h2 {
 html:not(.rinnegan) [data-rinnegan-only] {
   display: none !important;
 }
-/* ---------- providers + reference footnotes (rinnegan) ---------- */
-.prov-name a { color: var(--fg); border-bottom: 1px solid var(--green); }
-.prov-name a:hover { color: var(--green); text-decoration: none; }
-.fn-ref { font-size: 0.7em; }
-.footnotes { margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 14px; }
-.footnotes h3 {
-  margin: 0 0 12px; font-size: 0.8rem; color: var(--muted);
-  letter-spacing: 0.08em; text-transform: uppercase;
-}
-.footnote { margin: 0 0 24px; scroll-margin-top: 70px; }
-.footnote > p { margin: 0 0 10px; }
-.fn-scroll { overflow-x: auto; margin: 0 0 10px; }
-table.bench { width: 100%; border-collapse: collapse; background: #121212; font-size: 0.84rem; }
-table.bench th, table.bench td {
-  border: 1px solid #c8c8c8; padding: 9px 14px; text-align: left;
-  white-space: nowrap; color: #c9c9c9;
-}
-table.bench th { color: var(--amber); font-weight: 700; }
-.bars {
-  display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content;
-  gap: 8px 12px; align-items: center; margin: 0 0 12px; font-size: 0.82rem;
-}
-.bars .lbl { color: var(--body); }
-.bars .lbl small { color: var(--muted); font-size: 1em; }
-.bars .bar {
-  display: flex; height: 16px; overflow: hidden;
-  background: var(--panel2); border: 1px solid var(--border); border-radius: 3px;
-}
-.bars .seg, .bars-key .seg { background: var(--green); }
-.bars .seg.soft, .bars-key .seg.soft {
-  background: repeating-linear-gradient(135deg, var(--green-dim) 0 3px, transparent 3px 7px);
-}
-.bars .val { color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bars-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 10px; font-size: 0.78rem; color: var(--muted); }
-.bars-key .seg {
-  display: inline-block; width: 22px; height: 10px; margin-right: 6px;
-  border: 1px solid var(--border2); border-radius: 2px; vertical-align: baseline;
-}
-@media (max-width: 560px) {
-  .bars { grid-template-columns: minmax(0, 1fr) max-content; }
-  .bars .lbl { grid-column: 1 / -1; margin-bottom: -4px; }
-}
-html.rinnegan #providers .note,
-html.rinnegan #providers .bars-key {
+html.rinnegan #providers .note {
   font-size: 0.84rem; line-height: 1.6;
 }
 html.rinnegan header.hero {
@@ -985,87 +942,9 @@ done</pre>
   </section>
 
   <section id="providers" data-rinnegan-only>
-    <h2><span class="idx">09</span>Providers — what the stack runs on</h2>
-    <p class="sub">Three plans carry the rinnegan'd stack today. <strong>DeepSeek V4.1 Flash</strong> is the one model they all serve, so it is the yardstick for speed<sup class="fn-ref"><a href="#fn-1" id="fnref-1">[1]</a></sup> and for what a $10 plan buys<sup class="fn-ref"><a href="#fn-2" id="fnref-2">[2]</a></sup>.</p>
-    <div class="grid-2" style="grid-template-columns:1fr 1fr 1fr">
-      <div class="panel" style="padding:14px 16px; border-color:var(--green)">
-        <div class="kv" style="margin-top:0">
-          <span class="ok-chip">featured</span>
-          <span class="ok-chip">referral</span>
-        </div>
-        <h3 class="prov-name" style="margin-top:8px;font-size:0.95rem"><a href="https://open-design.ai/cloud/r/Jvokm8Omcj0h" target="_blank" rel="sponsored nofollow noopener">Open Design</a></h3>
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.5;margin:0 0 12px">
-          OpenDesign Go: a $10/mo Coding Plan with an API key for any harness. Its AMR endpoint is the fastest DeepSeek V4.1 Flash we measured.
-        </p>
-        <p style="margin:0">
-          <a class="btn solid" href="https://open-design.ai/cloud/r/Jvokm8Omcj0h" target="_blank" rel="sponsored nofollow noopener">OPEN DESIGN →</a>
-        </p>
-        <p class="note" style="margin-top:12px">Disclosure: the Open Design link is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
-      </div>
-      <div class="panel" style="padding:14px 16px">
-        <h3 class="prov-name" style="margin-top:0;font-size:0.95rem"><a href="https://opencode.ai/go" target="_blank" rel="noopener">OpenCode Go</a></h3>
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.5;margin:0 0 12px">
-          $10/mo for open coding models behind one key, metered in 5-hour, weekly and monthly windows.
-        </p>
-        <p style="margin:0">
-          <a class="btn" href="https://opencode.ai/go" target="_blank" rel="noopener">OPENCODE GO →</a>
-        </p>
-      </div>
-      <div class="panel" style="padding:14px 16px">
-        <h3 class="prov-name" style="margin-top:0;font-size:0.95rem"><a href="https://mistral.ai/" target="_blank" rel="noopener">Mistral</a></h3>
-        <p style="color:var(--muted);font-size:0.88rem;line-height:1.5;margin:0 0 12px">
-          Pro at $14.99/mo, or $5.99/mo for verified students. Hosts DeepSeek V4.1 Flash next to its own models.
-        </p>
-        <p style="margin:0">
-          <a class="btn" href="https://mistral.ai/" target="_blank" rel="noopener">MISTRAL →</a>
-        </p>
-      </div>
-    </div>
-    <div class="footnotes">
-      <h3>References</h3>
-      <div class="footnote" id="fn-1">
-        <p><strong>[1] Speed on DeepSeek V4.1 Flash.</strong> <a href="#fnref-1" aria-label="Back to the text">↩</a></p>
-        <div class="fn-scroll">
-          <table class="bench">
-            <thead>
-              <tr><th scope="col">Provider</th><th scope="col">Time to first token</th><th scope="col">Generation speed</th><th scope="col">800-token reply takes</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>AMR</td><td>1.06 s</td><td>~170 tok/s</td><td>~5.7 s</td></tr>
-              <tr><td>OpenCode Go</td><td>1.38 s</td><td>~96 tok/s</td><td>~9.7 s</td></tr>
-              <tr><td>Command Code</td><td>2.19 s</td><td>~102 tok/s</td><td>~10 s</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="note">AMR is Open Design's model API. Measured 2026-11-27 from one workstation: streaming requests, the same ~600-word prompt capped at 800 output tokens, two runs per key (4 AMR, 10 OpenCode Go and 3 Command Code keys), averaged per provider. Generation speed counts the tokens after the first one. A small sample: read it as a rough ranking.</p>
-      </div>
-      <div class="footnote" id="fn-2">
-        <p><strong>[2] What $10 a month buys in DeepSeek V4.1 Flash.</strong> <a href="#fnref-2" aria-label="Back to the text">↩</a></p>
-        <div class="bars">
-          <span class="lbl">OpenCode Go <small>· Go</small></span>
-          <span class="bar"><span class="seg" style="width:36.3%"></span></span>
-          <span class="val">$100</span>
-          <span class="lbl">Command Code <small>· GOAT</small></span>
-          <span class="bar"><span class="seg" style="width:36.3%"></span></span>
-          <span class="val">$100</span>
-          <span class="lbl">Open Design <small>· Go</small></span>
-          <span class="bar"><span class="seg" style="width:43.6%"></span></span>
-          <span class="val">$120</span>
-          <span class="lbl">Mistral <small>· student plan</small></span>
-          <span class="bar"><span class="seg" style="width:9.1%"></span><span class="seg soft" style="width:90.9%"></span></span>
-          <span class="val">$25 + $250</span>
-          <span class="lbl">Mistral <small>· standard plan</small></span>
-          <span class="bar"><span class="seg" style="width:6.2%"></span><span class="seg soft" style="width:61.7%"></span></span>
-          <span class="val">$17 + $170</span>
-        </div>
-        <p class="bars-key">
-          <span><span class="seg"></span>usable with an API key in any harness</span>
-          <span><span class="seg soft"></span>Mistral's Vibe &amp; Studio allowance</span>
-        </p>
-        <p class="note">Dollars of DeepSeek V4.1 Flash usage included per month for every $10 of plan price, at each provider's own metered rate. OpenCode Go (Go), Command Code (GOAT) and Open Design (Go) are $10/mo plans. Mistral is scaled to $10 from the Education plan for verified students ($5.99/mo: $150 Vibe &amp; Studio + $15 API) and from standard Pro ($14.99/mo: $255 + $25.50).</p>
-        <p class="note">From December 1, 2026 Mistral's Vibe &amp; Studio allowance covers Mistral's own apps only; third-party harnesses draw the API allowance. A dollar is also not the same number of tokens everywhere: OpenCode Go and Command Code meter the model at $0.15 in / $0.60 out per 1M tokens off-peak and 2× on weekdays 01–04 and 06–10 UTC, while Mistral meters a flat $0.30 / $1.20. Open Design Go covers $220 on the slower Eco variant. Mistral's split is as reported by subscribers; its public pricing page does not list it. Plan pages checked 2026-11-29.</p>
-      </div>
-    </div>
+    <h2><span class="idx">09</span>Providers</h2>
+    <p class="sub"><a href="https://open-design.ai/cloud/r/Jvokm8Omcj0h" target="_blank" rel="sponsored nofollow noopener">Open Design</a> · <a href="https://opencode.ai/go" target="_blank" rel="noopener">OpenCode Go</a></p>
+    <p class="note">Disclosure: the Open Design link is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
   </section>
 
   <section id="modelstudio" class="reveal">
@@ -1198,7 +1077,7 @@ done</pre>
     <p class="note">Disclosure: <a href="https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY" target="_blank" rel="sponsored nofollow noopener">the Alibaba Cloud benefits campaign link</a> (Model Studio / intl benefits, code <code>A927SY</code>) is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
     </div>
     <div data-rinnegan-only>
-    <p class="note"><b>Providers</b> · cards and references: <a href="#providers">#providers</a></p>
+    <p class="note"><b>Providers</b> · links: <a href="#providers">#providers</a></p>
     <p class="note">Disclosure: <a href="https://open-design.ai/cloud/r/Jvokm8Omcj0h" target="_blank" rel="sponsored nofollow noopener">the Open Design link</a> is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
     </div>
     <div>DS4CC · VeigaPunk · MIT License · shipped 2026-07-29 · updated 2026-11-29</div>
