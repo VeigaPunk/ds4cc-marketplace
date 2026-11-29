@@ -47,7 +47,7 @@ class RinneganCatalogTests(unittest.TestCase):
             if re.search(r"rinnegan:\s*true", chunk) and not re.search(r'kind:\s*"page"', chunk)
         }
         self.assertEqual(flagged, {
-            "aaronplug", "ds4cc", "godspeed-core", "heuer-planning", "myagents",
+            "aaronplug", "ds4cc", "heuer-planning", "myagents",
             "punk-records-brain", "the-almanacker", "the-kimiraikoner", "the-musketeer",
             "the-netsshark", "the-puppeteer", "sekhmet", "xbrd-gdsp-fknpft",
         })
@@ -56,8 +56,11 @@ class RinneganCatalogTests(unittest.TestCase):
 
     def test_generated_wall_is_exactly_the_omp_cli(self):
         records = generated_catalog()
-        # Policy admits exactly the omp CLI wall plus pubstomper (admitted in 542c57c).
-        self.assertEqual([record["n"] for record in records], ["omp", "pubstomper"])
+        # omp CLI wall first, then the repo records. `rea` is listed but not admitted by policy.js.
+        self.assertEqual(
+            [record["n"] for record in records],
+            ["omp", "pubstomper", "rea", "godspeed-directive", "tower-mode", "minerva-app", "search-apk"],
+        )
         record = records[0]
         self.assertIs(record["admitted"], True)
         self.assertIs(record["rinnegan"], True)
