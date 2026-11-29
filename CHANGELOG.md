@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- **Rinnegan hides the Rust validator (2026-11-29):** rinnegan mode drops the `#validator` section, its nav link, the `rust-validated` badge and the catalog blurb's validator claim. Normal mode is unchanged.
 - **Rinnegan wall trimmed (2026-11-29):** `punk-records-brain`, `sekhmet` and `xbrd-gdsp-fknpft` leave the rinnegan wall (normal mode keeps them), and the now-empty `swarm` chip is hidden there. The seasonal `pubstomper` card is retired from `rinnegan/catalog.js` and `policy.js`. The two APK cards (`minerva-app`, `search-apk`) swap the copied `curl` command for a one-click **DOWNLOAD APK** link to the latest GitHub release asset.
 - **Providers trimmed (2026-11-29):** the rinnegan `#providers` section is now two plain links — Open Design (referral, disclosed) and OpenCode Go. Mistral, the speed table and the $10 usage chart are gone, along with their CSS.
 - **Rinnegan drops XBGST and the ds4cc card (2026-11-29):** rinnegan mode hides the `xbgst` nav link, the hero XBGST one-liner and button, `#ship-ready`, and the XBGST footer links; the omp card no longer mentions XBGST. The `ds4cc` meta-plugin card leaves the rinnegan wall (normal mode keeps it).

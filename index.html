@@ -464,6 +464,9 @@ html.rinnegan nav a[href="#modelstudio"],
 html.rinnegan nav a[href="#referrals"],
 html.rinnegan footer .ref-legacy,
 html.rinnegan #ship-ready,
+html.rinnegan #validator,
+html.rinnegan nav a[href="#validator"],
+html.rinnegan .rust-ref,
 html.rinnegan .cat-chip[data-cat="swarm"],
 html.rinnegan .xbgst-ref,
 html.rinnegan a[href="./xbgst.html"],
@@ -549,7 +552,7 @@ html.rinnegan ::selection {
       <span class="badge">ship-ready distribution</span>
       <span class="badge badge-count">20 plugins</span>
       <span class="badge dark badge-count">5 agent CLIs</span>
-      <span class="badge dark">rust-validated</span>
+      <span class="badge dark rust-ref">rust-validated</span>
       <span class="badge cyan">MIT</span>
       <span class="badge" data-rinnegan-only>SS+ CLI — omp</span>
     </div>
@@ -655,7 +658,8 @@ html.rinnegan ::selection {
   <section id="plugins" class="reveal">
     <h2 data-rinnegan-only><span class="idx">02</span>The catalog — curated plugins + the SS+ CLI</h2>
     <h2 class="catalog-h2"><span class="idx">02</span>The catalog — 20 curated plugins</h2>
-    <p class="sub">Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate) and passes the Rust validator. Filter by name, category chips, or capability. Companion OS tools appear under <strong>os tuning</strong>.</p>
+    <p class="sub rust-ref">Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate) and passes the Rust validator. Filter by name, category chips, or capability. Companion OS tools appear under <strong>os tuning</strong>.</p>
+    <p class="sub" data-rinnegan-only>Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate). Filter by name, category chips, or capability.</p>
     <div class="grid-tools">
       <input class="filter" id="plugFilter" type="search" placeholder="filter plugins… (try: agents, grok, papers, godspeed)" aria-label="filter plugins" />
       <span class="count" id="plugCount">20 / 20</span>
