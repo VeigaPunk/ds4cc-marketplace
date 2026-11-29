@@ -464,6 +464,7 @@ html.rinnegan nav a[href="#modelstudio"],
 html.rinnegan nav a[href="#referrals"],
 html.rinnegan footer .ref-legacy,
 html.rinnegan #ship-ready,
+html.rinnegan a[href$="/GROK_PASTE.md"],
 html.rinnegan #validator,
 html.rinnegan nav a[href="#validator"],
 html.rinnegan .rust-ref,
@@ -1124,6 +1125,12 @@ done</pre>
     if (rinneganBtn) {
       rinneganBtn.setAttribute("aria-pressed", on ? "true" : "false");
       if (rinneganLabel) rinneganLabel.textContent = on ? "rinnegan [on]" : "rinnegan [off]";
+    }
+    const plugFilter = document.getElementById("plugFilter");
+    if (plugFilter) {
+      plugFilter.placeholder = on
+        ? "filter plugins… (try: agents, papers, godspeed, android)"
+        : "filter plugins… (try: agents, grok, papers, godspeed)";
     }
   }
   syncRinnegan();

@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- **Rinnegan drops Grok Build and cursor-agent (2026-11-29):** rinnegan mode hides the "Non-CLI Grok chat fallback" hero button and swaps the plugin filter hint so it no longer suggests `grok`; omp stays the only CLI substrate shown there. Normal mode is unchanged.
 - **Rinnegan hides the Rust validator (2026-11-29):** rinnegan mode drops the `#validator` section, its nav link, the `rust-validated` badge and the catalog blurb's validator claim. Normal mode is unchanged.
 - **Rinnegan wall trimmed (2026-11-29):** `punk-records-brain`, `sekhmet` and `xbrd-gdsp-fknpft` leave the rinnegan wall (normal mode keeps them), and the now-empty `swarm` chip is hidden there. The seasonal `pubstomper` card is retired from `rinnegan/catalog.js` and `policy.js`. The two APK cards (`minerva-app`, `search-apk`) swap the copied `curl` command for a one-click **DOWNLOAD APK** link to the latest GitHub release asset.
 - **Providers trimmed (2026-11-29):** the rinnegan `#providers` section is now two plain links — Open Design (referral, disclosed) and OpenCode Go. Mistral, the speed table and the $10 usage chart are gone, along with their CSS.
