@@ -48,8 +48,8 @@ class RinneganCatalogTests(unittest.TestCase):
         }
         self.assertEqual(flagged, {
             "aaronplug", "heuer-planning", "myagents",
-            "punk-records-brain", "the-almanacker", "the-kimiraikoner", "the-musketeer",
-            "the-netsshark", "the-puppeteer", "sekhmet", "xbrd-gdsp-fknpft",
+            "the-almanacker", "the-kimiraikoner", "the-musketeer",
+            "the-netsshark", "the-puppeteer",
         })
         self.assertNotIn("RINNEGAN_HIDE", index_source())
         self.assertIn("record.kind !== \"page\" && record.rinnegan === true", index_source())
@@ -59,7 +59,7 @@ class RinneganCatalogTests(unittest.TestCase):
         # omp CLI wall first, then the repo records. `rea` is listed but not admitted by policy.js.
         self.assertEqual(
             [record["n"] for record in records],
-            ["omp", "pubstomper", "rea", "godspeed-directive", "tower-mode", "minerva-app", "search-apk"],
+            ["omp", "rea", "godspeed-directive", "tower-mode", "minerva-app", "search-apk"],
         )
         record = records[0]
         self.assertIs(record["admitted"], True)

@@ -2,11 +2,10 @@
   "use strict";
   const SPECS = Object.freeze({
     "omp": Object.freeze({ kind: "host-cli", action: "COPY INSTALL" }),
-    "pubstomper": Object.freeze({ kind: "repo", action: "COPY CLONE" }),
     "godspeed-directive": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "tower-mode": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
-    "minerva-app": Object.freeze({ kind: "repo", action: "COPY DOWNLOAD" }),
-    "search-apk": Object.freeze({ kind: "repo", action: "COPY DOWNLOAD" }),
+    "minerva-app": Object.freeze({ kind: "repo", action: "DOWNLOAD APK" }),
+    "search-apk": Object.freeze({ kind: "repo", action: "DOWNLOAD APK" }),
   });
   const AUTHORITIES = Object.freeze({
     "omp": Object.freeze({
@@ -14,12 +13,6 @@
       bootstrap: "upstream-installer",
       localCommand: "omp",
       c: "curl -fsSL https://omp.sh/install | sh",
-    }),
-    "pubstomper": Object.freeze({
-      provenance: "https://github.com/VeigaPunk/pubstomper",
-      bootstrap: "git-clone",
-      localCommand: "bun check.mjs",
-      c: "git clone https://github.com/VeigaPunk/pubstomper.git",
     }),
     "godspeed-directive": Object.freeze({
       provenance: "https://github.com/VeigaPunk/godspeed-directive",
@@ -37,13 +30,13 @@
       provenance: "https://github.com/VeigaPunk/minerva-app",
       bootstrap: "release-apk",
       localCommand: "adb install minerva.apk",
-      c: "curl -fLO https://github.com/VeigaPunk/minerva-app/releases/latest/download/minerva.apk",
+      c: "https://github.com/VeigaPunk/minerva-app/releases/latest/download/minerva.apk",
     }),
     "search-apk": Object.freeze({
       provenance: "https://github.com/VeigaPunk/search-apk",
       bootstrap: "release-apk",
       localCommand: "adb install search-apk.apk",
-      c: "curl -fLO https://github.com/VeigaPunk/search-apk/releases/latest/download/search-apk.apk",
+      c: "https://github.com/VeigaPunk/search-apk/releases/latest/download/search-apk.apk",
     }),
   });
   globalThis.DS4CC_RINNEGAN_ADMIT = (record) => {

@@ -464,6 +464,7 @@ html.rinnegan nav a[href="#modelstudio"],
 html.rinnegan nav a[href="#referrals"],
 html.rinnegan footer .ref-legacy,
 html.rinnegan #ship-ready,
+html.rinnegan .cat-chip[data-cat="swarm"],
 html.rinnegan .xbgst-ref,
 html.rinnegan a[href="./xbgst.html"],
 html.rinnegan #plugins h2.catalog-h2 {
@@ -1142,7 +1143,7 @@ done</pre>
     { n: "myagents", v: "0.2.0", cat: "agents", rinnegan: true, d: "Curated agent profiles for development, review, research, and orchestration.", c: 'codex "Use the executor agent profile for this task"' },
     { n: "mycommands", v: "0.2.0", cat: "commands", d: "Reusable command packs & shell routines, ready to exec.", c: 'codex "Use the installed command pack for this task"' },
     { n: "myskills", v: "0.2.0", cat: "skills", d: "Curated skill inventory & workflow helpers, discoverable in-session.", c: "Open the Codex TUI and use /skills" },
-    { n: "punk-records-brain", v: "0.2.0", cat: "agents", rinnegan: true, d: "Vegapunk-style multi-personality round table: Stella routes satellites, the conversation is the deliverable.", c: 'Skill(skill=\"punk-records-brain\")' },
+    { n: "punk-records-brain", v: "0.2.0", cat: "agents", d: "Vegapunk-style multi-personality round table: Stella routes satellites, the conversation is the deliverable.", c: 'Skill(skill=\"punk-records-brain\")' },
     { n: "spoderman", v: "0.2.0", cat: "security", d: "Attack harness & hook safety research for agent runtimes.", c: "bash ./spoderman validate --hooks" },
     { n: "the-almanacker", v: "0.2.1", cat: "adapters", rinnegan: true, d: "Gemini Notebook / NotebookLM adapter (deep-dive audio, sources, studio).", c: 'almanack create "…" && almanack studio audio deep-dive --length long "…"' },
     { n: "the-kimiraikoner", v: "0.1.0", cat: "adapters", rinnegan: true, d: "Kimi web UI adapter (agent-browser / CDP).", c: "agent-browser session --host kimi" },
@@ -1150,8 +1151,8 @@ done</pre>
     { n: "the-netsshark", v: "0.2.0", cat: "network", rinnegan: true, d: "Empirical DNS, routing, proxy, firewall, MTU, and connectivity audits.", c: 'codex "Use the-netsshark skill"' },
     { n: "the-puppeteer", v: "0.2.1", cat: "adapters", rinnegan: true, d: "ChatGPT web UI bridge — Pro, Chat/Work, tools, fire-and-forget (CDP).", c: 'chitchat --new-chat "..."' },
     { n: "shokunin", v: "0.1.0", cat: "posture", d: "The craft posture: one axis-move per round, per-axis judge verdicts (never scores), strict Pareto admission.", c: "shokunin round on <target>" },
-      { n: "sekhmet", v: "0.1.1", cat: "swarm", rinnegan: true, d: "Always-available Codex Titanium swarm (xbreed L3). Up to 64 concurrent runners.", c: "sekhmet swarm --direct -j 64 --tasks-file tasks.txt" },
-    { n: "xbrd-gdsp-fknpft", v: "8.16.137", cat: "orchestration", rinnegan: true, d: "Multimodel dispatch (xask/xbreed) & benchmark workflows.", c: "cargo build --release && ./target/release/xbreed --help" },
+      { n: "sekhmet", v: "0.1.1", cat: "swarm", d: "Always-available Codex Titanium swarm (xbreed L3). Up to 64 concurrent runners.", c: "sekhmet swarm --direct -j 64 --tasks-file tasks.txt" },
+    { n: "xbrd-gdsp-fknpft", v: "8.16.137", cat: "orchestration", d: "Multimodel dispatch (xask/xbreed) & benchmark workflows.", c: "cargo build --release && ./target/release/xbreed --help" },
     { n: "xbrd-selector", v: "0.1.1", cat: "orchestration", d: "Model/agent selector helpers for xbreed stacks.", c: 'codex \"Use xbrd-selector\"' },
     { n: "omarchy-usage-tray", v: "1.10.0", cat: "os-tuning", kind: "page", d: "Omarchy bar chip for 14 AI usage meters — Codex, Anthropic, Cursor, Grok, Kimi, Devin, Google, and more — read from omp usage.", c: "omarchy plugin add https://github.com/VeigaPunk/omarchy-usage-tray.git --enable", href: "./omarchy-usage/", src: "https://github.com/VeigaPunk/omarchy-usage-tray" },
     { n: "gkeep", v: "1.0.0", cat: "os-tuning", kind: "page", d: "Local post-it notes on the Omarchy bar. Click, paste, save — nothing leaves the machine.", c: "omarchy plugin add https://github.com/VeigaPunk/gkeep.git --enable", href: "./gkeep/", src: "https://github.com/VeigaPunk/gkeep" },
@@ -1192,8 +1193,11 @@ done</pre>
     grid.innerHTML = list.map(p => {
       const isPage = p.kind === "page";
       const isStandalone = RINNEGAN_STANDALONE.includes(p);
+      const isApk = isStandalone && p.bootstrap === "release-apk";
       const srcHref = isPage ? (p.src || p.href || "#") : `${REPO}/tree/main/marketplace/plugins/${encodeURIComponent(p.n)}`;
-      const actions = isStandalone
+      const actions = isApk
+        ? `<a class="btn small solid" href="${esc(p.c)}" download>${esc(p.action)}</a>`
+        : isStandalone
         ? `<button class="btn small" data-copy="${esc(p.c)}">${esc(p.action)}</button>`
         : isPage
           ? `<a class="btn small" href="${esc(p.href || "#")}">OPEN PAGE</a>
@@ -1210,7 +1214,7 @@ done</pre>
           <span class="plug-cat">${esc(p.cat || "tools")}</span>
         </div>
         <p class="plug-desc">${esc(p.d)}</p>
-        <div class="plug-cmd" title="key command">${esc(p.c)}</div>
+        ${isApk ? "" : `<div class="plug-cmd" title="key command">${esc(p.c)}</div>`}
         <div class="plug-foot">
           ${actions}
           ${provenance}
