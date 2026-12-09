@@ -59,7 +59,7 @@ class RinneganCatalogTests(unittest.TestCase):
         # omp CLI wall first, then the repo records. `rea` is listed but not admitted by policy.js.
         self.assertEqual(
             [record["n"] for record in records],
-            ["omp", "rea", "godspeed-directive", "tower-mode", "minerva-app", "search-apk"],
+            ["omp", "rea", "godspeed-directive", "tower-mode", "minerva-app", "search-apk", "allience-frontier-transcription", "allience-frontier-free-tts"],
         )
         record = records[0]
         self.assertIs(record["admitted"], True)

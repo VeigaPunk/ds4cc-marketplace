@@ -6,6 +6,8 @@
     "tower-mode": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "minerva-app": Object.freeze({ kind: "repo", action: "DOWNLOAD APK" }),
     "search-apk": Object.freeze({ kind: "repo", action: "DOWNLOAD APK" }),
+    "allience-frontier-transcription": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
+    "allience-frontier-free-tts": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
   });
   const AUTHORITIES = Object.freeze({
     "omp": Object.freeze({
@@ -37,6 +39,18 @@
       bootstrap: "release-apk",
       localCommand: "adb install search-apk.apk",
       c: "https://github.com/VeigaPunk/search-apk/releases/latest/download/search-apk.apk",
+    }),
+    "allience-frontier-transcription": Object.freeze({
+      provenance: "https://github.com/VeigaPunk/allience-frontier-transcription",
+      bootstrap: "git-clone-installer",
+      localCommand: "aft toggle",
+      c: "git clone https://github.com/VeigaPunk/allience-frontier-transcription.git && cd allience-frontier-transcription && ./install.sh",
+    }),
+    "allience-frontier-free-tts": Object.freeze({
+      provenance: "https://github.com/VeigaPunk/allience-frontier-free-tts",
+      bootstrap: "git-clone-installer",
+      localCommand: "./scripts/chunk-text.sh",
+      c: "git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git && cd allience-frontier-free-tts && ./scripts/chunk-text.sh -h",
     }),
   });
   globalThis.DS4CC_RINNEGAN_ADMIT = (record) => {

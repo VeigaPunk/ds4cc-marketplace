@@ -88,5 +88,35 @@ globalThis.DS4CC_RINNEGAN_CATALOG = Object.freeze([
     "shipped": true,
     "provenance": "https://github.com/VeigaPunk/search-apk",
     "bootstrap": "release-apk"
+  },
+  {
+    "n": "allience-frontier-transcription",
+    "v": "0.1.0",
+    "cat": "os-tuning",
+    "d": "AFT — pipe any media's audio into a virtual microphone on PipeWire/PulseAudio, then restore every live listening stream on stop or EOF.",
+    "c": "git clone https://github.com/VeigaPunk/allience-frontier-transcription.git && cd allience-frontier-transcription && ./install.sh",
+    "localCommand": "aft toggle",
+    "kind": "repo",
+    "action": "COPY INSTALL",
+    "admitted": true,
+    "rinnegan": true,
+    "shipped": true,
+    "provenance": "https://github.com/VeigaPunk/allience-frontier-transcription",
+    "bootstrap": "git-clone-installer"
+  },
+  {
+    "n": "allience-frontier-free-tts",
+    "v": "0.1.0",
+    "cat": "os-tuning",
+    "d": "The reverse direction — give a text file to your ChatGPT dot on a call and have it read aloud, with pacing, tone and language maps.",
+    "c": "git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git && cd allience-frontier-free-tts && ./scripts/chunk-text.sh -h",
+    "localCommand": "./scripts/chunk-text.sh",
+    "kind": "repo",
+    "action": "COPY INSTALL",
+    "admitted": true,
+    "rinnegan": true,
+    "shipped": true,
+    "provenance": "https://github.com/VeigaPunk/allience-frontier-free-tts",
+    "bootstrap": "git-clone-installer"
   }
 ]);

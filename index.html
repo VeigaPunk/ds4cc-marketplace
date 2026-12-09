@@ -721,8 +721,8 @@ html.rinnegan ::selection {
   </section>
 
   <section id="os-tuning" class="reveal">
-    <h2><span class="idx">03b</span>OS tuning — Omarchy bar</h2>
-    <p class="sub">Bar add-ons for Omarchy: live AI usage windows and local post-it notes. Companion products under the <strong>os tuning</strong> catalog filter — not marketplace plugin packages.</p>
+    <h2><span class="idx">03b</span>OS tuning — Omarchy</h2>
+    <p class="sub">Omarchy-side tooling: bar add-ons plus local media and speech plumbing. Companion products under the <strong>os tuning</strong> catalog filter — not marketplace plugin packages.</p>
     <div class="panel" style="padding:14px 16px">
       <h3 style="margin-top:0;font-size:0.95rem">omarchy-usage-tray</h3>
       <p style="color:var(--muted);font-size:0.9rem;line-height:1.5;margin:0 0 12px">
@@ -749,6 +749,32 @@ html.rinnegan ::selection {
       </div>
       <a class="btn solid" href="./gkeep/">OPEN PAGE →</a>
       <a class="btn" href="https://github.com/VeigaPunk/gkeep" target="_blank" rel="noopener">github ↗</a>
+    </div>
+    <div class="panel" style="padding:14px 16px;margin-top:12px">
+      <h3 style="margin-top:0;font-size:0.95rem">allience-frontier-transcription <span class="tag">aft</span></h3>
+      <p style="color:var(--muted);font-size:0.9rem;line-height:1.5;margin:0 0 12px">
+        Any media's audio becomes a virtual microphone on PipeWire or PulseAudio, so any surface that accepts speech input hears it — browser calls, Discord, Whisper, voice agents.
+        <code>aft toggle</code> routes live capture streams, then restores them at stop or EOF.
+      </p>
+      <div class="oneliner" style="margin:8px 0 12px">
+        <code><span class="p">$</span> git clone https://github.com/VeigaPunk/allience-frontier-transcription.git &amp;&amp; cd allience-frontier-transcription &amp;&amp; ./install.sh</code>
+        <button type="button" class="copy-btn" data-copy="git clone https://github.com/VeigaPunk/allience-frontier-transcription.git &amp;&amp; cd allience-frontier-transcription &amp;&amp; ./install.sh">COPY</button>
+      </div>
+      <a class="btn solid" href="https://github.com/VeigaPunk/allience-frontier-transcription" target="_blank" rel="noopener">OPEN PAGE →</a>
+      <a class="btn" href="https://github.com/VeigaPunk/allience-frontier-transcription" target="_blank" rel="noopener">github ↗</a>
+    </div>
+    <div class="panel" style="padding:14px 16px;margin-top:12px">
+      <h3 style="margin-top:0;font-size:0.95rem">allience-frontier-free-tts</h3>
+      <p style="color:var(--muted);font-size:0.9rem;line-height:1.5;margin:0 0 12px">
+        The reverse direction: hand a text file to your ChatGPT dot during a call and ask it to read aloud.
+        Ships pacing and tone prompt maps, a tiered language map, a call-sized chunker, and a Linux call recorder.
+      </p>
+      <div class="oneliner" style="margin:8px 0 12px">
+        <code><span class="p">$</span> git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git</code>
+        <button type="button" class="copy-btn" data-copy="git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git">COPY</button>
+      </div>
+      <a class="btn solid" href="https://github.com/VeigaPunk/allience-frontier-free-tts" target="_blank" rel="noopener">OPEN PAGE →</a>
+      <a class="btn" href="https://github.com/VeigaPunk/allience-frontier-free-tts" target="_blank" rel="noopener">github ↗</a>
     </div>
   </section>
 
@@ -1167,6 +1193,8 @@ done</pre>
     { n: "xbrd-selector", v: "0.1.1", cat: "orchestration", d: "Model/agent selector helpers for xbreed stacks.", c: 'codex \"Use xbrd-selector\"' },
     { n: "omarchy-usage-tray", v: "1.10.0", cat: "os-tuning", kind: "page", d: "Omarchy bar chip for 14 AI usage meters — Codex, Anthropic, Cursor, Grok, Kimi, Devin, Google, and more — read from omp usage.", c: "omarchy plugin add https://github.com/VeigaPunk/omarchy-usage-tray.git --enable", href: "./omarchy-usage/", src: "https://github.com/VeigaPunk/omarchy-usage-tray" },
     { n: "gkeep", v: "1.0.0", cat: "os-tuning", kind: "page", d: "Local post-it notes on the Omarchy bar. Click, paste, save — nothing leaves the machine.", c: "omarchy plugin add https://github.com/VeigaPunk/gkeep.git --enable", href: "./gkeep/", src: "https://github.com/VeigaPunk/gkeep" },
+    { n: "allience-frontier-transcription", v: "0.1.0", cat: "os-tuning", kind: "page", d: "AFT — any media's audio becomes a virtual microphone on PipeWire/PulseAudio, restoring every listening stream when stopped.", c: "git clone https://github.com/VeigaPunk/allience-frontier-transcription.git && cd allience-frontier-transcription && ./install.sh", href: "https://github.com/VeigaPunk/allience-frontier-transcription", src: "https://github.com/VeigaPunk/allience-frontier-transcription" },
+    { n: "allience-frontier-free-tts", v: "0.1.0", cat: "os-tuning", kind: "page", d: "The reverse direction — give a text file to your ChatGPT dot on a call and have it read aloud, with pacing, tone and language maps.", c: "git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git", href: "https://github.com/VeigaPunk/allience-frontier-free-tts", src: "https://github.com/VeigaPunk/allience-frontier-free-tts" },
   ];
 
   const grid = document.getElementById("plugGrid");

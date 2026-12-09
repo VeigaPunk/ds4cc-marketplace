@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- **Alliance frontier tools (OS tuning):** `allience-frontier-transcription` (AFT) and `allience-frontier-free-tts` join `#os-tuning` and the `os-tuning` catalog filter. Both also ship as standalone Rinnegan-wall records with copy-only install commands admitted by `rinnegan/policy.js`. They are local Omarchy/Linux tools, not Quattro bar packages, so the cards use clone/install commands rather than `omarchy plugin add`.
+
 ### Changed
 - **Rinnegan drops Grok Build and cursor-agent (2026-11-29):** rinnegan mode hides the "Non-CLI Grok chat fallback" hero button and swaps the plugin filter hint so it no longer suggests `grok`; omp stays the only CLI substrate shown there. Normal mode is unchanged.
 - **Rinnegan hides the Rust validator (2026-11-29):** rinnegan mode drops the `#validator` section, its nav link, the `rust-validated` badge and the catalog blurb's validator claim. Normal mode is unchanged.
