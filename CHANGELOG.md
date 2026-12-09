@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- **rosebutton (tab):** [ds4cc.com/rosebutton](https://ds4cc.com/rosebutton/) forwards to the rosebutton input inspector, hosted on Cloudflare Pages from the private repo VeigaPunk/rosebutton-site. Nav + footer link and a sitemap entry; not a catalog plugin.
+- **rosebutton (tab):** [ds4cc.com/rosebutton](https://ds4cc.com/rosebutton/) forwards to the rosebutton input inspector at [rosebutton.ds4cc.com](https://rosebutton.ds4cc.com/), hosted on Cloudflare from the private repo VeigaPunk/rosebutton-site. Nav + footer link and a sitemap entry; not a catalog plugin.
 - **Alliance frontier tools (OS tuning):** `allience-frontier-transcription` (AFT) and `allience-frontier-free-tts` join `#os-tuning` and the `os-tuning` catalog filter. Both also ship as standalone Rinnegan-wall records with copy-only install commands admitted by `rinnegan/policy.js`. They are local Omarchy/Linux tools, not Quattro bar packages, so the cards use clone/install commands rather than `omarchy plugin add`.
 
 ### Changed
