@@ -124,14 +124,14 @@ globalThis.DS4CC_RINNEGAN_CATALOG = Object.freeze([
     "v": "0.3.0",
     "cat": "network",
     "d": "Empirical DNS, routing, proxy, firewall, MTU, and connectivity audits — the plugin drives the netsshark-toolkit: baseline snapshot, one hypothesis per probe, path tracing, and a rollback-ready report.",
-    "c": "git clone https://github.com/VeigaPunk/netsshark-toolkit.git && cd netsshark-toolkit",
+    "c": "git clone https://github.com/VeigaPunk/netsshark.git && cd netsshark",
     "localCommand": "codex \"Use the-netsshark skill\"",
     "kind": "repo",
     "action": "COPY INSTALL",
     "admitted": true,
     "rinnegan": true,
     "shipped": true,
-    "provenance": "https://github.com/VeigaPunk/netsshark-toolkit",
+    "provenance": "https://github.com/VeigaPunk/netsshark",
     "bootstrap": "git-clone-installer"
   }
 ]);

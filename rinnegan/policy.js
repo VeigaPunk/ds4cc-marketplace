@@ -54,10 +54,10 @@
       c: "git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git && cd allience-frontier-free-tts && ./scripts/chunk-text.sh -h",
     }),
     "the-netsshark": Object.freeze({
-      provenance: "https://github.com/VeigaPunk/netsshark-toolkit",
+      provenance: "https://github.com/VeigaPunk/netsshark",
       bootstrap: "git-clone-installer",
       localCommand: 'codex "Use the-netsshark skill"',
-      c: "git clone https://github.com/VeigaPunk/netsshark-toolkit.git && cd netsshark-toolkit",
+      c: "git clone https://github.com/VeigaPunk/netsshark.git && cd netsshark",
     }),
   });
   globalThis.DS4CC_RINNEGAN_ADMIT = (record) => {
