@@ -1,12 +1,28 @@
 # omegaG on ds4cc.com
 
-Standalone product site for **omegaG** (formerly DS4CC), served at:
+Product site for **omegaG** (formerly DS4CC), served at:
 
 **https://ds4cc.com/omegag/**
 
-Source of truth: [`vgpnk-holdings-llc/omegaG`](https://github.com/vgpnk-holdings-llc/omegaG) → `website/`.
+| Page | URL |
+|------|-----|
+| Product page — the omp button map, install, specs | https://ds4cc.com/omegag/ |
+| Mapping guide — every button key and action | https://ds4cc.com/omegag/mapping.html |
 
-This directory is a path-hosted copy so the controller product lives on the same domain as the marketplace, next to `exa.html`, `bloat.html`, and `speedrun/`.
+Source of truth: [`VeigaPunk/omegaG`](https://github.com/VeigaPunk/omegaG) → `website/`.
+The mapping guide is generated there from `docs/MAPPING.md`.
+
+**Do not edit this directory by hand.** It is written by the omegaG repository:
+
+```bash
+# in a checkout of VeigaPunk/omegaG
+website/sync-ds4cc.sh /path/to/ds4cc-marketplace/omegag
+```
+
+The script runs the site's accuracy checks, copies the pages and the assets they
+use, adds `<base href="/omegag/">`, rewrites canonical / Open Graph / Twitter
+URLs to ds4cc.com, and deletes files the site no longer ships. `website/tools/`
+never lands here. Both pages are listed in the repository-root `sitemap.xml`.
 
 ## Other surfaces
 
@@ -16,5 +32,3 @@ This directory is a path-hosted copy so the controller product lives on the same
 | GitHub Pages (primary) | https://veigapunk.github.io/omegag-site/ |
 | Org Pages | https://vgpnk-holdings-llc.github.io/omegaG/ |
 | Vercel | https://omegag.vercel.app/ |
-
-Do not put `website/tools/` here. Sync text/assets from `omegaG/website/` and keep `<base href="/omegag/">` plus ds4cc.com OG/canonical tags.
