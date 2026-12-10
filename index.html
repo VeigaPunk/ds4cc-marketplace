@@ -644,15 +644,6 @@ html.rinnegan ::selection {
         <code><span class="p">$</span> curl -fsSL https://omp.sh/install | sh</code>
         <button type="button" class="copy-btn" data-copy="curl -fsSL https://omp.sh/install | sh">COPY</button>
       </div>
-      <p style="margin:0 0 10px">Not a grade we hand out — a gate UFO enforces in Rust: omp is the only substrate whose native handoff (<code>omp-native-v1</code>) the Pareto judge validates; every other CLI is contract-shape-only until its receipts land.</p>
-      <h3 style="margin:0 0 8px;font-size:0.95rem">How UFO runs on omp — natively, not adapted</h3>
-      <ul style="margin:0 0 12px;padding-left:20px">
-        <li><strong>One authority, host transport</strong> — UFO's L1 is omp's own Main; lanes dispatch through OMP <code>task</code> + Agent Hub. No second orchestration runtime, no bridge zoo.</li>
-        <li><strong>Ten seats, fail-closed</strong> — Main, one planner, six proposal lanes (scout, reviewer, critic, connector, sentinel, executor), the executor's depth-2 labrat, and a distiller that runs even when an upstream seat failed. The Rust judge rejects any handoff missing a seat; a failed seat stays in the topology as typed evidence.</li>
-        <li><strong>Hash-bound handoff</strong> — every assignment byte-matches its SHA-256 and carries exactly one terminal <code>| godspeed</code> marker; contract drift mid-round fails the handoff. Only the Rust judge composes and admits proposals.</li>
-        <li><strong>Autonomous model routing</strong> — the <code>chinese_ufo</code> formation pins a route per task class (depth → qwen3.8-max, review/integration → deepseek-v4-pro, mechanical → deepseek-v4-flash) with typed fallback chains. The operator never picks a model per dispatch.</li>
-        <li><strong>Reroute, don't respawn</strong> — a failed lane keeps its identity, prompt, and cached context and takes another local route. Failure is telemetry, never a silent retry or a replacement agent.</li>
-      </ul>
       <p class="note" style="margin:0">The wall is omp today because omp passed the gate first. <strong>Few Good CLIs™</strong> family members get listed here as they earn proper support — upstream authority, shipped record, copy-only action, and a policy that fails closed on anything else. Admission is a record, not a promise.</p>
     </div>
   </section>
