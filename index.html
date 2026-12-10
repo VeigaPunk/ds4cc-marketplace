@@ -1205,7 +1205,7 @@ done</pre>
              <button class="btn small" data-copy="${esc(p.c)}">COPY INSTALL</button>`
           : `<button class="btn small" data-copy="codex plugin add ${esc(p.n)}@ds4cc">COPY INSTALL</button>`;
       const provenance = isStandalone
-        ? `<span class="plug-src">${esc(p.provenance)} · standalone authority</span>`
+        ? `<a class="plug-src" href="${esc(p.provenance)}" target="_blank" rel="noopener">source ↗</a><span class="plug-src"> · standalone authority</span>`
         : `<a class="plug-src" href="${esc(srcHref)}" target="_blank" rel="noopener">source ↗</a>`;
       return `
       <div class="plug">

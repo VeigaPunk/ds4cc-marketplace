@@ -134,7 +134,7 @@ process.stdout.write(JSON.stringify(results));
         self.assertIn('<script src="./rinnegan/catalog.js"></script>', text)
         self.assertIn('<script src="./rinnegan/policy.js"></script>', text)
         self.assertIn('data-copy="${esc(p.c)}"', text)
-        self.assertIn('${esc(p.provenance)} · standalone authority', text)
+        self.assertIn('<a class="plug-src" href="${esc(p.provenance)}" target="_blank" rel="noopener">source ↗</a>', text)
         self.assertIn("const isStandalone = RINNEGAN_STANDALONE.includes(p)", text)
         wall_sources = "\n".join(
             path.read_text(encoding="utf-8")
