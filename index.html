@@ -934,9 +934,6 @@ done</pre>
       <div>
         <h3 style="font-size:0.95rem;margin-top:0">Claim discipline</h3>
         <p>Comparative, compatibility, price, and “full functionality” claims require a dated evidence packet: tested hardware/software, comparison baseline, known limitations, repeatable demo.</p>
-        <div class="callout amber">
-          <strong>Proposed, not advertised:</strong> <em>DS4CC microG</em> stays off the public listing until its parity matrix, demos, latency numbers, and price source land in the repo.
-        </div>
       </div>
     </div>
   </section>
@@ -971,9 +968,6 @@ done</pre>
       <a class="btn solid" href="./omegag/">OPEN OMEGAG →</a>
       <a class="btn" href="https://omegag.vercel.app/" target="_blank" rel="noopener">vercel ↗</a>
       <a class="btn" href="https://veigapunk.github.io/omegag-site/" target="_blank" rel="noopener">pages ↗</a>
-    </div>
-    <div class="callout red" style="margin-top:14px">
-      <strong>Titanium / sekhmet L3:</strong> no MCP policy. Pure namespaced sparks. Do not ship Exa-as-MCP (or any MCP) onto the Titanium host.
     </div>
   </section>
 
@@ -1071,13 +1065,6 @@ done</pre>
   <footer>
     <div class="cols">
       <div>
-        <b>marketplace</b>
-        <a href="https://github.com/VeigaPunk/ds4cc-marketplace" target="_blank" rel="noopener">github repo</a><br/>
-        <a href="https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/README.md" target="_blank" rel="noopener">README</a><br/>
-        <a href="https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/HIGHLIGHTS.md" target="_blank" rel="noopener">technical highlights</a><br/>
-        <a href="https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/CURATION.md" target="_blank" rel="noopener">curation policy</a>
-      </div>
-      <div>
         <b>catalog endpoints</b>
         <span class="few-good-clis">grok · <code>.grok-plugin/marketplace.json</code><br/>
         codex · <code>.agents/plugins/marketplace.json</code><br/>
@@ -1088,24 +1075,11 @@ done</pre>
       </div>
       <div>
         <b>related stack</b>
-        <a href="https://github.com/VeigaPunk/xbrd-spark" target="_blank" rel="noopener">xbrd-spark</a> · sekhmet L3 binary<br/>
-        <a href="https://github.com/VeigaPunk/sekhmet-l3" target="_blank" rel="noopener">sekhmet-l3</a> · GATE evidence<br/>
         <span class="xbgst-ref"><a href="https://github.com/VeigaPunk/grok-marketplace" target="_blank" rel="noopener">grok-marketplace</a> · Grok Build marketplace (xbgst-stack / xbgst-codex)<br/></span>
         <span class="xbgst-ref"><a href="https://veigapunk.github.io/xbgst-site/" target="_blank" rel="noopener">xbgst-site</a> · public hub<br/></span>
         <a href="./omegag/">omegaG</a> · controller product<br/>
         <a href="./omarchy-usage/">omarchy usage</a> · OS tuning / Waybar limits<br/>
         <a href="./gkeep/">gkeep</a> · OS tuning / bar post-it notes<br/>
-        <a href="./rosebutton/">rosebutton</a> · input inspector (keys, pointer, gamepad, DualSense)<br/>
-        <a href="https://github.com/VeigaPunk/xbrd-selector" target="_blank" rel="noopener">xbrd-selector</a>
-      </div>
-      <div>
-        <b>distribution & optional app</b>
-        <span class="xbgst-ref"><a href="./xbgst.html">XBGST for Codex</a> · local-first install<br/></span>
-        <a href="https://app.ds4cc.com/mcp" target="_blank" rel="noopener">app.ds4cc.com/mcp</a><br/>
-        <a href="https://app.ds4cc.com/privacy" target="_blank" rel="noopener">privacy</a> ·
-        <a href="https://app.ds4cc.com/terms" target="_blank" rel="noopener">terms</a> ·
-        <a href="https://app.ds4cc.com/support" target="_blank" rel="noopener">support</a><br/>
-        <a href="https://veigapunk.github.io/horizon-halo-comma-design/" target="_blank" rel="noopener">horizon halo ↗</a>
       </div>
     </div>
     <div class="ref-legacy">
@@ -1187,7 +1161,7 @@ done</pre>
     { n: "the-almanacker", v: "0.2.1", cat: "adapters", rinnegan: true, d: "Gemini Notebook / NotebookLM adapter (deep-dive audio, sources, studio).", c: 'almanack create "…" && almanack studio audio deep-dive --length long "…"' },
     { n: "the-kimiraikoner", v: "0.1.0", cat: "adapters", rinnegan: true, d: "Kimi web UI adapter (agent-browser / CDP).", c: "agent-browser session --host kimi" },
     { n: "the-musketeer", v: "0.3.1", cat: "adapters", rinnegan: true, d: "Grok web UI adapter — Expert/Fast/Heavy, Imagine, Automations (CDP).", c: 'grok-web "…"  # GROK_MODE=Expert' },
-    { n: "the-netsshark", v: "0.2.0", cat: "network", rinnegan: true, d: "Empirical DNS, routing, proxy, firewall, MTU, and connectivity audits.", c: 'codex "Use the-netsshark skill"' },
+    { n: "the-netsshark", v: "0.3.0", cat: "network", d: "Empirical DNS, routing, proxy, firewall, MTU, and connectivity audits — driven by the netsshark-toolkit.", c: 'codex "Use the-netsshark skill"' },
     { n: "the-puppeteer", v: "0.2.1", cat: "adapters", rinnegan: true, d: "ChatGPT web UI bridge — Pro, Chat/Work, tools, fire-and-forget (CDP).", c: 'chitchat --new-chat "..."' },
     { n: "shokunin", v: "0.1.0", cat: "posture", d: "The craft posture: one axis-move per round, per-axis judge verdicts (never scores), strict Pareto admission.", c: "shokunin round on <target>" },
       { n: "sekhmet", v: "0.1.1", cat: "swarm", d: "Always-available Codex Titanium swarm (xbreed L3). Up to 64 concurrent runners.", c: "sekhmet swarm --direct -j 64 --tasks-file tasks.txt" },

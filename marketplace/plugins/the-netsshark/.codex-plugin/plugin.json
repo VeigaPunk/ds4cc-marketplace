@@ -1,17 +1,27 @@
 {
   "name": "the-netsshark",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Empirical network configuration audits with adversarial validation.",
-  "author": { "name": "VeigaPunk" },
+  "author": {
+    "name": "VeigaPunk"
+  },
   "skills": "./skills/",
   "interface": {
     "displayName": "The NetShark",
     "shortDescription": "Audit DNS, routing, proxies, firewalls, and connectivity",
-    "longDescription": "Snapshots network state, runs empirical probes, adversarially validates candidate configuration changes, and returns Pareto-ranked recommendations with rollback steps.",
+    "longDescription": "Drives the netsshark-toolkit: snapshots network state, runs empirical probes, adversarially validates candidate configuration changes, and returns Pareto-ranked recommendations with rollback steps.",
     "developerName": "VeigaPunk",
     "category": "Developer",
-    "capabilities": ["Network Diagnostics", "Configuration Audit", "Security Review"],
-    "defaultPrompt": ["Audit my network configuration.", "Diagnose DNS and routing issues.", "Review proxy and firewall settings."]
+    "capabilities": [
+      "Network Diagnostics",
+      "Configuration Audit",
+      "Security Review"
+    ],
+    "defaultPrompt": [
+      "Audit my network configuration.",
+      "Diagnose DNS and routing issues.",
+      "Review proxy and firewall settings."
+    ]
   },
   "homepage": "https://ds4cc.com",
   "repository": "https://github.com/VeigaPunk/ds4cc-marketplace",

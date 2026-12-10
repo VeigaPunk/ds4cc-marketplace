@@ -8,6 +8,7 @@
     "search-apk": Object.freeze({ kind: "repo", action: "DOWNLOAD APK" }),
     "allience-frontier-transcription": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "allience-frontier-free-tts": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
+    "the-netsshark": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
   });
   const AUTHORITIES = Object.freeze({
     "omp": Object.freeze({
@@ -51,6 +52,12 @@
       bootstrap: "git-clone-installer",
       localCommand: "./scripts/chunk-text.sh",
       c: "git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git && cd allience-frontier-free-tts && ./scripts/chunk-text.sh -h",
+    }),
+    "the-netsshark": Object.freeze({
+      provenance: "https://github.com/VeigaPunk/netsshark-toolkit",
+      bootstrap: "git-clone-installer",
+      localCommand: 'codex "Use the-netsshark skill"',
+      c: "git clone https://github.com/VeigaPunk/netsshark-toolkit.git && cd netsshark-toolkit",
     }),
   });
   globalThis.DS4CC_RINNEGAN_ADMIT = (record) => {
