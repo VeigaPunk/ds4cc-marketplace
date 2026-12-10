@@ -173,10 +173,10 @@
     {
       "id": "the-netsshark",
       "displayName": "The NetShark",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "description": "Empirical network configuration audits with adversarial validation.",
       "homepage": "https://ds4cc.com",
-      "source": "./artifacts/the-netsshark-0.2.0.zip"
+      "source": "./artifacts/the-netsshark-0.3.0.zip"
     },
     {
       "id": "the-puppeteer",
