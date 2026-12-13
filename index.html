@@ -56,6 +56,12 @@ try { localStorage.removeItem('ds4cc-rinnegan'); } catch (_) {}
   --rule: #1a201a;
   --code: #b8f5a0;
   --font: "JetBrainsMonoNL", "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* layout widths — one scale from phone to 21:9 */
+  --reading-width: 47.5rem;
+  --structured-width: 100rem;
+  --workspace-width: 160rem;
+  --page-gutter: clamp(16px, 3vw, 96px);
+  --catalog-gap: clamp(12px, 1vw, 24px);
 }
 
 * { box-sizing: border-box; }
@@ -68,6 +74,7 @@ html, body {
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
 }
+body { overflow-x: hidden; }
 ::selection { background: var(--green); color: #000; }
 a { color: var(--green); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -81,6 +88,24 @@ code { color: var(--code); }
 .skip:focus { transform: none; }
 
 .page { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+/* wide container that opts out of a narrower shell (catalog, dense grids).
+   It sits inside .page, so we break out to the viewport width while keeping
+   the page gutter. Negative margins keep the layout box equal to the visual
+   box, so no extra scrollable overflow is generated. */
+.page .page-wide {
+  --available: min(var(--workspace-width), calc(100vw - var(--page-gutter) * 2));
+  width: var(--available);
+  max-width: none;
+  margin-left: calc((100% - var(--available)) / 2);
+  margin-right: calc((100% - var(--available)) / 2);
+  padding: 0 16px;
+}
+/* fallback when .page-wide is not nested in .page */
+.page-wide {
+  max-width: min(var(--workspace-width), calc(100% - var(--page-gutter) * 2));
+  margin-inline: auto;
+  padding: 0 16px;
+}
 
 /* ---------- nav ---------- */
 nav {
@@ -230,7 +255,7 @@ header.hero { padding: 34px 0 8px; }
   font-weight: 600; letter-spacing: 0.02em; margin: 10px 0 8px;
 }
 .hero h1 em { color: var(--green); font-style: normal; text-shadow: 0 0 16px rgba(81,255,0,0.25); }
-.tagline { color: var(--muted); font-size: 0.95rem; margin: 0 0 18px; max-width: 760px; line-height: 1.55; }
+.tagline { color: var(--muted); font-size: 0.95rem; margin: 0 0 18px; max-width: var(--reading-width); line-height: 1.55; }
 .hero-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0 8px; }
 .oneliner {
   display: flex; align-items: stretch; gap: 0; max-width: 100%;
@@ -315,9 +340,22 @@ header.hero { padding: 34px 0 8px; }
   background: var(--green); color: #000; border-color: var(--green); font-weight: 700;
   box-shadow: 0 0 10px rgba(81,255,0,0.25);
 }
-.plugins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.plugins {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--catalog-gap);
+}
 @media (max-width: 940px) { .plugins { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .plugins { grid-template-columns: 1fr; } }
+/* very wide viewports: larger cards instead of an ever-denser grid */
+@media (min-width: 2560px) {
+  :root { --structured-width: 120rem; --workspace-width: 180rem; }
+  .plugins { grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); }
+}
+@media (min-width: 3440px) {
+  :root { --structured-width: 140rem; --workspace-width: 200rem; }
+  .plugins { grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); }
+}
 .plug {
   background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--border2);
   border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
@@ -342,7 +380,7 @@ header.hero { padding: 34px 0 8px; }
 .plug-cmd {
   font-size: 0.72rem; color: var(--code); background: #080a08;
   border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px;
-  overflow-x: auto; white-space: nowrap; font-family: var(--font);
+  overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-family: var(--font);
 }
 .plug-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .plug-src { margin-left: auto; font-size: 0.74rem; color: var(--muted); }
@@ -421,8 +459,19 @@ html.rinnegan body {
     radial-gradient(circle at 18% 78%, rgba(90, 40, 180, 0.12), transparent 34%),
     var(--bg);
 }
+/* reading mode: prose stays narrow; the catalog breaks out to use the workspace width. */
 html.rinnegan .page {
   max-width: 44rem;
+}
+html.rinnegan #plugins.page-wide {
+  max-width: none;
+}
+/* catalog prose + filter controls keep the reading measure under the wide grid */
+html.rinnegan #plugins .sub,
+html.rinnegan #plugins .grid-tools,
+html.rinnegan #plugins .cat-chips {
+  max-width: 44rem;
+  margin-inline: auto;
 }
 html.rinnegan footer {
   max-width: 44rem;
@@ -649,7 +698,7 @@ html.rinnegan ::selection {
     </div>
   </section>
 
-  <section id="plugins" class="reveal">
+  <section id="plugins" class="page-wide reveal">
     <h2 data-rinnegan-only><span class="idx">02</span>The catalog — curated plugins + the SS+ CLI</h2>
     <h2 class="catalog-h2"><span class="idx">02</span>The catalog — 20 curated plugins</h2>
     <p class="sub rust-ref">Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate) and passes the Rust validator. Filter by name, category chips, or capability. Companion OS tools appear under <strong>os tuning</strong>.</p>

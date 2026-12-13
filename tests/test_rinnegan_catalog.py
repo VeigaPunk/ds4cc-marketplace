@@ -32,10 +32,10 @@ def generated_catalog() -> list[dict]:
 
 
 class RinneganCatalogTests(unittest.TestCase):
-    def test_ordinary_archive_remains_the_exact_19_plugin_catalog(self):
+    def test_ordinary_archive_contains_the_current_20_plugin_catalog(self):
         chunks = plugin_chunks()
         ordinary = [chunk for chunk in chunks if not re.search(r'kind:\s*"page"', chunk)]
-        self.assertEqual(len(ordinary), 19)
+        self.assertEqual(len(ordinary), 20)
         self.assertNotIn("the-leanbuilder", "".join(chunks))
         self.assertNotIn("b00mr-install", "".join(chunks))
         self.assertNotIn("z00mr-install", "".join(chunks))
