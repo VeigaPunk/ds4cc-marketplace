@@ -148,5 +148,20 @@ globalThis.DS4CC_RINNEGAN_CATALOG = Object.freeze([
     "shipped": true,
     "provenance": "https://github.com/VeigaPunk/eurekabutwwkd",
     "bootstrap": "git-clone-installer"
+  },
+  {
+    "n": "omarchy-postits",
+    "v": "latest",
+    "cat": "os-tuning",
+    "d": "Three local post-it widgets for the Omarchy Waybar — gkeep keeps notes, eureka turns a new note into an idea that runs headless in OMP after the next reboot, eurekabutwwkd (Klein Blue) receives each run's exported session link. No sign-in; tested on pre-Quattro Omarchy 3.8.3 only, not a Quattro bar package.",
+    "c": "git clone https://github.com/VeigaPunk/omarchy-postits.git ~/.local/share/omarchy-postits && ~/.local/share/omarchy-postits/install.sh",
+    "localCommand": "gkeep",
+    "kind": "repo",
+    "action": "COPY INSTALL",
+    "admitted": true,
+    "rinnegan": true,
+    "shipped": true,
+    "provenance": "https://github.com/VeigaPunk/omarchy-postits",
+    "bootstrap": "git-clone-installer"
   }
 ]);

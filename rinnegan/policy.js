@@ -10,6 +10,7 @@
     "allience-frontier-free-tts": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "the-netsshark": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "eurekabutwwkd": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
+    "omarchy-postits": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
   });
   const AUTHORITIES = Object.freeze({
     "omp": Object.freeze({
@@ -65,6 +66,12 @@
       bootstrap: "git-clone-installer",
       localCommand: "/skill:eurekabutwwkd",
       c: 'git clone --depth 1 https://github.com/VeigaPunk/eurekabutwwkd.git "$HOME/.agents/skills/eurekabutwwkd"',
+    }),
+    "omarchy-postits": Object.freeze({
+      provenance: "https://github.com/VeigaPunk/omarchy-postits",
+      bootstrap: "git-clone-installer",
+      localCommand: "gkeep",
+      c: "git clone https://github.com/VeigaPunk/omarchy-postits.git ~/.local/share/omarchy-postits && ~/.local/share/omarchy-postits/install.sh",
     }),
   });
   globalThis.DS4CC_RINNEGAN_ADMIT = (record) => {
