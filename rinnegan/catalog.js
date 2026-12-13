@@ -133,5 +133,20 @@ globalThis.DS4CC_RINNEGAN_CATALOG = Object.freeze([
     "shipped": true,
     "provenance": "https://github.com/VeigaPunk/netsshark",
     "bootstrap": "git-clone-installer"
+  },
+  {
+    "n": "eurekabutwwkd",
+    "v": "latest",
+    "cat": "skills",
+    "d": "Data-first skill for ML experiments, data pipelines, and reproducible workflows — inspect the real artifacts, prove one case end to end, then generalize and tune.",
+    "c": "git clone --depth 1 https://github.com/VeigaPunk/eurekabutwwkd.git \"$HOME/.agents/skills/eurekabutwwkd\"",
+    "localCommand": "/skill:eurekabutwwkd",
+    "kind": "repo",
+    "action": "COPY INSTALL",
+    "admitted": true,
+    "rinnegan": true,
+    "shipped": true,
+    "provenance": "https://github.com/VeigaPunk/eurekabutwwkd",
+    "bootstrap": "git-clone-installer"
   }
 ]);

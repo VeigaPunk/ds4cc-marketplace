@@ -9,6 +9,7 @@
     "allience-frontier-transcription": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "allience-frontier-free-tts": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "the-netsshark": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
+    "eurekabutwwkd": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
   });
   const AUTHORITIES = Object.freeze({
     "omp": Object.freeze({
@@ -58,6 +59,12 @@
       bootstrap: "git-clone-installer",
       localCommand: 'codex "Use the-netsshark skill"',
       c: "git clone https://github.com/VeigaPunk/netsshark.git && cd netsshark",
+    }),
+    "eurekabutwwkd": Object.freeze({
+      provenance: "https://github.com/VeigaPunk/eurekabutwwkd",
+      bootstrap: "git-clone-installer",
+      localCommand: "/skill:eurekabutwwkd",
+      c: 'git clone --depth 1 https://github.com/VeigaPunk/eurekabutwwkd.git "$HOME/.agents/skills/eurekabutwwkd"',
     }),
   });
   globalThis.DS4CC_RINNEGAN_ADMIT = (record) => {

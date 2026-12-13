@@ -5,6 +5,7 @@
 ### Added
 - **rosebutton (tab):** [ds4cc.com/rosebutton](https://ds4cc.com/rosebutton/) forwards to the rosebutton input inspector at [rosebutton.ds4cc.com](https://rosebutton.ds4cc.com/), hosted on Cloudflare from the private repo VeigaPunk/rosebutton-site. Nav + footer link and a sitemap entry; not a catalog plugin.
 - **Alliance frontier tools (OS tuning):** `allience-frontier-transcription` (AFT) and `allience-frontier-free-tts` join `#os-tuning` and the `os-tuning` catalog filter. Both also ship as standalone Rinnegan-wall records with copy-only install commands admitted by `rinnegan/policy.js`. They are local Omarchy/Linux tools, not Quattro bar packages, so the cards use clone/install commands rather than `omarchy plugin add`.
+- **eurekabutwwkd (skills):** a data-first skill for ML experiments, data pipelines, and reproducible workflows — inspect the real artifacts, prove one case end to end, then generalize and tune. Rinnegan-wall record only (`cat: skills`, copy-only clone into `$HOME/.agents/skills/eurekabutwwkd`, `/skill:eurekabutwwkd`), admitted by `rinnegan/policy.js`. Not a catalog plugin, not in the Kimi bundle, and normal mode is unchanged.
 
 ### Changed
 - **Rinnegan drops Grok Build and cursor-agent (2026-11-29):** rinnegan mode hides the "Non-CLI Grok chat fallback" hero button and swaps the plugin filter hint so it no longer suggests `grok`; omp stays the only CLI substrate shown there. Normal mode is unchanged.
