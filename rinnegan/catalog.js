@@ -120,6 +120,21 @@ globalThis.DS4CC_RINNEGAN_CATALOG = Object.freeze([
     "bootstrap": "git-clone-installer"
   },
   {
+    "n": "allience-frontier-dlp",
+    "v": "0.1.0",
+    "cat": "os-tuning",
+    "d": "AFD — the reverse of AFT: record what any application plays on PipeWire/PulseAudio, losslessly, with its real channel layout (stereo, 5.1, 7.1), silence trimmed and a per-channel JSON manifest; routing restored on stop, also after a crash.",
+    "c": "git clone https://github.com/VeigaPunk/allience-frontier-dlp.git && cd allience-frontier-dlp && ./install.sh",
+    "localCommand": "afd toggle",
+    "kind": "repo",
+    "action": "COPY INSTALL",
+    "admitted": true,
+    "rinnegan": true,
+    "shipped": true,
+    "provenance": "https://github.com/VeigaPunk/allience-frontier-dlp",
+    "bootstrap": "git-clone-installer"
+  },
+  {
     "n": "the-netsshark",
     "v": "0.3.0",
     "cat": "network",

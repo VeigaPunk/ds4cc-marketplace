@@ -8,6 +8,7 @@
     "search-apk": Object.freeze({ kind: "repo", action: "DOWNLOAD APK" }),
     "allience-frontier-transcription": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "allience-frontier-free-tts": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
+    "allience-frontier-dlp": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "the-netsshark": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "eurekabutwwkd": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "omarchy-postits": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
@@ -54,6 +55,12 @@
       bootstrap: "git-clone-installer",
       localCommand: "./scripts/chunk-text.sh",
       c: "git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git && cd allience-frontier-free-tts && ./scripts/chunk-text.sh -h",
+    }),
+    "allience-frontier-dlp": Object.freeze({
+      provenance: "https://github.com/VeigaPunk/allience-frontier-dlp",
+      bootstrap: "git-clone-installer",
+      localCommand: "afd toggle",
+      c: "git clone https://github.com/VeigaPunk/allience-frontier-dlp.git && cd allience-frontier-dlp && ./install.sh",
     }),
     "the-netsshark": Object.freeze({
       provenance: "https://github.com/VeigaPunk/netsshark",
