@@ -16,6 +16,13 @@
 document.documentElement.classList.add('js');
 // rinnegan reading mode is always off on load; it is never persisted.
 try { localStorage.removeItem('ds4cc-rinnegan'); } catch (_) {}
+// ?lang=zh-CN: start fetching the Chinese text now; the page script applies it.
+if (/^zh(-cn)?$/i.test(new URLSearchParams(location.search).get('lang') || '')) {
+  var localeLink = document.createElement('link');
+  localeLink.rel = 'preload'; localeLink.as = 'fetch'; localeLink.crossOrigin = 'anonymous';
+  localeLink.href = './locales/zh-CN.json';
+  document.head.appendChild(localeLink);
+}
 </script>
 <style>
 @font-face {
@@ -118,12 +125,12 @@ nav {
   max-width: 1120px; margin: 0 auto; padding: 10px 16px;
   display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
 }
-.brand { font-weight: 700; letter-spacing: 0.06em; font-size: 0.95rem; color: var(--fg); text-decoration: none; }
+.brand { font-weight: 700; letter-spacing: 0.06em; font-size: 0.95rem; line-height: 1.38; color: var(--fg); text-decoration: none; }
 .brand:hover { text-decoration: none; }
 .brand b { color: var(--green); text-shadow: 0 0 12px rgba(81,255,0,0.35); }
 .brand span { color: var(--muted); font-weight: 400; }
 .nav-links { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; align-items: center; }
-.nav-links a { color: var(--muted); font-size: 0.8rem; letter-spacing: 0.04em; }
+.nav-links a { color: var(--muted); font-size: 0.8rem; line-height: 1.33; letter-spacing: 0.04em; }
 .nav-links a:hover { color: var(--green); text-decoration: none; }
 .nav-cta {
   background: #000; color: var(--green); border: 1px solid var(--green);
@@ -135,7 +142,7 @@ nav {
   background: #000; color: var(--muted); border: 1px solid var(--border2);
   padding: 5px 10px; font-family: inherit; font-size: 0.74rem;
   letter-spacing: 0.04em; border-radius: 4px; cursor: pointer;
-  margin-left: 4px; flex: none;
+  flex: none; min-height: 28px; line-height: 1.33;
 }
 .rinnegan-btn:hover { color: #c9a0ff; border-color: #7b4dff; text-decoration: none; }
 .rinnegan-btn .eye {
@@ -152,14 +159,43 @@ html.rinnegan .rinnegan-btn {
   box-shadow: 0 0 14px rgba(123, 77, 255, 0.28);
 }
 html.rinnegan .rinnegan-btn .eye { color: #c9a0ff; }
+/* rinnegan + English / 中文 travel together; the switch is one segmented control in the same
+   console look and height as rinnegan. Line heights are set so CJK fallback glyphs do not
+   change the nav's height when the language changes. */
+.nav-tools { display: flex; align-items: center; gap: 10px; flex: none; margin-left: 4px; }
+.lang-switch {
+  display: inline-flex; flex: none; min-height: 28px;
+  background: #000; border: 1px solid var(--border2); border-radius: 4px; overflow: hidden;
+}
+html:not(.js) .lang-switch { display: none; }
+.lang-switch button {
+  display: inline-flex; align-items: center;
+  background: transparent; color: var(--muted); border: 0;
+  padding: 5px 9px; font-family: inherit; font-size: 0.74rem; line-height: 1.33;
+  letter-spacing: 0.04em; cursor: pointer;
+}
+.lang-switch button + button { border-left: 1px solid var(--border2); }
+.lang-switch button:hover { color: var(--green); }
+.lang-switch button[aria-pressed="true"] { color: var(--green); background: #51ff001a; font-weight: 700; }
+.lang-switch button:focus-visible { outline-offset: -2px; }
 @media (max-width: 720px) {
-  .rinnegan-btn { margin-left: auto; }
+  .nav-tools { margin-left: auto; }
   .nav-toggle { margin-left: 8px; }
 }
+/* Narrow screens: brand + menu on the first row, rinnegan + language on the second. */
+@media (max-width: 620px) {
+  .nav-toggle { order: 1; margin-left: auto; }
+  .nav-tools { order: 2; margin-left: 0; flex: 0 0 100%; }
+  .nav-links { order: 3; }
+}
+/* Chinese text: strict punctuation breaks; CJK glyphs come from the system fallback font.
+   "：<code>…" has no break opportunity, so long code may wrap inside itself. */
+html[lang="zh-CN"] body { line-break: strict; overflow-wrap: break-word; }
+html[lang="zh-CN"] h1, html[lang="zh-CN"] h2 { text-wrap: balance; }
 .nav-toggle {
   display: none; margin-left: auto;
   background: #000; color: var(--muted); border: 1px solid var(--border2);
-  border-radius: 4px; padding: 6px 10px; font-family: inherit; font-size: 0.78rem;
+  border-radius: 4px; padding: 6px 10px; font-family: inherit; font-size: 0.78rem; line-height: 1.36;
 }
 .nav-toggle:hover { color: var(--green); border-color: var(--green); }
 @media (max-width: 720px) {
@@ -579,11 +615,17 @@ html.rinnegan ::selection {
 <nav>
   <div class="nav-inner">
     <a class="brand" href="#top"><b>DS4CC</b> <span>// marketplace</span></a>
-    <button type="button" class="rinnegan-btn" id="rinneganBtn" aria-pressed="false" title="Toggle reading mode">
-      <span class="eye" aria-hidden="true"></span>
-      <span class="rinnegan-label">rinnegan [off]</span>
-    </button>
-    <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">menu</button>
+    <div class="nav-tools">
+      <button type="button" class="rinnegan-btn" id="rinneganBtn" aria-pressed="false" title="Toggle reading mode" data-i18n="script">
+        <span class="eye" aria-hidden="true"></span>
+        <span class="rinnegan-label">rinnegan [off]</span>
+      </button>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language" data-i18n="script">
+        <button type="button" data-lang="en" lang="en" translate="no" aria-pressed="true">English</button>
+        <button type="button" data-lang="zh-CN" lang="zh-CN" translate="no" aria-pressed="false">中文</button>
+      </div>
+    </div>
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" data-i18n="script">menu</button>
     <div class="nav-links" id="navLinks">
       <a href="./xbgst.html">xbgst</a>
       <a href="#demo">demo</a>
@@ -687,7 +729,7 @@ html.rinnegan ::selection {
         <button type="button" class="host-tab" data-host="cursor" role="tab" id="tab-cursor" aria-selected="false" aria-controls="termPanel" tabindex="-1">cursor-agent</button>
       </div>
       <div class="term" id="termPanel" role="tabpanel" aria-labelledby="tab-grok" tabindex="0" aria-live="polite">
-        <div class="term-bar">
+        <div class="term-bar" data-i18n="script">
           <span class="sq r"></span><span class="sq a"></span><span class="sq g"></span>
           <span class="title" id="termTitle">ds4cc — grok build</span>
         </div>
@@ -720,7 +762,7 @@ html.rinnegan ::selection {
     <p class="sub rust-ref">Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate) and passes the Rust validator. Filter by name, category chips, or capability. Companion OS tools appear under <strong>os tuning</strong>.</p>
     <p class="sub" data-rinnegan-only>Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate). Filter by name, category chips, or capability.</p>
     <div class="grid-tools">
-      <input class="filter" id="plugFilter" type="search" placeholder="filter plugins… (try: agents, grok, papers, godspeed)" aria-label="filter plugins" />
+      <input class="filter" id="plugFilter" type="search" placeholder="filter plugins… (try: agents, grok, papers, godspeed)" aria-label="filter plugins" data-i18n="script" />
       <span class="count" id="plugCount">20 / 20</span>
     </div>
     <div class="cat-chips" id="catChips" role="group" aria-label="filter by category">
@@ -1188,21 +1230,143 @@ done</pre>
 (function () {
   "use strict";
 
+  // ---- language: the page's own text is English; locales/zh-CN.json carries Chinese ----
+  // Each locale entry pairs the English `original` with its `text`. A unit is an element whose
+  // descendants are all inline tags and that has letters outside <code>; its key is its
+  // innerHTML with whitespace runs collapsed. An entry whose original no longer matches the
+  // page matches nothing, so that element stays English. Elements marked data-i18n="script"
+  // get their words from t() below; code, commands, terminal output and ASCII art stay English.
+  const ZH = {
+    "rinnegan [on]": "rinnegan [开]",
+    "rinnegan [off]": "rinnegan [关]",
+    "Toggle reading mode": "切换阅读模式",
+    "menu": "菜单",
+    "close": "关闭",
+    "Toggle navigation": "切换导航",
+    "Language": "语言",
+    "filter plugins": "筛选插件",
+    "filter plugins… (try: agents, papers, godspeed, android)": "筛选插件…（试试：agents、papers、godspeed、android）",
+    "filter plugins… (try: agents, grok, papers, godspeed)": "筛选插件…（试试：agents、grok、papers、godspeed）",
+    "COPIED": "已复制",
+  };
+  const LANG_QUERY = /^zh(-cn)?$/i;
+  let lang = "en";
+  let locale = null;
+  function t(s) { return (lang === "zh-CN" && ZH[s]) || s; }
+
+  const INLINE = new Set(["A","ABBR","B","BR","CODE","EM","I","KBD","MARK","S","SMALL","SPAN","STRONG","SUB","SUP","TIME","U","WBR"]);
+  // a copy button showing COPIED is mid-flash: its resting label is not a unit until it returns
+  const SKIP = "script,style,pre,textarea,svg,.ascii,[translate=no],[data-i18n=script],[data-copy].done,.plug-cmd,.term-body,code";
+  const ATTR_SEL = "[placeholder],[title],[aria-label],meta[name=description],meta[property^='og:']";
+  const ATTRS = ["placeholder", "title", "aria-label", "content"];
+  const norm = (s) => s.replace(/\s+/g, " ").trim();
+  function hasLetters(el) {
+    let text = "";
+    (function walk(n) { for (const c of n.childNodes) { if (c.nodeType === 3) text += c.data; else if (c.nodeType === 1 && c.tagName !== "CODE") walk(c); } })(el);
+    return /[A-Za-z]/.test(text);
+  }
+  function inlineOnly(el) {
+    for (const d of el.getElementsByTagName("*")) if (!INLINE.has(d.tagName)) return false;
+    return true;
+  }
+  function textUnits(el, out) {
+    if (el.matches(SKIP)) return out;
+    if (el !== document.body && inlineOnly(el) && hasLetters(el)) out.push(el);
+    else for (const c of el.children) textUnits(c, out);
+    return out;
+  }
+  function attrUnits(root, out) {
+    const els = root.querySelectorAll(ATTR_SEL);
+    for (const el of root.matches && root.matches(ATTR_SEL) ? [root, ...els] : els) {
+      if (el.tagName !== "META" && el.closest(SKIP)) continue;
+      for (const a of ATTRS) {
+        const v = el.getAttribute(a);
+        if (v && /[A-Za-z]{2}/.test(v) && !/^https?:/.test(v) && (a !== "content" || el.tagName === "META")) out.push([el, a, v]);
+      }
+    }
+    return out;
+  }
+  // Read by scripts/check-locale.mjs, which reports page units the locale file does not cover.
+  globalThis.DS4CC_I18N = Object.freeze({
+    units() {
+      return [
+        ...textUnits(document.body, []).map(el => ({ kind: "html", original: norm(el.innerHTML) })),
+        ...attrUnits(document, []).map(([, a, v]) => ({ kind: "attr", attr: a, original: norm(v) })),
+        { kind: "title", original: norm(document.title) },
+      ];
+    },
+  });
+
+  // element -> { html?: its English innerHTML, attrs?: { name: English value } }
+  const swapped = new Map();
+  let englishTitle = null;
+  function localize(root) {
+    if (lang !== "zh-CN" || !locale) return;
+    if (root.parentElement && root.parentElement.closest(SKIP)) return;
+    for (const el of swapped.keys()) if (!el.isConnected) swapped.delete(el);
+    for (const el of textUnits(root, [])) {
+      const rec = swapped.get(el) || {};
+      if (rec.html !== undefined) continue;
+      const text = locale.html.get(norm(el.innerHTML));
+      if (text === undefined) continue;
+      rec.html = el.innerHTML;
+      el.innerHTML = text;
+      swapped.set(el, rec);
+    }
+    for (const [el, a, v] of attrUnits(root === document.body ? document : root, [])) {
+      const rec = swapped.get(el) || {};
+      if (rec.attrs && a in rec.attrs) continue;
+      const text = locale.attr.get(a + "\n" + norm(v));
+      if (text === undefined) continue;
+      (rec.attrs || (rec.attrs = {}))[a] = v;
+      el.setAttribute(a, text);
+      swapped.set(el, rec);
+    }
+    if (root === document.body && englishTitle === null && norm(document.title) === locale.title.original) {
+      englishTitle = document.title;
+      document.title = locale.title.text;
+    }
+  }
+  function restoreEnglish() {
+    for (const [el, rec] of swapped) {
+      if (!el.isConnected) continue;
+      if (rec.html !== undefined) el.innerHTML = rec.html;
+      if (rec.attrs) for (const a in rec.attrs) el.setAttribute(a, rec.attrs[a]);
+    }
+    swapped.clear();
+    if (englishTitle !== null) { document.title = englishTitle; englishTitle = null; }
+  }
+  async function loadLocale() {
+    const res = await fetch("./locales/zh-CN.json");
+    if (!res.ok) throw new Error("locale " + res.status);
+    const data = await res.json();
+    return {
+      title: data.title,
+      html: new Map(data.html.map(e => [e.original, e.text])),
+      attr: new Map(data.attr.map(e => [e.attr + "\n" + e.original, e.text])),
+    };
+  }
+
   // mobile nav
   const navToggle = document.getElementById("navToggle");
   const navLinks = document.getElementById("navLinks");
+  function syncNav() {
+    if (!navToggle || !navLinks) return;
+    navToggle.textContent = t(navLinks.classList.contains("open") ? "close" : "menu");
+    navToggle.setAttribute("aria-label", t("Toggle navigation"));
+  }
   if (navToggle && navLinks) {
     navToggle.addEventListener("click", () => {
       const open = navLinks.classList.toggle("open");
       navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-      navToggle.textContent = open ? "close" : "menu";
+      syncNav();
     });
-    navLinks.querySelectorAll("a").forEach(a => {
-      a.addEventListener("click", () => {
-        navLinks.classList.remove("open");
-        navToggle.setAttribute("aria-expanded", "false");
-        navToggle.textContent = "menu";
-      });
+    // delegated: the links are re-created when the language changes
+    navLinks.addEventListener("click", (e) => {
+      if (!e.target.closest("a")) return;
+      navLinks.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+      syncNav();
     });
   }
 
@@ -1213,13 +1377,15 @@ done</pre>
     const on = document.documentElement.classList.contains("rinnegan");
     if (rinneganBtn) {
       rinneganBtn.setAttribute("aria-pressed", on ? "true" : "false");
-      if (rinneganLabel) rinneganLabel.textContent = on ? "rinnegan [on]" : "rinnegan [off]";
+      rinneganBtn.title = t("Toggle reading mode");
+      if (rinneganLabel) rinneganLabel.textContent = t(on ? "rinnegan [on]" : "rinnegan [off]");
     }
     const plugFilter = document.getElementById("plugFilter");
     if (plugFilter) {
-      plugFilter.placeholder = on
+      plugFilter.placeholder = t(on
         ? "filter plugins… (try: agents, papers, godspeed, android)"
-        : "filter plugins… (try: agents, grok, papers, godspeed)";
+        : "filter plugins… (try: agents, grok, papers, godspeed)");
+      plugFilter.setAttribute("aria-label", t("filter plugins"));
     }
   }
   syncRinnegan();
@@ -1324,6 +1490,7 @@ done</pre>
     const total = rinneganOn ? catalogForMode().length : PLUGINS.filter(p => p.kind !== "page").length;
     const visible = rinneganOn ? list.length : list.filter(p => p.kind !== "page").length;
     count.textContent = visible + " / " + total;
+    localize(grid);
   }
   render(filtered());
 
@@ -1344,10 +1511,17 @@ done</pre>
     if (!btn) return;
     const text = btn.getAttribute("data-copy");
     const done = () => {
+      if (btn.classList.contains("done")) return;
       const old = btn.textContent;
-      btn.textContent = "COPIED";
+      const label = t("COPIED");
+      btn.textContent = label;
       btn.classList.add("done");
-      setTimeout(() => { btn.textContent = old; btn.classList.remove("done"); }, 1400);
+      setTimeout(() => {
+        // a language switch meanwhile already restored the label
+        if (btn.textContent === label) btn.textContent = old;
+        btn.classList.remove("done");
+        localize(btn);
+      }, 1400);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done).catch(done);
@@ -1526,6 +1700,58 @@ done</pre>
   document.querySelectorAll(".reveal").forEach((el) => {
     io.observe(el);
   });
+
+  // English / 中文 switch. ?lang=zh-CN selects Chinese; English (the page's own text) drops the
+  // parameter. The URL carries the choice; nothing is stored.
+  const langSwitch = document.getElementById("langSwitch");
+  const langButtons = langSwitch ? Array.from(langSwitch.querySelectorAll("button[data-lang]")) : [];
+  let langToken = 0;
+  function syncLangSwitch() {
+    langButtons.forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false"));
+    if (langSwitch) langSwitch.setAttribute("aria-label", t("Language"));
+  }
+  // Keep the element at the top of the viewport where it was while text above it changes length.
+  function keepReadingPosition(change) {
+    const navBottom = document.querySelector("nav").getBoundingClientRect().bottom;
+    let anchor = document.elementFromPoint(innerWidth / 2, navBottom + 4);
+    // climb out of a unit's inline children: those are replaced, the unit element stays
+    while (anchor && INLINE.has(anchor.tagName)) anchor = anchor.parentElement;
+    const before = anchor && anchor !== document.body ? anchor.getBoundingClientRect().top : null;
+    change();
+    if (before !== null && anchor.isConnected) {
+      const delta = anchor.getBoundingClientRect().top - before;
+      if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+    }
+  }
+  async function setLanguage(wanted, updateUrl) {
+    const my = ++langToken;
+    let next = wanted;
+    if (next === "zh-CN" && !locale) {
+      try { locale = await loadLocale(); }
+      catch (err) { next = "en"; } // stays English; the switch shows English
+      if (my !== langToken) return;
+    }
+    if (next !== lang) {
+      const focused = document.activeElement;
+      keepReadingPosition(() => {
+        if (next === "en") { lang = "en"; restoreEnglish(); }
+        else { lang = next; localize(document.body); }
+        document.documentElement.lang = lang;
+        syncRinnegan();
+        syncNav();
+      });
+      // focus inside a replaced unit is gone; keep it on the switch instead of <body>
+      if (focused && !focused.isConnected) langButtons.find(b => b.dataset.lang === lang)?.focus({ preventScroll: true });
+    }
+    syncLangSwitch();
+    if (updateUrl && lang === wanted) {
+      const url = new URL(location.href);
+      if (lang === "en") url.searchParams.delete("lang"); else url.searchParams.set("lang", lang);
+      history.replaceState(history.state, "", url);
+    }
+  }
+  langButtons.forEach(b => b.addEventListener("click", () => setLanguage(b.dataset.lang, true)));
+  if (LANG_QUERY.test(new URLSearchParams(location.search).get("lang") || "")) setLanguage("zh-CN", false);
 })();
 </script>
 </body>

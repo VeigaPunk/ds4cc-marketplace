@@ -1,0 +1,790 @@
+{
+ "version": 1,
+ "locale": "zh-CN",
+ "title": {
+  "original": "DS4CC — ship-ready agent software, distributed plainly",
+  "text": "DS4CC — 可直接交付的 agent 软件，分发方式简单直接"
+ },
+ "html": [
+  {
+   "original": "Skip to content",
+   "text": "跳到内容"
+  },
+  {
+   "original": "<b>DS4CC</b> <span>// marketplace</span>",
+   "text": "<b>DS4CC</b> <span>// 市场</span>"
+  },
+  {
+   "original": "<a href=\"./xbgst.html\">xbgst</a> <a href=\"#demo\">demo</a> <a href=\"#plugins\">plugins</a> <a href=\"#ufo-sighting\">ufo sighting</a> <a href=\"#os-tuning\">os tuning</a> <a href=\"#install\">install</a> <a href=\"#app\">optional app</a> <a href=\"#validator\">validator</a> <a href=\"#curation\">curation</a> <a href=\"#modelstudio\">model studio</a> <a href=\"#referrals\">referrals</a> <a href=\"#providers\" data-rinnegan-only=\"\">providers</a> <a href=\"./exa.html\">exa</a> <a href=\"./bloat.html\">bloat</a> <a href=\"./speedrun/\">speedrun</a> <a href=\"./omegag/\">omegaG</a> <a href=\"./omarchy-usage/\">omarchy usage</a> <a href=\"./gkeep/\">gkeep</a> <a href=\"./rosebutton/\">rosebutton</a> <a href=\"#lanes\">lanes</a> <a href=\"https://xsnap.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnap</a> <a href=\"https://xsnapshot.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnapshot</a> <a href=\"https://veigapunk.github.io/\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">plazir</a> <a class=\"nav-cta\" href=\"https://github.com/VeigaPunk/ds4cc-marketplace\" target=\"_blank\" rel=\"noopener\">GITHUB ↗</a>",
+   "text": "<a href=\"./xbgst.html\">xbgst</a> <a href=\"#demo\">演示</a> <a href=\"#plugins\">插件</a> <a href=\"#ufo-sighting\">UFO Sighting</a> <a href=\"#os-tuning\">OS 调优</a> <a href=\"#install\">安装</a> <a href=\"#app\">可选应用</a> <a href=\"#validator\">校验器</a> <a href=\"#curation\">审核精选</a> <a href=\"#modelstudio\">模型工作室</a> <a href=\"#referrals\">推荐</a> <a href=\"#providers\" data-rinnegan-only=\"\">提供商</a> <a href=\"./exa.html\">exa</a> <a href=\"./bloat.html\">bloat</a> <a href=\"./speedrun/\">speedrun</a> <a href=\"./omegag/\">omegaG</a> <a href=\"./omarchy-usage/\">omarchy 用量</a> <a href=\"./gkeep/\">gkeep</a> <a href=\"./rosebutton/\">rosebutton</a> <a href=\"#lanes\">通道</a> <a href=\"https://xsnap.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnap</a> <a href=\"https://xsnapshot.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnapshot</a> <a href=\"https://veigapunk.github.io/\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">plazir</a> <a class=\"nav-cta\" href=\"https://github.com/VeigaPunk/ds4cc-marketplace\" target=\"_blank\" rel=\"noopener\">GITHUB ↗</a>"
+  },
+  {
+   "original": "<span class=\"badge\">ship-ready distribution</span> <span class=\"badge badge-count\">20 plugins</span> <span class=\"badge dark badge-count\">5 agent CLIs</span> <span class=\"badge dark rust-ref\">rust-validated</span> <span class=\"badge cyan\">MIT</span> <span class=\"badge\" data-rinnegan-only=\"\">SS+ CLI — omp</span>",
+   "text": "<span class=\"badge\">可交付分发版</span> <span class=\"badge badge-count\">20 个插件</span> <span class=\"badge dark badge-count\">5 款 agent CLI</span> <span class=\"badge dark rust-ref\">Rust 校验通过</span> <span class=\"badge cyan\">MIT</span> <span class=\"badge\" data-rinnegan-only=\"\">SS+ CLI — omp</span>"
+  },
+  {
+   "original": "Ship-ready artifacts. <em>One distribution home.</em>",
+   "text": "可交付的制品。<em>统一的分发门户。</em>"
+  },
+  {
+   "original": "When an agent tool is refined enough to ship, it lands on DS4CC to install, inspect, or read. Raw local paths come first. <span class=\"few-good-clis\">The <strong>Few Good CLIs™</strong> — <strong>Grok Build</strong>, <strong>Codex</strong>, <strong>Kimi Code CLI</strong>, <strong>OpenCode</strong>, and <strong>cursor-agent</strong> — without turning the stack into a bridge zoo.</span> <span data-rinnegan-only=\"\">The <strong>omp</strong> CLI is the <strong>SS+ tier</strong> — and it keeps getting better, everyday.</span>",
+   "text": "当一款 agent 工具打磨到可以交付，就会登上 DS4CC，供安装、检视或阅读。本地原始路径优先。<span class=\"few-good-clis\">五款 <strong>Few Good CLIs™</strong> — <strong>Grok Build</strong>、<strong>Codex</strong>、<strong>Kimi Code CLI</strong>、<strong>OpenCode</strong> 与 <strong>cursor-agent</strong> — 无需把技术栈变成桥接动物园。</span> <span data-rinnegan-only=\"\"><strong>omp</strong> CLI 属于 <strong>SS+ 层级</strong> — 而且每天都在变得更好。</span>"
+  },
+  {
+   "original": "<span class=\"chip\"><span class=\"dot\"></span> all 20 plugins available</span> <span class=\"chip amber\"><span class=\"dot\"></span> curation-gated</span> <span class=\"chip\"><span class=\"dot\"></span> Titanium L3 substrate</span> <span class=\"chip\"><span class=\"dot\"></span> Titanium = no MCP</span>",
+   "text": "<span class=\"chip\"><span class=\"dot\"></span> 全部 20 个插件可用</span> <span class=\"chip amber\"><span class=\"dot\"></span> 策展把关</span> <span class=\"chip\"><span class=\"dot\"></span> Titanium L3 底座</span> <span class=\"chip\"><span class=\"dot\"></span> Titanium = 无 MCP</span>"
+  },
+  {
+   "original": "INSTALL XBGST FOR CODEX →",
+   "text": "为 CODEX 安装 XBGST →"
+  },
+  {
+   "original": "BROWSE PLUGINS",
+   "text": "浏览插件"
+  },
+  {
+   "original": "NON-CLI GROK CHAT FALLBACK ↗",
+   "text": "非 CLI 的 GROK 聊天备用入口 ↗"
+  },
+  {
+   "original": "<span class=\"idx\">00</span>New release · XBGST for Codex",
+   "text": "<span class=\"idx\">00</span>新发布 · XBGST for Codex"
+  },
+  {
+   "original": "The Grok-proven orchestration stack is now packaged for a raw local Codex install. WWKD and the shared XBGST contract remain the core; native Codex delegation does the work.",
+   "text": "经 Grok 验证的编排栈现已打包，供本地 Codex 直接安装。WWKD 与共享的 XBGST 契约仍是核心；实际工作交给原生 Codex 委派。"
+  },
+  {
+   "original": "<span class=\"ok-chip\">local first</span> <span class=\"ok-chip\">one paste</span> <span class=\"ok-chip\">anti-bloat</span>",
+   "text": "<span class=\"ok-chip\">本地优先</span> <span class=\"ok-chip\">一次粘贴</span> <span class=\"ok-chip\">防臃肿</span>"
+  },
+  {
+   "original": "The complete, inspectable path",
+   "text": "完整且可审查的路径"
+  },
+  {
+   "original": "Install the Codex marketplace package locally, use <code>xask</code> as a CLI protocol when cross-provider consultation is useful, and keep implementation in native Codex agents. No MCP bridge is required.",
+   "text": "在本地安装 Codex 市场包；需要跨提供商咨询时，把 <code>xask</code> 当作 CLI 协议使用；实现仍交给原生 Codex agent。无需 MCP 桥接。"
+  },
+  {
+   "original": "<a class=\"btn solid\" href=\"./xbgst.html\">READ + INSTALL XBGST →</a>",
+   "text": "<a class=\"btn solid\" href=\"./xbgst.html\">阅读并安装 XBGST →</a>"
+  },
+  {
+   "original": "<strong>Optional means optional:</strong> the MCP / ChatGPT companion is a secondary adapter for people who deliberately enable it. It is not the install path, not a runtime dependency, and not a claim of publication in the public ChatGPT app directory.",
+   "text": "<strong>可选就是可选：</strong>MCP / ChatGPT 伴侣是一个次级适配器，供有意启用的人使用。它不是安装路径，不是运行时依赖，也不代表已上架公开的 ChatGPT 应用目录。"
+  },
+  {
+   "original": "<span class=\"idx\">01</span>Pick your host — watch it install",
+   "text": "<span class=\"idx\">01</span>选择宿主 — 观看安装"
+  },
+  {
+   "original": "Live terminal. Few Good CLIs™ · five hosts, one repo. Commands below are the real install paths — outputs are representative.",
+   "text": "实时终端。Few Good CLIs™ · 五个宿主，一个仓库。下面的命令是真实安装路径 — 输出为示例。"
+  },
+  {
+   "original": "click a host to replay its install sequence · sound off, green on",
+   "text": "点击宿主重播其安装流程 · 声音关闭，绿色点亮"
+  },
+  {
+   "original": "<span class=\"idx\">01b</span>The SS+ CLI — omp",
+   "text": "<span class=\"idx\">01b</span>SS+ CLI — omp"
+  },
+  {
+   "original": "<strong>SS+ CLI, and it keeps getting better, everyday.</strong> omp is not one of the <strong>Few Good CLIs™</strong> — it is the tier above the family, and the only CLI listed on this wall.",
+   "text": "<strong>SS+ CLI，而且每天都在变得更好。</strong>omp 不属于 <strong>Few Good CLIs™</strong> — 它是该家族之上的层级，也是这面墙上唯一列出的 CLI。"
+  },
+  {
+   "original": "<span class=\"ok-chip\">native substrate</span> <span class=\"ok-chip\">no bridge zoo</span> <span class=\"ok-chip\">local-first</span>",
+   "text": "<span class=\"ok-chip\">原生底座</span> <span class=\"ok-chip\">无桥接动物园</span> <span class=\"ok-chip\">本地优先</span>"
+  },
+  {
+   "original": "The wall is omp today because omp passed the gate first. <strong>Few Good CLIs™</strong> family members get listed here as they earn proper support — upstream authority, shipped record, copy-only action, and a policy that fails closed on anything else. Admission is a record, not a promise.",
+   "text": "今天这面墙上只有 omp，因为它是第一个通过门槛的。<strong>Few Good CLIs™</strong> 家族成员在获得正式支持后会陆续列于此 — 上游授权、已交付记录、仅提供复制操作，以及对其他一切情形默认拒绝的策略。准入靠记录，不靠承诺。"
+  },
+  {
+   "original": "<span class=\"idx\">02</span>The catalog — curated plugins + the SS+ CLI",
+   "text": "<span class=\"idx\">02</span>目录 — 精选插件 + SS+ CLI"
+  },
+  {
+   "original": "<span class=\"idx\">02</span>The catalog — 20 curated plugins",
+   "text": "<span class=\"idx\">02</span>目录 — 20 个精选插件"
+  },
+  {
+   "original": "Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate) and passes the Rust validator. Filter by name, category chips, or capability. Companion OS tools appear under <strong>os tuning</strong>.",
+   "text": "每个插件都附带可直接执行的 <code>SKILL.md</code>（围栏代码块中的命令，无套话），并通过 Rust 校验器。可按名称、分类标签或能力筛选。配套的 OS 工具列在 <strong>os tuning</strong> 下。"
+  },
+  {
+   "original": "Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate). Filter by name, category chips, or capability.",
+   "text": "每个插件都附带可直接执行的 <code>SKILL.md</code>（围栏代码块中的命令，无套话）。可按名称、分类标签或能力筛选。"
+  },
+  {
+   "original": "Academic paper retrieval across arXiv, Semantic Scholar and Sci-Hub.",
+   "text": "跨 arXiv、Semantic Scholar 与 Sci-Hub 的学术论文检索。"
+  },
+  {
+   "original": "COPY INSTALL",
+   "text": "复制安装"
+  },
+  {
+   "original": "source ↗",
+   "text": "源码 ↗"
+  },
+  {
+   "original": "Marketplace meta-plugin — discover/install plugins and run ds4cc/orch mode.",
+   "text": "市场元插件 — 发现/安装插件并运行 ds4cc/orch 模式。"
+  },
+  {
+   "original": "Command-mode bootstrap &amp; Codex posture controls.",
+   "text": "命令模式引导 &amp; Codex 姿态控制。"
+  },
+  {
+   "original": "Adaptive execution doctrine &amp; Pareto walk policy for long tasks.",
+   "text": "面向长任务的自适应执行准则 &amp; 帕累托游走策略。"
+  },
+  {
+   "original": "Standalone Heuer-style structured planning skill (ACH, assumptions, devil's advocate).",
+   "text": "独立的 Heuer 风格结构化规划技能（ACH、假设、反方质询）。"
+  },
+  {
+   "original": "Fractal-zoom visualization QA &amp; server.",
+   "text": "分形缩放可视化 QA &amp; 服务器。"
+  },
+  {
+   "original": "Curated agent profiles for development, review, research, and orchestration.",
+   "text": "为开发、审查、研究与编排精选的 agent 配置档案。"
+  },
+  {
+   "original": "Reusable command packs &amp; shell routines, ready to exec.",
+   "text": "可复用的命令包 &amp; shell 例程，即刻可执行。"
+  },
+  {
+   "original": "Curated skill inventory &amp; workflow helpers, discoverable in-session.",
+   "text": "精选技能清单 &amp; 工作流助手，会话内即可发现。"
+  },
+  {
+   "original": "Vegapunk-style multi-personality round table: Stella routes satellites, the conversation is the deliverable.",
+   "text": "Vegapunk 风格的多重人格圆桌：Stella 调度各卫星角色，对话本身就是交付物。"
+  },
+  {
+   "original": "Attack harness &amp; hook safety research for agent runtimes.",
+   "text": "面向 agent 运行时的攻击测试框架 &amp; 钩子安全研究。"
+  },
+  {
+   "original": "Gemini Notebook / NotebookLM adapter (deep-dive audio, sources, studio).",
+   "text": "Gemini Notebook / NotebookLM 适配器（深度解析音频、来源、studio）。"
+  },
+  {
+   "original": "Kimi web UI adapter (agent-browser / CDP).",
+   "text": "Kimi 网页 UI 适配器（agent-browser / CDP）。"
+  },
+  {
+   "original": "Grok web UI adapter — Expert/Fast/Heavy, Imagine, Automations (CDP).",
+   "text": "Grok 网页 UI 适配器 — Expert/Fast/Heavy、Imagine、Automations（CDP）。"
+  },
+  {
+   "original": "Empirical DNS, routing, proxy, firewall, MTU, and connectivity audits — driven by the netsshark-toolkit.",
+   "text": "实证式 DNS、路由、代理、防火墙、MTU 与连通性审计 — 由 netsshark-toolkit 驱动。"
+  },
+  {
+   "original": "ChatGPT web UI bridge — Pro, Chat/Work, tools, fire-and-forget (CDP).",
+   "text": "ChatGPT 网页 UI 桥接 — Pro、Chat/Work、工具、即发即忘（CDP）。"
+  },
+  {
+   "original": "The craft posture: one axis-move per round, per-axis judge verdicts (never scores), strict Pareto admission.",
+   "text": "匠作姿态：每轮一次轴向移动，逐轴评审裁决（绝不打分），严格帕累托准入。"
+  },
+  {
+   "original": "Always-available Codex Titanium swarm (xbreed L3). Up to 64 concurrent runners.",
+   "text": "常备可用的 Codex Titanium 蜂群（xbreed L3）。最多 64 个并发执行器。"
+  },
+  {
+   "original": "Multimodel dispatch (xask/xbreed) &amp; benchmark workflows.",
+   "text": "多模型调度（xask/xbreed）&amp; 基准测试工作流。"
+  },
+  {
+   "original": "Model/agent selector helpers for xbreed stacks.",
+   "text": "xbreed 栈的模型/agent 选择器辅助工具。"
+  },
+  {
+   "original": "Omarchy bar chip for 14 AI usage meters — Codex, Anthropic, Cursor, Grok, Kimi, Devin, Google, and more — read from omp usage.",
+   "text": "Omarchy 状态栏小组件，汇聚 14 项 AI 用量计 — Codex、Anthropic、Cursor、Grok、Kimi、Devin、Google 等 — 数据读自 omp usage。"
+  },
+  {
+   "original": "OPEN PAGE",
+   "text": "打开页面"
+  },
+  {
+   "original": "Local post-it notes on the Omarchy bar. Click, paste, save — nothing leaves the machine.",
+   "text": "Omarchy 状态栏上的本地便签。点击、粘贴、保存 — 数据绝不离开本机。"
+  },
+  {
+   "original": "<span class=\"idx\">03</span>UFO Sighting — the live L1 wall",
+   "text": "<span class=\"idx\">03</span>UFO Sighting — 实时 L1 墙"
+  },
+  {
+   "original": "A dedicated terminal wall attached to the tmux session <code>ufo_sighting:1</code>: every active UFO-FSD L1 mission owns one registered, titled pane with stable run/session provenance, laid out on a responsive grid that adapts to the attached client. <em>Work in progress</em> — releases with the <code>/ufo</code> skill under FSD, the full self-driving regime. Takes over the Agent Pip slot.",
+   "text": "一面挂在 tmux 会话 <code>ufo_sighting:1</code> 上的专用终端墙：每个活跃的 UFO-FSD L1 任务都拥有一个已注册、带标题的窗格，具备稳定的 run/会话溯源信息，并按自适应所连接客户端的响应式网格排布。<em>开发中</em> — 随 FSD（完整自动驾驶机制）下的 <code>/ufo</code> 技能一同发布。接替 Agent Pip 席位。"
+  },
+  {
+   "original": "One pane per mission",
+   "text": "每个任务一个窗格"
+  },
+  {
+   "original": "The wall is display and registration state only — never another orchestrator, never a source of runtime authority. A twin is one explicit depth-1 sibling L1 with fresh identities and origin provenance; it never merges judges and never recursively forks.",
+   "text": "这面墙仅承担展示与注册状态 — 绝非另一个编排器，也绝非运行时权威来源。twin 是一个显式的 depth-1 同级 L1，拥有全新身份与来源溯源；它绝不合并评审，也绝不递归分叉。"
+  },
+  {
+   "original": "<span class=\"ok-chip\">tmux grid</span> <span class=\"ok-chip\">pane registry</span> <span class=\"ok-chip\">twin cap: depth-1</span> <span class=\"ok-chip\">WIP</span>",
+   "text": "<span class=\"ok-chip\">tmux 网格</span> <span class=\"ok-chip\">窗格注册表</span> <span class=\"ok-chip\">twin 上限：depth-1</span> <span class=\"ok-chip\">WIP</span>"
+  },
+  {
+   "original": "Open the hatch",
+   "text": "打开舱门"
+  },
+  {
+   "original": "<code>open</code> launches or focuses the configured terminal on <code>ufo_sighting:1</code>; <code>status</code> reports registered missions, attached clients, and live geometry as JSON. The grid fits up to 15 mission panes (3 rows × 5 columns), sized from the attached terminal.",
+   "text": "<code>open</code> 在 <code>ufo_sighting:1</code> 上启动或聚焦已配置的终端；<code>status</code> 以 JSON 报告已注册任务、已连接客户端及实时几何信息。网格最多容纳 15 个任务窗格（3 行 × 5 列），尺寸随所连接终端而定。"
+  },
+  {
+   "original": "WIP — lands with <code>/ufo</code> FSD: one L1 orchestrator, a WWKD plan before every judged round, specialist lanes on the native substrate, one Pareto judge, and an honest stop.",
+   "text": "WIP — 随 <code>/ufo</code> FSD 落地：一个 L1 编排器、每个评审轮次前一份 WWKD 计划、原生底座上的专家通道、一位帕累托评审，以及诚实的止步。"
+  },
+  {
+   "original": "<span class=\"idx\">03b</span>OS tuning — Omarchy",
+   "text": "<span class=\"idx\">03b</span>OS 调优 — Omarchy"
+  },
+  {
+   "original": "Omarchy-side tooling: bar add-ons plus local media and speech plumbing. Companion products under the <strong>os tuning</strong> catalog filter — not marketplace plugin packages.",
+   "text": "Omarchy 侧工具：状态栏附加组件，以及本地媒体与语音管线。属于 <strong>os tuning</strong> 目录筛选下的配套产品 — 并非市场插件包。"
+  },
+  {
+   "original": "14 AI usage meters on one chip — Codex, Anthropic, Cursor, Grok, Kimi, Devin, Google, Token Plan, Z.ai, OpenCode Go, Command Code, Charm Hyper, and Inception — all read from <code>omp usage</code>. Left-click / scroll = next provider; right-click = identity swap when supported. Quattro plugin or Waybar.",
+   "text": "一枚小组件集成 14 项 AI 用量计 — Codex、Anthropic、Cursor、Grok、Kimi、Devin、Google、Token Plan、Z.ai、OpenCode Go、Command Code、Charm Hyper 和 Inception — 全部读自 <code>omp usage</code>。左键 / 滚轮 = 下一个提供商；右键 = 在支持时切换身份。支持 Quattro 插件或 Waybar。"
+  },
+  {
+   "original": "OPEN PAGE →",
+   "text": "打开页面 →"
+  },
+  {
+   "original": "Local post-it notes on the bar. Left-click pastes a note; right-click lists every note with <code>dd:mm [hh:mm]</code> stamps. Notes stay in <code>~/.local/share/gkeep/</code> — no sign-in, no network.",
+   "text": "状态栏上的本地便签。左键粘贴一条便签；右键列出所有便签及其 <code>dd:mm [hh:mm]</code> 时间戳。便签保存在 <code>~/.local/share/gkeep/</code> — 无需登录，不联网。"
+  },
+  {
+   "original": "Any media's audio becomes a virtual microphone on PipeWire or PulseAudio, so any surface that accepts speech input hears it — browser calls, Discord, Whisper, voice agents. <code>aft toggle</code> routes live capture streams, then restores them at stop or EOF.",
+   "text": "任意媒体的音频都变成 PipeWire 或 PulseAudio 上的虚拟麦克风，任何接受语音输入的界面都能听到 — 浏览器通话、Discord、Whisper、语音 agent。<code>aft toggle</code> 路由实时采集流，并在停止或 EOF 时恢复原状。"
+  },
+  {
+   "original": "The reverse direction: hand a text file to your ChatGPT dot during a call and ask it to read aloud. Ships pacing and tone prompt maps, a tiered language map, a call-sized chunker, and a Linux call recorder.",
+   "text": "反方向：通话中把文本文件交给你的 ChatGPT dot，让它朗读出来。附带节奏与语气提示词映射、分级语言映射、通话级分块器，以及 Linux 通话录音器。"
+  },
+  {
+   "original": "The reverse of <code>aft</code>: record what any application is playing on PipeWire or PulseAudio, losslessly and with the channels it really has — stereo stays stereo, 5.1 stays 5.1, 7.1 stays 7.1 — trimmed to the program, next to a JSON manifest of every channel's level and share. <code>afd toggle</code> starts and stops a background capture; every routing change is undone at stop, also after a crash. No decryption, no output-protection bypass.",
+   "text": "与 <code>aft</code> 相反：无损录制任意应用在 PipeWire 或 PulseAudio 上播放的内容，保留其真实声道 — 立体声仍是立体声，5.1 仍是 5.1，7.1 仍是 7.1 — 只截取目标程序的声音，并附带记录每个声道电平与占比的 JSON 清单。<code>afd toggle</code> 启动和停止后台采集；停止时撤销所有路由变更，崩溃后亦然。不解密，不绕过输出保护。"
+  },
+  {
+   "original": "Three local post-it widgets for the Omarchy bar: <strong>gkeep</strong> keeps notes; <strong>eureka</strong> turns a new note into an idea that runs headless in OMP after the next reboot; <strong>eurekabutwwkd</strong>, in Klein Blue, receives each finished run's exported session link. No sign-in — notes stay on the machine. Tested on pre-Quattro Omarchy only (3.8.3, Waybar). A Waybar install, not a Quattro bar package — the gkeep card above is the standalone plugin; eureka also needs <code>omp</code>, the <code>eurekabutwwkd</code> skill and cronie.",
+   "text": "Omarchy 状态栏上的三枚本地便签小组件：<strong>gkeep</strong> 保存便签；<strong>eureka</strong> 把新便签变成一个在下一次重启后于 OMP 中无头运行的想法；克莱因蓝的 <strong>eurekabutwwkd</strong> 接收每次已完成运行导出的会话链接。无需登录 — 便签留在本机。仅在 Quattro 之前的 Omarchy（3.8.3、Waybar）上测试过。这是 Waybar 安装，而非 Quattro 状态栏包 — 上方的 gkeep 卡片是独立插件；eureka 还需要 <code>omp</code>、<code>eurekabutwwkd</code> 技能和 cronie。"
+  },
+  {
+   "original": "<span class=\"idx\">04</span>Install — Few Good CLIs™",
+   "text": "<span class=\"idx\">04</span>安装 — Few Good CLIs™"
+  },
+  {
+   "original": "Five supported hosts: Grok Build, Codex, Kimi Code CLI, OpenCode, and <strong>cursor-agent</strong>. Review third-party plugin sources before installation. <strong>Codex + sekhmet L3 is the optimal execution substrate as of 2026-08 (host binary resolve: repo docs).</strong>",
+   "text": "五个受支持宿主：Grok Build、Codex、Kimi Code CLI、OpenCode 和 <strong>cursor-agent</strong>。安装前请先审查第三方插件源码。<strong>截至 2026-08，Codex + sekhmet L3 是最佳执行底座（宿主二进制解析：仓库文档）。</strong>"
+  },
+  {
+   "original": "Grok Build CLI <span class=\"tag\">xAI CLI · livepatch ban</span>",
+   "text": "Grok Build CLI <span class=\"tag\">xAI CLI · livepatch 封禁</span>"
+  },
+  {
+   "original": "<strong>Config:</strong> <a href=\"grok-cli-config.toml\">grok-cli-config.toml</a> (Pages) · <strong>Livepatch:</strong> <a href=\"https://github.com/VeigaPunk/grok-build-livepatch\" target=\"_blank\" rel=\"noopener\">grok-build-livepatch</a> hard-bans <code>general-purpose</code>/<code>explore</code>; first-party full tools use <code>agent</code>. <strong>xbgst:</strong> <a href=\"https://github.com/VeigaPunk/grok-marketplace\" target=\"_blank\" rel=\"noopener\">grok-marketplace</a> / xbrd-grok. <strong>Non-CLI fallback:</strong> paste <a href=\"https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/GROK_PASTE.md\" target=\"_blank\" rel=\"noopener\">GROK_PASTE.md</a>.",
+   "text": "<strong>配置：</strong> <a href=\"grok-cli-config.toml\">grok-cli-config.toml</a>（Pages）· <strong>Livepatch：</strong> <a href=\"https://github.com/VeigaPunk/grok-build-livepatch\" target=\"_blank\" rel=\"noopener\">grok-build-livepatch</a> 硬性禁用 <code>general-purpose</code>/<code>explore</code>；第一方完整工具使用 <code>agent</code>。<strong>xbgst：</strong> <a href=\"https://github.com/VeigaPunk/grok-marketplace\" target=\"_blank\" rel=\"noopener\">grok-marketplace</a> / xbrd-grok。<strong>非 CLI 后备方案：</strong> 粘贴 <a href=\"https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/GROK_PASTE.md\" target=\"_blank\" rel=\"noopener\">GROK_PASTE.md</a>。"
+  },
+  {
+   "original": "<strong>Optimal substrate (as of 2026-08):</strong> Codex + sekhmet (xbreed L3) — pure namespaced sparks, no worktrees, up to 64 concurrent, double-work tolerant, Rust-only. Adding a plugin installs it enabled. Start a new Codex session to load skills/tools. Cache example: <code>$CODEX_HOME/plugins/cache/ds4cc/myagents/0.2.0</code>. TUI: <code>/plugins</code> + <code>Space</code>. Local: <code>codex plugin marketplace add .</code>",
+   "text": "<strong>最佳底座（截至 2026-08）：</strong> Codex + sekhmet（xbreed L3）— 纯命名空间 sparks，无 worktree，最多 64 并发，容忍重复工作，仅用 Rust。添加插件即安装为已启用状态。启动新的 Codex 会话以加载技能/工具。缓存示例：<code>$CODEX_HOME/plugins/cache/ds4cc/myagents/0.2.0</code>。TUI：<code>/plugins</code> + <code>Space</code>。本地：<code>codex plugin marketplace add .</code>"
+  },
+  {
+   "original": "Kimi Code CLI <span class=\"tag\">TUI plugins</span>",
+   "text": "Kimi Code CLI <span class=\"tag\">TUI 插件</span>"
+  },
+  {
+   "original": "OpenCode <span class=\"tag\">bootstrap script</span>",
+   "text": "OpenCode <span class=\"tag\">引导脚本</span>"
+  },
+  {
+   "original": "Writes 16 <code>the-*</code> agents plus <code>the-netsshark</code> (17 subagents total), and a separate <code>orch</code> primary mode. Structurally verified.",
+   "text": "写入 16 个 <code>the-*</code> agent，外加 <code>the-netsshark</code>（共 17 个子 agent），以及一个独立的 <code>orch</code> 主模式。已通过结构验证。"
+  },
+  {
+   "original": "<strong>Now part of the Few Good CLIs™.</strong> Headless agentic burn via <code>cursor-agent</code> (also the cloud Agents / Ultra substrate). No native marketplace protocol yet — consume DS4CC skills/plugins from the repo or host docs; use <code>xask</code> / xbrd dispatch templates when crossing models. Docs: <a href=\"https://cursor.com/docs\" target=\"_blank\" rel=\"noopener\">cursor.com/docs</a>.",
+   "text": "<strong>现已加入 Few Good CLIs™。</strong>通过 <code>cursor-agent</code> 实现无头智能体高强度运转（也是云端 Agents / Ultra 的底座）。尚无原生市场协议 — 可从仓库或宿主文档获取 DS4CC 技能/插件；跨模型时使用 <code>xask</code> / xbrd 调度模板。文档：<a href=\"https://cursor.com/docs\" target=\"_blank\" rel=\"noopener\">cursor.com/docs</a>。"
+  },
+  {
+   "original": "<span class=\"idx\">05</span>Optional ChatGPT companion — app.ds4cc.com",
+   "text": "<span class=\"idx\">05</span>可选的 ChatGPT 伴侣 — app.ds4cc.com"
+  },
+  {
+   "original": "A secondary, opt-in Apps SDK wrapper exposes a reviewed read-only subset of the catalog. Raw local installs remain the primary DS4CC path; this bridge is never required for XBGST.",
+   "text": "一个次级、需主动启用的 Apps SDK 封装，仅暴露经审查的只读目录子集。本地原始安装仍是 DS4CC 的主要路径；XBGST 从不需要此桥接。"
+  },
+  {
+   "original": "MCP endpoint",
+   "text": "MCP 端点"
+  },
+  {
+   "original": "Scoped to an explicitly reviewed, read-only tool surface with required annotations and widget CSP/domain metadata. It is <em>not</em> the public 20-plugin marketplace, and this page makes no claim that it is published in the public ChatGPT app directory.",
+   "text": "限定于经明确审查的只读工具面，附带必需注解与组件 CSP/域名元数据。它<em>不是</em>公开的 20 插件市场，本页也不声称其已发布到公开的 ChatGPT 应用目录。"
+  },
+  {
+   "original": "<span class=\"ok-chip\">read-only</span> <span class=\"ok-chip\">reviewed subset</span> <span class=\"ok-chip\">health route</span> <span class=\"ok-chip\">domain-verified</span>",
+   "text": "<span class=\"ok-chip\">只读</span> <span class=\"ok-chip\">经审查子集</span> <span class=\"ok-chip\">健康路由</span> <span class=\"ok-chip\">域名已验证</span>"
+  },
+  {
+   "original": "Trust routes",
+   "text": "信任路由"
+  },
+  {
+   "original": "privacy",
+   "text": "隐私"
+  },
+  {
+   "original": "terms",
+   "text": "条款"
+  },
+  {
+   "original": "support",
+   "text": "支持"
+  },
+  {
+   "original": "health",
+   "text": "健康"
+  },
+  {
+   "original": "<span class=\"idx\">06</span>The Rust validator — no broken plugins, ever",
+   "text": "<span class=\"idx\">06</span>Rust 校验器 — 绝不放过损坏的插件"
+  },
+  {
+   "original": "A binary crate (<code>ds4cc-validator</code>) gates every plugin on structure, schema, and skill actionability. CI runs it on each push.",
+   "text": "一个二进制 crate（<code>ds4cc-validator</code>）从结构、schema 与技能可执行性三方面把关每个插件。CI 在每次 push 时运行它。"
+  },
+  {
+   "original": "<span class=\"ok-chip\">cargo fmt — clean</span> <span class=\"ok-chip\">clippy -D warnings — 0</span> <span class=\"ok-chip\">13 integration tests</span>",
+   "text": "<span class=\"ok-chip\">cargo fmt — 无差异</span> <span class=\"ok-chip\">clippy -D warnings — 0</span> <span class=\"ok-chip\">13 个集成测试</span>"
+  },
+  {
+   "original": "<strong>Dual-layout aware:</strong> <code>marketplace/</code> (web/CI) and repo root (canonical Codex layout at <code>.agents/plugins/marketplace.json</code>) both validate.",
+   "text": "<strong>兼容双布局：</strong><code>marketplace/</code>（web/CI）与仓库根目录（位于 <code>.agents/plugins/marketplace.json</code> 的规范 Codex 布局）均可通过验证。"
+  },
+  {
+   "original": "What every plugin must prove",
+   "text": "每个插件必须证明什么"
+  },
+  {
+   "original": "Local source integrity",
+   "text": "本地源码完整性"
+  },
+  {
+   "original": "<b>Manifest parses</b> — <code>.codex-plugin/plugin.json</code>, name matches entry",
+   "text": "<b>清单可解析</b> — <code>.codex-plugin/plugin.json</code>，名称与条目一致"
+  },
+  {
+   "original": "<b>Semver</b> — strict <code>X.Y.Z</code>",
+   "text": "<b>语义化版本</b> — 严格的 <code>X.Y.Z</code>"
+  },
+  {
+   "original": "<b>Full interface block</b> — display, descriptions, developer, category, capabilities",
+   "text": "<b>完整接口块</b> — 显示名、描述、开发者、分类、能力"
+  },
+  {
+   "original": "<b>Skills exist</b> — <code>skills/</code> + <code>README.md</code> present",
+   "text": "<b>存在技能</b> — <code>skills/</code> + <code>README.md</code> 均已提供"
+  },
+  {
+   "original": "<b>Actionable SKILL.md</b> — fenced code or recognized CLI prefix; boilerplate rejected",
+   "text": "<b>可执行的 SKILL.md</b> — 围栏代码块或可识别的 CLI 前缀；样板内容将被拒绝"
+  },
+  {
+   "original": "<span class=\"idx\">07</span>Curation — a living marketplace, not a junk drawer",
+   "text": "<span class=\"idx\">07</span>策展 — 有生命力的市场，而非杂物抽屉"
+  },
+  {
+   "original": "DS4CC keeps the strongest entry per domain and updates the reviewed set as better evidence emerges. Full policy in <a href=\"https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/CURATION.md\" target=\"_blank\" rel=\"noopener\">CURATION.md</a>.",
+   "text": "DS4CC 为每个领域保留最强的条目，并随着更优证据的出现更新经审查的集合。完整政策见 <a href=\"https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/CURATION.md\" target=\"_blank\" rel=\"noopener\">CURATION.md</a>。"
+  },
+  {
+   "original": "Admission gate",
+   "text": "准入关卡"
+  },
+  {
+   "original": "<b>Useful capability</b> with a reproducible demonstration",
+   "text": "<b>有用的能力</b>，并附带可复现的演示"
+  },
+  {
+   "original": "<span class=\"idx\">08</span>Research note · separate tabs",
+   "text": "<span class=\"idx\">08</span>研究笔记 · 独立标签页"
+  },
+  {
+   "original": "Not Titanium policy. Not an MCP install path for sekhmet/Codex Titanium.",
+   "text": "非 Titanium 政策。也非 sekhmet/Codex Titanium 的 MCP 安装路径。"
+  },
+  {
+   "original": "Exa.ai — the real deal",
+   "text": "Exa.ai — 真材实料"
+  },
+  {
+   "original": "Extremely good web research product. First thing in the hop-on tool wave that actually felt sharp. <strong style=\"color:var(--fg)\">Separate tab</strong> — praise only, not “wire this into L3.”",
+   "text": "极佳的网页研究产品。在跟风工具潮里，它是第一个真正让人觉得锋利的东西。<strong style=\"color:var(--fg)\">独立标签页</strong> — 仅表赞赏，并非“把它接入 L3”。"
+  },
+  {
+   "original": "OPEN EXA TAB →",
+   "text": "打开 EXA 标签页 →"
+  },
+  {
+   "original": "Bloat we refuse",
+   "text": "我们拒绝的臃肿"
+  },
+  {
+   "original": "OpenClaw (hard no already), Honcho, Hermes/Nous (unsalvageable after ~$200 DO), mise (enshittified Node manager — use fnm multishell), MCP zoos, emoji panels that will not die. Operator kills with evidence — dual of curation.",
+   "text": "OpenClaw（已明确拒绝）、Honcho、Hermes/Nous（在 DO 上花了约 $200 后已无可救药）、mise（已垃圾化的 Node 管理器 — 请用 fnm multishell）、MCP 动物园、打不死的 emoji 面板。操作者凭证据果断淘汰 — 与策展相对。"
+  },
+  {
+   "original": "OPEN BLOAT TAB →",
+   "text": "打开 BLOAT 标签页 →"
+  },
+  {
+   "original": "omegaG — controller-native agent control",
+   "text": "omegaG — 手柄原生的 agent 控制"
+  },
+  {
+   "original": "DualSense / DualShock 4 shortcut mapper for terminal-first agents. Formerly DS4CC. Standalone product site on this domain — not a marketplace plugin.",
+   "text": "为终端优先的 agent 打造的 DualSense / DualShock 4 快捷键映射器。前身为 DS4CC。此域名上的独立产品站点 — 并非市场插件。"
+  },
+  {
+   "original": "OPEN OMEGAG →",
+   "text": "打开 OMEGAG →"
+  },
+  {
+   "original": "<span class=\"idx\">09</span>Providers",
+   "text": "<span class=\"idx\">09</span>提供商"
+  },
+  {
+   "original": "<a href=\"https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043\" target=\"_blank\" rel=\"sponsored nofollow noopener\">Open Design</a><span class=\"info-tip\" tabindex=\"0\" role=\"img\" aria-label=\"Open Design referral perk\" aria-describedby=\"od-perk\">i<span role=\"tooltip\" id=\"od-perk\">Join through this referral link and you get a free usage reset on any subscription.</span></span> · <a href=\"https://opencode.ai/go\" target=\"_blank\" rel=\"noopener\">OpenCode Go</a>",
+   "text": "<a href=\"https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043\" target=\"_blank\" rel=\"sponsored nofollow noopener\">Open Design</a><span class=\"info-tip\" tabindex=\"0\" role=\"img\" aria-label=\"Open Design referral perk\" aria-describedby=\"od-perk\">i<span role=\"tooltip\" id=\"od-perk\">通过此推荐链接加入，即可获得任意订阅的一次免费用量重置。</span></span> · <a href=\"https://opencode.ai/go\" target=\"_blank\" rel=\"noopener\">OpenCode Go</a>"
+  },
+  {
+   "original": "Disclosure: the Open Design link is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.",
+   "text": "披露：Open Design 链接为推荐链接 — 若你通过它注册，DS4CC 可能获得收益；资格与优惠因地区和时间而异。"
+  },
+  {
+   "original": "<span class=\"idx\">09</span>Alibaba Cloud Model Studio · public good",
+   "text": "<span class=\"idx\">09</span>Alibaba Cloud Model Studio · 公益"
+  },
+  {
+   "original": "OpenAI-compatible Qwen / multi-modal APIs (intl Singapore), free new-user token quota, official <code>bl</code> CLI. We wired this for agent stacks — sharing the path is the point.",
+   "text": "OpenAI 兼容的 Qwen / 多模态 API（国际站新加坡），新用户免费 token 额度，官方 <code>bl</code> CLI。我们为 agent 栈接通了它 — 分享这条路径才是重点。"
+  },
+  {
+   "original": "What you get",
+   "text": "你能得到什么"
+  },
+  {
+   "original": "Intl base: <code>dashscope-intl.aliyuncs.com/compatible-mode/v1</code>",
+   "text": "国际站 base：<code>dashscope-intl.aliyuncs.com/compatible-mode/v1</code>"
+  },
+  {
+   "original": "Anthropic-compatible: <code>…/apps/anthropic/v1/messages</code>",
+   "text": "Anthropic 兼容：<code>…/apps/anthropic/v1/messages</code>"
+  },
+  {
+   "original": "CLI: <code>npm i -g bailian-cli</code> → <code>bl text chat</code>",
+   "text": "CLI：<code>npm i -g bailian-cli</code> → <code>bl text chat</code>"
+  },
+  {
+   "original": "Console: Singapore region API keys + docs",
+   "text": "控制台：新加坡区域 API 密钥 + 文档"
+  },
+  {
+   "original": "Keys are region-bound. Prefer env inject (<code>DASHSCOPE_API_KEY</code>); never commit <code>sk-</code> material.",
+   "text": "密钥绑定区域。建议通过环境变量注入（<code>DASHSCOPE_API_KEY</code>）；切勿提交 <code>sk-</code> 材料。"
+  },
+  {
+   "original": "Start here",
+   "text": "从这里开始"
+  },
+  {
+   "original": "Product console (Singapore) and the Alibaba Cloud benefits campaign (referral). New accounts may receive free Model Studio tokens — offer varies.",
+   "text": "产品控制台（新加坡）与 Alibaba Cloud 权益活动（推荐链接）。新账户可能获赠免费 Model Studio token — 优惠因人而异。"
+  },
+  {
+   "original": "<a class=\"btn solid\" href=\"https://modelstudio.console.alibabacloud.com/ap-southeast-1?tab=api#/api\" target=\"_blank\" rel=\"noopener\">MODEL STUDIO CONSOLE →</a>",
+   "text": "<a class=\"btn solid\" href=\"https://modelstudio.console.alibabacloud.com/ap-southeast-1?tab=api#/api\" target=\"_blank\" rel=\"noopener\">MODEL STUDIO 控制台 →</a>"
+  },
+  {
+   "original": "<a class=\"btn\" href=\"https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY\" target=\"_blank\" rel=\"sponsored nofollow noopener\">BENEFITS / REFERRAL A927SY →</a>",
+   "text": "<a class=\"btn\" href=\"https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY\" target=\"_blank\" rel=\"sponsored nofollow noopener\">权益 / 推荐码 A927SY →</a>"
+  },
+  {
+   "original": "Disclosure: the benefits link is a referral (<code>referral_code=A927SY</code>) — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time. Product docs: <a href=\"https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope\" target=\"_blank\" rel=\"noopener\">OpenAI-compatible chat</a> · <a href=\"https://www.alibabacloud.com/help/en/model-studio/get-api-key\" target=\"_blank\" rel=\"noopener\">API key</a>. See also <a href=\"#referrals\">#referrals</a>.",
+   "text": "披露：权益链接为推荐链接（<code>referral_code=A927SY</code>）— 若你通过它注册，DS4CC 可能获得收益；资格与优惠因地区和时间而异。产品文档：<a href=\"https://www.alibabacloud.com/help/en/model-studio/compatibility-of-openai-with-dashscope\" target=\"_blank\" rel=\"noopener\">OpenAI 兼容对话</a> · <a href=\"https://www.alibabacloud.com/help/en/model-studio/get-api-key\" target=\"_blank\" rel=\"noopener\">API 密钥</a>。另见 <a href=\"#referrals\">#referrals</a>。"
+  },
+  {
+   "original": "<span class=\"idx\">10</span>Referrals — tools we actually use",
+   "text": "<span class=\"idx\">10</span>推荐 — 我们真正使用的工具"
+  },
+  {
+   "original": "Disclosed invites only. No dark patterns. We ship the path (docs, base URLs, secret hygiene) because the agent stack is better when builders share what works.",
+   "text": "仅公开披露的邀请。无暗黑模式。我们把路径一并交付（文档、base URL、密钥卫生），因为构建者分享有效经验时，agent 栈会更好。"
+  },
+  {
+   "original": "<strong>Headliner: Alibaba Cloud Model Studio (intl).</strong> OpenAI-compatible Qwen APIs, Anthropic-compatible messages, free new-user token quota (offer varies), official <code>bl</code> CLI. Wired for agent stacks on DS4CC — this is a public good, not a drive-by affiliate dump. <a href=\"#modelstudio\">Read the wire-up →</a>",
+   "text": "<strong>主打：Alibaba Cloud Model Studio（国际站）。</strong>OpenAI 兼容的 Qwen API、Anthropic 兼容的 messages、新用户免费 token 额度（优惠因人而异）、官方 <code>bl</code> CLI。已为 DS4CC 上的 agent 栈接好 — 这是公益分享，不是随手甩的推广堆砌。<a href=\"#modelstudio\">查看接入方式 →</a>"
+  },
+  {
+   "original": "<span class=\"ok-chip\">featured</span> <span class=\"ok-chip\">intl singapore</span> <span class=\"ok-chip\">A927SY</span>",
+   "text": "<span class=\"ok-chip\">精选</span> <span class=\"ok-chip\">国际站新加坡</span> <span class=\"ok-chip\">A927SY</span>"
+  },
+  {
+   "original": "Benefits campaign + Model Studio free-quota path. Same referral code on the official benefits page.",
+   "text": "权益活动 + Model Studio 免费额度路径。官方权益页使用同一推荐码。"
+  },
+  {
+   "original": "<a class=\"btn solid\" href=\"https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY\" target=\"_blank\" rel=\"sponsored nofollow noopener\">JOIN VIA A927SY →</a>",
+   "text": "<a class=\"btn solid\" href=\"https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY\" target=\"_blank\" rel=\"sponsored nofollow noopener\">通过 A927SY 加入 →</a>"
+  },
+  {
+   "original": "<a class=\"btn small\" href=\"https://modelstudio.console.alibabacloud.com/ap-southeast-1?tab=api#/api\" target=\"_blank\" rel=\"noopener\">console</a> <a class=\"btn small\" href=\"#modelstudio\">wire notes</a>",
+   "text": "<a class=\"btn small\" href=\"https://modelstudio.console.alibabacloud.com/ap-southeast-1?tab=api#/api\" target=\"_blank\" rel=\"noopener\">控制台</a> <a class=\"btn small\" href=\"#modelstudio\">接入说明</a>"
+  },
+  {
+   "original": "Disclosure: <a href=\"https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY\" target=\"_blank\" rel=\"sponsored nofollow noopener\">the Alibaba Cloud benefits campaign link</a> is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.",
+   "text": "披露：<a href=\"https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY\" target=\"_blank\" rel=\"sponsored nofollow noopener\">阿里云权益活动链接</a>属于推荐链接 — 若你通过它注册，DS4CC 可能获得收益；资格与优惠因地区和时间而异。"
+  },
+  {
+   "original": "Invite for Kimi — used in the DS4CC agent lane mix (connector / revenger paths).",
+   "text": "Kimi 邀请 — 用于 DS4CC 的 agent 通道组合（connector / revenger 路径）。"
+  },
+  {
+   "original": "<a class=\"btn\" href=\"https://www.kimi.com/activities/invite/share?scenario=invite&amp;from=share_poster&amp;invitation_code=W6NGNP\" target=\"_blank\" rel=\"sponsored nofollow noopener\">KIMI INVITE →</a>",
+   "text": "<a class=\"btn\" href=\"https://www.kimi.com/activities/invite/share?scenario=invite&amp;from=share_poster&amp;invitation_code=W6NGNP\" target=\"_blank\" rel=\"sponsored nofollow noopener\">KIMI 邀请 →</a>"
+  },
+  {
+   "original": "Disclosure: <a href=\"https://www.kimi.com/activities/invite/share?scenario=invite&amp;from=share_poster&amp;invitation_code=W6NGNP\" target=\"_blank\" rel=\"sponsored nofollow noopener\">the Kimi invite link</a> is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.",
+   "text": "披露：<a href=\"https://www.kimi.com/activities/invite/share?scenario=invite&amp;from=share_poster&amp;invitation_code=W6NGNP\" target=\"_blank\" rel=\"sponsored nofollow noopener\">Kimi 邀请链接</a>属于推荐链接 — 若你通过它注册，DS4CC 可能获得收益；资格与优惠因地区和时间而异。"
+  },
+  {
+   "original": "Bootstrap path for the OpenCode host in the Few Good CLIs™ marketplace.",
+   "text": "Few Good CLIs™ 市场中 OpenCode 宿主的引导安装路径。"
+  },
+  {
+   "original": "Referral link for Open Design — hover the info circle for the sign-up perk.",
+   "text": "Open Design 推荐链接 — 将鼠标悬停在信息圆点上查看注册福利。"
+  },
+  {
+   "original": "<a class=\"btn\" href=\"https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043\" target=\"_blank\" rel=\"sponsored nofollow noopener\">OPEN DESIGN →</a><span class=\"info-tip\" tabindex=\"0\" role=\"img\" aria-label=\"Open Design referral perk\" aria-describedby=\"od-perk-ref\">i<span role=\"tooltip\" id=\"od-perk-ref\">Join through this referral link and you get a free usage reset on any subscription.</span></span>",
+   "text": "<a class=\"btn\" href=\"https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043\" target=\"_blank\" rel=\"sponsored nofollow noopener\">OPEN DESIGN →</a><span class=\"info-tip\" tabindex=\"0\" role=\"img\" aria-label=\"Open Design referral perk\" aria-describedby=\"od-perk-ref\">i<span role=\"tooltip\" id=\"od-perk-ref\">通过此推荐链接加入，任意订阅均可获得一次免费用量重置。</span></span>"
+  },
+  {
+   "original": "Disclosure: <a href=\"https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043\" target=\"_blank\" rel=\"sponsored nofollow noopener\">the Open Design link</a> is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.",
+   "text": "披露：<a href=\"https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043\" target=\"_blank\" rel=\"sponsored nofollow noopener\">Open Design 链接</a>属于推荐链接 — 若你通过它注册，DS4CC 可能获得收益；资格与优惠因地区和时间而异。"
+  },
+  {
+   "original": "Footer mirrors the Model Studio, Kimi and Open Design disclosures. No Grok/x.ai invite links by policy.",
+   "text": "页脚同步列出 Model Studio、Kimi 与 Open Design 的披露声明。按政策不提供 Grok/x.ai 邀请链接。"
+  },
+  {
+   "original": "<b>catalog endpoints</b> <span class=\"few-good-clis\">grok · <code>.grok-plugin/marketplace.json</code><br> codex · <code>.agents/plugins/marketplace.json</code><br> kimi · <a href=\"https://ds4cc.com/.kimi-plugin/marketplace.json\" target=\"_blank\" rel=\"noopener\">published catalog</a><br> opencode · bootstrap installer<br> cursor-agent · Few Good CLIs™ · <code>cursor.com/install</code></span> <span data-rinnegan-only=\"\">omp · SS+ CLI · <code>omp.sh/install</code></span>",
+   "text": "<b>目录端点</b> <span class=\"few-good-clis\">grok · <code>.grok-plugin/marketplace.json</code><br> codex · <code>.agents/plugins/marketplace.json</code><br> kimi · <a href=\"https://ds4cc.com/.kimi-plugin/marketplace.json\" target=\"_blank\" rel=\"noopener\">已发布目录</a><br> opencode · 引导安装器<br> cursor-agent · Few Good CLIs™ · <code>cursor.com/install</code></span> <span data-rinnegan-only=\"\">omp · SS+ CLI · <code>omp.sh/install</code></span>"
+  },
+  {
+   "original": "<b>related stack</b> <span class=\"xbgst-ref\"><a href=\"https://github.com/VeigaPunk/grok-marketplace\" target=\"_blank\" rel=\"noopener\">grok-marketplace</a> · Grok Build marketplace (xbgst-stack / xbgst-codex)<br></span> <span class=\"xbgst-ref\"><a href=\"https://veigapunk.github.io/xbgst-site/\" target=\"_blank\" rel=\"noopener\">xbgst-site</a> · public hub<br></span> <a href=\"./omegag/\">omegaG</a> · controller product<br> <a href=\"./omarchy-usage/\">omarchy usage</a> · OS tuning / Waybar limits<br> <a href=\"./gkeep/\">gkeep</a> · OS tuning / bar post-it notes<br>",
+   "text": "<b>相关技术栈</b> <span class=\"xbgst-ref\"><a href=\"https://github.com/VeigaPunk/grok-marketplace\" target=\"_blank\" rel=\"noopener\">grok-marketplace</a> · Grok Build 市场（xbgst-stack / xbgst-codex）<br></span> <span class=\"xbgst-ref\"><a href=\"https://veigapunk.github.io/xbgst-site/\" target=\"_blank\" rel=\"noopener\">xbgst-site</a> · 公开中心<br></span> <a href=\"./omegag/\">omegaG</a> · 控制器产品<br> <a href=\"./omarchy-usage/\">omarchy usage</a> · 系统调优 / Waybar 限制<br> <a href=\"./gkeep/\">gkeep</a> · 系统调优 / 状态栏便签<br>"
+  },
+  {
+   "original": "<b>Referrals</b> · full cards: <a href=\"#referrals\">#referrals</a> · Model Studio wire: <a href=\"#modelstudio\">#modelstudio</a>",
+   "text": "<b>推荐</b> · 完整卡片：<a href=\"#referrals\">#referrals</a> · Model Studio 接入：<a href=\"#modelstudio\">#modelstudio</a>"
+  },
+  {
+   "original": "Disclosure: <a href=\"https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY\" target=\"_blank\" rel=\"sponsored nofollow noopener\">the Alibaba Cloud benefits campaign link</a> (Model Studio / intl benefits, code <code>A927SY</code>) is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.",
+   "text": "披露：<a href=\"https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY\" target=\"_blank\" rel=\"sponsored nofollow noopener\">阿里云权益活动链接</a>（Model Studio / 国际站权益，代码 <code>A927SY</code>）属于推荐链接 — 若你通过它注册，DS4CC 可能获得收益；资格与优惠因地区和时间而异。"
+  },
+  {
+   "original": "<b>Providers</b> · links: <a href=\"#providers\">#providers</a>",
+   "text": "<b>提供商</b> · 链接：<a href=\"#providers\">#providers</a>"
+  },
+  {
+   "original": "DS4CC · VeigaPunk · MIT License · shipped 2026-07-29 · updated 2026-11-29",
+   "text": "DS4CC · VeigaPunk · MIT 许可证 · 上线于 2026-07-29 · 更新于 2026-11-29"
+  },
+  {
+   "original": "Design language: <a href=\"https://veigapunk.github.io/horizon-halo-comma-design/\" target=\"_blank\" rel=\"noopener\">Horizon Halo</a> — green console, JetBrainsMonoNL Nerd Font.",
+   "text": "设计语言：<a href=\"https://veigapunk.github.io/horizon-halo-comma-design/\" target=\"_blank\" rel=\"noopener\">Horizon Halo</a> — 绿色控制台，JetBrainsMonoNL Nerd Font。"
+  },
+  {
+   "original": "Oh My Pi coding-agent CLI — the one CLI to rule them all. Native UFO-FSD substrate; runs the full DS4CC stack locally, no bridge zoo.",
+   "text": "Oh My Pi 编码 agent CLI — 一统天下的 CLI。原生 UFO-FSD 底座；本地运行完整 DS4CC 技术栈，无需桥接动物园。"
+  },
+  {
+   "original": "The Godspeed directive, verbatim, plus the exact files that keep it on in every OMP session and subagent. Supersedes godspeed-core.",
+   "text": "逐字保留的 Godspeed 指令，外加在每次 OMP 会话与子 agent 中保持其生效的确切文件。取代 godspeed-core。"
+  },
+  {
+   "original": "Kimi Code CLI's experimental Tower mode meshed with its Swarm feature, ported to OMP as a skill: one coordinator, one git worktree per writer. Compatible with the Godspeed directive.",
+   "text": "Kimi Code CLI 实验性的 Tower 模式与其 Swarm 功能结合，移植为 OMP 技能：一个协调者，每个写入者一个 git worktree。兼容 Godspeed 指令。"
+  },
+  {
+   "original": "Minerva App — a small, quiet Android app for finding books and papers. No account, no tracking, internet permission only. Android 10+.",
+   "text": "Minerva App — 小巧安静的 Android 应用，用于查找书籍和论文。无需账号，无追踪，仅申请网络权限。Android 10+。"
+  },
+  {
+   "original": "<a class=\"btn small solid\" href=\"https://github.com/VeigaPunk/minerva-app/releases/latest/download/minerva.apk\" download=\"\">DOWNLOAD APK</a> <a class=\"plug-src\" href=\"https://github.com/VeigaPunk/minerva-app\" target=\"_blank\" rel=\"noopener\">source ↗</a>",
+   "text": "<a class=\"btn small solid\" href=\"https://github.com/VeigaPunk/minerva-app/releases/latest/download/minerva.apk\" download=\"\">下载 APK</a> <a class=\"plug-src\" href=\"https://github.com/VeigaPunk/minerva-app\" target=\"_blank\" rel=\"noopener\">源码 ↗</a>"
+  },
+  {
+   "original": "Unofficial Android answers app with cited sources — bring your own Exa, Parallel or Brave Search account or API key. Android 8.0+.",
+   "text": "非官方 Android 问答应用，答案附带引用来源 — 自备 Exa、Parallel 或 Brave Search 账号或 API 密钥。Android 8.0+。"
+  },
+  {
+   "original": "<a class=\"btn small solid\" href=\"https://github.com/VeigaPunk/search-apk/releases/latest/download/search-apk.apk\" download=\"\">DOWNLOAD APK</a> <a class=\"plug-src\" href=\"https://github.com/VeigaPunk/search-apk\" target=\"_blank\" rel=\"noopener\">source ↗</a>",
+   "text": "<a class=\"btn small solid\" href=\"https://github.com/VeigaPunk/search-apk/releases/latest/download/search-apk.apk\" download=\"\">下载 APK</a> <a class=\"plug-src\" href=\"https://github.com/VeigaPunk/search-apk\" target=\"_blank\" rel=\"noopener\">源码 ↗</a>"
+  },
+  {
+   "original": "AFT — pipe any media's audio into a virtual microphone on PipeWire/PulseAudio, then restore every live listening stream on stop or EOF.",
+   "text": "AFT — 将任意媒体的音频接入 PipeWire/PulseAudio 上的虚拟麦克风，并在停止或 EOF 时恢复所有正在监听的音频流。"
+  },
+  {
+   "original": "The reverse direction — give a text file to your ChatGPT dot on a call and have it read aloud, with pacing, tone and language maps.",
+   "text": "反向流程 — 把文本文件交给通话中的 ChatGPT 朗读，支持语速、语调与语言映射。"
+  },
+  {
+   "original": "AFD — the reverse of AFT: record what any application plays on PipeWire/PulseAudio, losslessly, with its real channel layout (stereo, 5.1, 7.1), silence trimmed and a per-channel JSON manifest; routing restored on stop, also after a crash.",
+   "text": "AFD — AFT 的反向流程：无损录制任意应用在 PipeWire/PulseAudio 上的播放内容，保留真实声道布局（立体声、5.1、7.1），裁剪静音并生成逐声道 JSON 清单；停止后恢复路由，崩溃后同样恢复。"
+  },
+  {
+   "original": "Empirical DNS, routing, proxy, firewall, MTU, and connectivity audits — the plugin drives the netsshark-toolkit: baseline snapshot, one hypothesis per probe, path tracing, and a rollback-ready report.",
+   "text": "实证式 DNS、路由、代理、防火墙、MTU 与连通性审计 — 该插件驱动 netsshark-toolkit：基线快照、每个探测一个假设、路径追踪，以及可回滚的报告。"
+  },
+  {
+   "original": "Data-first skill for ML experiments, data pipelines, and reproducible workflows — inspect the real artifacts, prove one case end to end, then generalize and tune.",
+   "text": "面向机器学习实验、数据管线与可复现工作流的数据优先技能 — 检查真实产物，端到端验证一个案例，再推广并调优。"
+  },
+  {
+   "original": "Three local post-it widgets for the Omarchy Waybar — gkeep keeps notes, eureka turns a new note into an idea that runs headless in OMP after the next reboot, eurekabutwwkd (Klein Blue) receives each run's exported session link. No sign-in; tested on pre-Quattro Omarchy 3.8.3 only, not a Quattro bar package.",
+   "text": "Omarchy Waybar 的三个本地便签小组件 — gkeep 保存便签，eureka 将新便签变为一个想法，在下一次重启后在 OMP 中无头运行，eurekabutwwkd（Klein Blue）接收每次运行导出的会话链接。无需登录；仅在 pre-Quattro Omarchy 3.8.3 上测试，不是 Quattro 状态栏包。"
+  },
+  {
+   "original": "COPY",
+   "text": "复制"
+  }
+ ],
+ "attr": [
+  {
+   "attr": "content",
+   "original": "DS4CC is the distribution and reading home for refined agent software: raw local installs first, curated marketplace packages, visual tools, and operator notes.",
+   "text": "DS4CC 是经过打磨的 agent 软件的发布与阅读门户：优先提供原始本地安装，其次是精选市场包、可视化工具和操作者笔记。"
+  },
+  {
+   "attr": "content",
+   "original": "DS4CC — ship-ready agent software",
+   "text": "DS4CC — 可直接交付的 agent 软件"
+  },
+  {
+   "attr": "content",
+   "original": "Raw local installs first. Curated marketplace packages, visual tools, and operator notes when they are ready to ship.",
+   "text": "原始本地安装优先。精选市场包、可视化工具与操作者笔记，待准备就绪后发布。"
+  },
+  {
+   "attr": "aria-label",
+   "original": "agent CLI hosts",
+   "text": "agent CLI 宿主"
+  },
+  {
+   "attr": "aria-label",
+   "original": "filter by category",
+   "text": "按类别筛选"
+  },
+  {
+   "attr": "aria-label",
+   "original": "Open Design referral perk",
+   "text": "Open Design 推荐福利"
+  }
+ ],
+ "keep": [
+  "<a class=\"btn\" href=\"https://opencode.ai/go\" target=\"_blank\" rel=\"noopener\">OPENCODE GO →</a>",
+  "<a href=\"https://app.ds4cc.com/health\" target=\"_blank\" rel=\"noopener\">app.ds4cc.com/health</a>",
+  "<a href=\"https://app.ds4cc.com/privacy\" target=\"_blank\" rel=\"noopener\">app.ds4cc.com/privacy</a>",
+  "<a href=\"https://app.ds4cc.com/support\" target=\"_blank\" rel=\"noopener\">app.ds4cc.com/support</a>",
+  "<a href=\"https://app.ds4cc.com/terms\" target=\"_blank\" rel=\"noopener\">app.ds4cc.com/terms</a>",
+  "<span class=\"plug-name\">aaronplug</span> <span class=\"plug-ver\">v0.4.0</span> <span class=\"plug-cat\">research</span>",
+  "<span class=\"plug-name\">allience-frontier-dlp</span> <span class=\"plug-ver\">0.1.0</span> <span class=\"plug-cat\">os-tuning</span>",
+  "<span class=\"plug-name\">allience-frontier-free-tts</span> <span class=\"plug-ver\">0.1.0</span> <span class=\"plug-cat\">os-tuning</span>",
+  "<span class=\"plug-name\">allience-frontier-transcription</span> <span class=\"plug-ver\">0.1.0</span> <span class=\"plug-cat\">os-tuning</span>",
+  "<span class=\"plug-name\">ds4cc</span> <span class=\"plug-ver\">v0.3.0</span> <span class=\"plug-cat\">meta</span>",
+  "<span class=\"plug-name\">eurekabutwwkd</span> <span class=\"plug-ver\">latest</span> <span class=\"plug-cat\">skills</span>",
+  "<span class=\"plug-name\">gkeep</span> <span class=\"plug-ver\">1.0.0</span> <span class=\"plug-cat\">os-tuning</span>",
+  "<span class=\"plug-name\">godspeed-codex-command</span> <span class=\"plug-ver\">v0.2.0</span> <span class=\"plug-cat\">commands</span>",
+  "<span class=\"plug-name\">godspeed-core</span> <span class=\"plug-ver\">v0.2.0</span> <span class=\"plug-cat\">orchestration</span>",
+  "<span class=\"plug-name\">godspeed-directive</span> <span class=\"plug-ver\">latest</span> <span class=\"plug-cat\">orchestration</span>",
+  "<span class=\"plug-name\">heuer-planning</span> <span class=\"plug-ver\">v0.1.0</span> <span class=\"plug-cat\">skills</span>",
+  "<span class=\"plug-name\">infinizoom</span> <span class=\"plug-ver\">v0.2.0</span> <span class=\"plug-cat\">viz</span>",
+  "<span class=\"plug-name\">minerva-app</span> <span class=\"plug-ver\">latest</span> <span class=\"plug-cat\">android</span>",
+  "<span class=\"plug-name\">myagents</span> <span class=\"plug-ver\">v0.2.0</span> <span class=\"plug-cat\">agents</span>",
+  "<span class=\"plug-name\">mycommands</span> <span class=\"plug-ver\">v0.2.0</span> <span class=\"plug-cat\">commands</span>",
+  "<span class=\"plug-name\">myskills</span> <span class=\"plug-ver\">v0.2.0</span> <span class=\"plug-cat\">skills</span>",
+  "<span class=\"plug-name\">omarchy-postits</span> <span class=\"plug-ver\">latest</span> <span class=\"plug-cat\">os-tuning</span>",
+  "<span class=\"plug-name\">omarchy-usage-tray</span> <span class=\"plug-ver\">1.10.0</span> <span class=\"plug-cat\">os-tuning</span>",
+  "<span class=\"plug-name\">omp</span> <span class=\"plug-ver\">latest</span> <span class=\"plug-cat\">cli</span>",
+  "<span class=\"plug-name\">punk-records-brain</span> <span class=\"plug-ver\">v0.2.0</span> <span class=\"plug-cat\">agents</span>",
+  "<span class=\"plug-name\">search-apk</span> <span class=\"plug-ver\">latest</span> <span class=\"plug-cat\">android</span>",
+  "<span class=\"plug-name\">sekhmet</span> <span class=\"plug-ver\">v0.1.1</span> <span class=\"plug-cat\">swarm</span>",
+  "<span class=\"plug-name\">shokunin</span> <span class=\"plug-ver\">v0.1.0</span> <span class=\"plug-cat\">posture</span>",
+  "<span class=\"plug-name\">spoderman</span> <span class=\"plug-ver\">v0.2.0</span> <span class=\"plug-cat\">security</span>",
+  "<span class=\"plug-name\">the-almanacker</span> <span class=\"plug-ver\">v0.2.1</span> <span class=\"plug-cat\">adapters</span>",
+  "<span class=\"plug-name\">the-kimiraikoner</span> <span class=\"plug-ver\">v0.1.0</span> <span class=\"plug-cat\">adapters</span>",
+  "<span class=\"plug-name\">the-musketeer</span> <span class=\"plug-ver\">v0.3.1</span> <span class=\"plug-cat\">adapters</span>",
+  "<span class=\"plug-name\">the-netsshark</span> <span class=\"plug-ver\">0.3.0</span> <span class=\"plug-cat\">network</span>",
+  "<span class=\"plug-name\">the-netsshark</span> <span class=\"plug-ver\">v0.3.0</span> <span class=\"plug-cat\">network</span>",
+  "<span class=\"plug-name\">the-puppeteer</span> <span class=\"plug-ver\">v0.2.1</span> <span class=\"plug-cat\">adapters</span>",
+  "<span class=\"plug-name\">tower-mode</span> <span class=\"plug-ver\">latest</span> <span class=\"plug-cat\">orchestration</span>",
+  "<span class=\"plug-name\">xbrd-gdsp-fknpft</span> <span class=\"plug-ver\">v8.16.137</span> <span class=\"plug-cat\">orchestration</span>",
+  "<span class=\"plug-name\">xbrd-selector</span> <span class=\"plug-ver\">v0.1.1</span> <span class=\"plug-cat\">orchestration</span>",
+  "Codex <span class=\"tag\">OpenAI CLI</span>",
+  "Kimi",
+  "Model Studio / Alibaba Cloud",
+  "Open Design",
+  "OpenCode",
+  "adapters",
+  "agents",
+  "all",
+  "allience-frontier-dlp <span class=\"tag\">afd</span>",
+  "allience-frontier-free-tts",
+  "allience-frontier-transcription <span class=\"tag\">aft</span>",
+  "android",
+  "codex",
+  "commands",
+  "cursor-agent",
+  "cursor-agent <span class=\"tag\">Cursor CLI · Few Good CLIs™</span>",
+  "github ↗",
+  "gkeep",
+  "grok",
+  "kimi",
+  "meta",
+  "network",
+  "omarchy-postits <span class=\"tag\">waybar</span>",
+  "omarchy-usage-tray",
+  "opencode",
+  "orchestration",
+  "os tuning",
+  "pages ↗",
+  "posture",
+  "research",
+  "security",
+  "skills",
+  "swarm",
+  "vercel ↗",
+  "viz",
+  "website"
+ ]
+}

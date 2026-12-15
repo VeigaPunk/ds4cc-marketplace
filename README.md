@@ -297,6 +297,17 @@ node scripts/validate-agent-payloads.mjs
 cargo test --manifest-path marketplace/validator/Cargo.toml test_codex_cli_isolated_process
 ```
 
+## Homepage languages
+
+The homepage is written in English; the **English / 中文** switch in the nav (or `?lang=zh-CN`) swaps in Simplified Chinese from [`locales/zh-CN.json`](locales/zh-CN.json), fetched only when Chinese is chosen. Each entry pairs the English `original` (an element's inner HTML, whitespace collapsed) with its `text`; an entry whose original no longer matches the page is ignored, so edited English shows in English until its translation is updated, never stale Chinese. `keep` lists text that stays English on purpose (plugin names, category chips). Commands, code, the install terminal and ASCII art are never translated; text the page script writes (rinnegan, menu, filter, COPIED) comes from the `ZH` table in `index.html`.
+
+After editing homepage copy, list what the locale no longer covers:
+
+```bash
+python3 -m unittest -v tests.test_locale_zh_cn   # tags, links and attributes survive translation
+node scripts/check-locale.mjs --units uncovered.json   # needs playwright-core in cwd and Chromium
+```
+
 ## Plugin structure
 
 Each plugin lives at `marketplace/plugins/<name>/` and must contain:
