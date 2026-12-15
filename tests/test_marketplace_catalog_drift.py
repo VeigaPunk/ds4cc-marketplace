@@ -136,7 +136,7 @@ class MarketplaceCatalogDriftTests(unittest.TestCase):
         text = (ROOT / "index.html").read_text(encoding="utf-8")
         referral_links = [
             "https://www.kimi.com/activities/invite/share?scenario=invite&from=share_poster&invitation_code=W6NGNP",
-            "https://open-design.ai/cloud/r/Jvokm8Omcj0h",
+            "https://go.open-design.ai/?utm_source=affiliate&utm_medium=creator&utm_campaign=affiliate_evergreen&utm_content=aff_043",
             "https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY",
         ]
         parser = AnchorCollector()
@@ -156,7 +156,7 @@ class MarketplaceCatalogDriftTests(unittest.TestCase):
         text = (ROOT / "index.html").read_text(encoding="utf-8")
         referral_links = [
             "https://www.kimi.com/activities/invite/share?scenario=invite&from=share_poster&invitation_code=W6NGNP",
-            "https://open-design.ai/cloud/r/Jvokm8Omcj0h",
+            "https://go.open-design.ai/?utm_source=affiliate&utm_medium=creator&utm_campaign=affiliate_evergreen&utm_content=aff_043",
             "https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY",
         ]
 
