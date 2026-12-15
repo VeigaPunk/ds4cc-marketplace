@@ -193,6 +193,22 @@ h2 {
 }
 h2 .idx { color: var(--muted); font-weight: 400; margin-right: 8px; }
 .sub { color: var(--muted); font-size: 0.88rem; margin: 0 0 16px; line-height: 1.55; }
+.tip-host { position: relative; }
+.info-tip {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.5em; height: 1.5em; margin-left: 6px; vertical-align: 0.1em;
+  border: 1px solid var(--green-dim); border-radius: 50%;
+  color: var(--green); font-size: 0.72em; font-weight: 700; line-height: 1; cursor: help;
+}
+.info-tip:hover, .info-tip:focus-visible { border-color: var(--green); background: var(--panel2); outline: none; }
+.info-tip [role="tooltip"] {
+  position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 20;
+  width: max-content; max-width: min(19rem, 100%); padding: 8px 10px;
+  background: var(--panel2); border: 1px solid var(--border2); border-radius: 6px;
+  color: var(--body); font-size: 0.8rem; font-weight: 400; line-height: 1.5; text-align: left;
+  visibility: hidden; opacity: 0; transition: opacity 120ms ease, visibility 120ms; pointer-events: none;
+}
+.info-tip:hover [role="tooltip"], .info-tip:focus [role="tooltip"] { visibility: visible; opacity: 1; }
 p, li { line-height: 1.55; font-size: 0.92rem; color: var(--body); }
 .callout {
   border-left: 3px solid var(--green); background: #0d140d;
@@ -1036,7 +1052,7 @@ done</pre>
 
   <section id="providers" data-rinnegan-only>
     <h2><span class="idx">09</span>Providers</h2>
-    <p class="sub"><a href="https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043" target="_blank" rel="sponsored nofollow noopener">Open Design</a> · <a href="https://opencode.ai/go" target="_blank" rel="noopener">OpenCode Go</a></p>
+    <p class="sub tip-host"><a href="https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043" target="_blank" rel="sponsored nofollow noopener">Open Design</a><span class="info-tip" tabindex="0" role="img" aria-label="Open Design referral perk" aria-describedby="od-perk">i<span role="tooltip" id="od-perk">Join through this referral link and you get a free usage reset on any subscription.</span></span> · <a href="https://opencode.ai/go" target="_blank" rel="noopener">OpenCode Go</a></p>
     <p class="note">Disclosure: the Open Design link is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
   </section>
 
@@ -1079,7 +1095,7 @@ done</pre>
       Wired for agent stacks on DS4CC — this is a public good, not a drive-by affiliate dump.
       <a href="#modelstudio">Read the wire-up →</a>
     </div>
-    <div class="grid-2" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="grid-2">
       <div class="panel" style="padding:14px 16px; border-color:var(--green)">
         <div class="kv" style="margin-top:0">
           <span class="ok-chip">featured</span>
@@ -1118,8 +1134,18 @@ done</pre>
           <a class="btn" href="https://opencode.ai/go" target="_blank" rel="noopener">OPENCODE GO →</a>
         </p>
       </div>
+      <div class="panel" style="padding:14px 16px">
+        <h3 style="margin-top:0;font-size:0.95rem">Open Design</h3>
+        <p style="color:var(--muted);font-size:0.88rem;line-height:1.5;margin:0 0 12px">
+          Referral link for Open Design — hover the info circle for the sign-up perk.
+        </p>
+        <p class="tip-host" style="margin:0">
+          <a class="btn" href="https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043" target="_blank" rel="sponsored nofollow noopener">OPEN DESIGN →</a><span class="info-tip" tabindex="0" role="img" aria-label="Open Design referral perk" aria-describedby="od-perk-ref">i<span role="tooltip" id="od-perk-ref">Join through this referral link and you get a free usage reset on any subscription.</span></span>
+        </p>
+        <p class="note" style="margin-top:12px">Disclosure: <a href="https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043" target="_blank" rel="sponsored nofollow noopener">the Open Design link</a> is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
+      </div>
     </div>
-    <p class="note" style="margin-top:14px">Footer mirrors the Model Studio and Kimi disclosures. No Grok/x.ai invite links by policy.</p>
+    <p class="note" style="margin-top:14px">Footer mirrors the Model Studio, Kimi and Open Design disclosures. No Grok/x.ai invite links by policy.</p>
   </section>
 
 
@@ -1150,10 +1176,8 @@ done</pre>
     <p class="note">Disclosure: <a href="https://www.kimi.com/activities/invite/share?scenario=invite&amp;from=share_poster&amp;invitation_code=W6NGNP" target="_blank" rel="sponsored nofollow noopener">the Kimi invite link</a> is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
     <p class="note">Disclosure: <a href="https://www.alibabacloud.com/campaign/benefits?referral_code=A927SY" target="_blank" rel="sponsored nofollow noopener">the Alibaba Cloud benefits campaign link</a> (Model Studio / intl benefits, code <code>A927SY</code>) is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
     </div>
-    <div data-rinnegan-only>
-    <p class="note"><b>Providers</b> · links: <a href="#providers">#providers</a></p>
+    <p class="note" data-rinnegan-only><b>Providers</b> · links: <a href="#providers">#providers</a></p>
     <p class="note">Disclosure: <a href="https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043" target="_blank" rel="sponsored nofollow noopener">the Open Design link</a> is a referral — DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</p>
-    </div>
     <div>DS4CC · VeigaPunk · MIT License · shipped 2026-07-29 · updated 2026-11-29</div>
     <div>Design language: <a href="https://veigapunk.github.io/horizon-halo-comma-design/" target="_blank" rel="noopener">Horizon Halo</a> — green console, JetBrainsMonoNL Nerd Font.</div>
   </footer>
