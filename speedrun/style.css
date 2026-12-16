@@ -114,6 +114,22 @@ main { padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; max-width: 960px; }
 .panel.live { border-color: color-mix(in oklab, var(--teal) 45%, var(--line)); }
 .panel h2 { font-size: 1.15rem; margin: 0.35rem 0 0.75rem; letter-spacing: -0.02em; }
 .summary { color: var(--muted); margin-bottom: 1rem; max-width: 72ch; }
+.tip-host { position: relative; }
+.info-tip {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.5em; height: 1.5em; margin-left: 6px; vertical-align: 0.1em;
+  border: 1px solid var(--leaf-dim); border-radius: 50%;
+  color: var(--leaf); font-size: 0.72em; font-weight: 700; line-height: 1; cursor: help;
+}
+.info-tip:hover, .info-tip:focus-visible { border-color: var(--leaf); background: var(--surface-2); outline: none; }
+.info-tip [role="tooltip"] {
+  position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 20;
+  width: max-content; max-width: min(19rem, 100%); padding: 8px 10px;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px;
+  color: var(--text); font-size: 0.8rem; font-weight: 400; line-height: 1.5; text-align: left;
+  visibility: hidden; opacity: 0; transition: opacity 120ms ease, visibility 120ms; pointer-events: none;
+}
+.info-tip:hover [role="tooltip"], .info-tip:focus [role="tooltip"] { visibility: visible; opacity: 1; }
 
 .live-grid {
   display: grid;
