@@ -119,3 +119,47 @@ community category-extension policies. Key takeaways adopted:
   proposed/deprecated entries; manifest featured/live ids + qualification consistency;
   compound provider-token lint; invariant-based tests + headless DOM smoke; escaped
   existing-panel interpolations and allowlisted hrefs. Contract: `docs/METRICS.md`.
+
+## Round 2 — page adaptation of report & rubric (R01–R06)
+
+Method: port the reference report/rubric engine to a pure browser module, render both
+panels from live JSON, expose taxonomy lifecycle/counts, and gate changes with the
+rubric. Measured evidence below was produced on 2026-12-16 against the 9-run dataset.
+
+### Axes table (R01–R06)
+
+| ID | Axis | What was checked | Evidence [MEASURED] | Decision [DECIDED] |
+|---|---|---|---|---|
+| R01 | Report parity & dataset coverage | `speedrun-reference report` vs pure `speedrun/report.js::buildReport` | 9 runs, 6/6 categories covered, 8/8 variants covered, 9/9 runs with `standard_metrics`; status 7 closed / 1 live / 1 announced; qualification platform-granted 0 / legacy pre-grant 9 / self-paid 7 / none 2 / gifted 0 / invalid 0; API ceiling `200` with within 0 / legacy_over 1 / over_unflagged 0 | Port `build_report` into `report.js`; render `#metrics-report` dataset cards, qualification, ceiling, status/budget/value lists and 17-field coverage bars |
+| R02 | Comparability & no flat ranking | `comparability` shape and notes across categories/variants | `comparability.flat_cross_category_ranking: false`; per-category notes keyed by run/variant counts; no cross-category ranking emitted | Comparability block (`data-flat-ranking="false"`) with note and per-category notes; comparisons scoped to category/variant |
+| R03 | Rubric parity, axes & weights | `speedrun-reference experiment score` vs `scoreDataset` | 7 axes: honesty 100, completeness 75.58, consistency 100, compatibility 85, ux 100, tests 88.89, docs 75; total **90.75**; weights 20/15/15/15/15/12/8 (sum 100) | Port `score_dataset` into `report.js`; `DEFAULT_WEIGHTS`/`AXIS_LABELS`/`AXIS_DESCRIPTIONS`; render `#rubric` total and 7 axis rows with bars |
+| R04 | Recursive-improvement gate | `gateCandidate(before, after)` strict-improvement + blocking-errors rule | Baseline 39.2 → current 90.75; promote only when `after.total > before.total` strictly and `after.errors` is not blocking (number > 0, non-empty array, or `true`) | Gate implemented in `report.js`; rubric gate note carries `data-baseline="39.2"` and the recorded baseline → current total |
+| R05 | Taxonomy panel lifecycle & variant counts | `renderTaxonomy(taxonomy, manifest, runs)` against 6 categories / 8 variants | All 6 categories and 8 variants ordered by `order` with run counts (`data-variant-count`) and status badges for non-active (`proposed`/`deprecated`) entries; qualification block, `data-legacy-count` note, `.taxonomy-grid`, `.taxonomy-category[data-category]` retained | Extend taxonomy panel to show every category/variant with count + `span.taxonomy-badge[data-status]`; no hardcoded counts |
+| R06 | Tests, docs & delivery | Node checks, harness invariants, DOM smoke, docs assertions | `node --check` on `report.js`/`report-ui.js`; harness verifies exports, fixtures, scoring properties, gate, actual-dataset invariants; DOM smoke checks 17 coverage rows, `$200` ceiling, 7 rubric axes, 39.2 baseline; docs updated | `tests/test_speedrun_board.py`, `docs/METRICS.md` §7, `README.md`, `docs/AXES.md`, `CHANGELOG.md` |
+
+### Measured evidence summary (2026-12-16) [MEASURED]
+
+| Evidence | Value |
+|---|---|
+| Dataset | 9 runs; status 7 closed / 1 live / 1 announced |
+| Coverage | 6/6 categories, 8/8 variants, 9/9 runs with `standard_metrics` |
+| Qualification | platform-granted 0 / legacy pre-grant 9 / self-paid 7 / none 2 / gifted 0 / invalid 0 |
+| API ceiling | `200`; within 0 / legacy_over 1 / over_unflagged 0 |
+| Rubric axes | honesty 100, completeness 75.58, consistency 100, compatibility 85, ux 100, tests 88.89, docs 75 |
+| Rubric total | 90.75 (recorded baseline 39.2) |
+
+### Decisions (Round 2)
+
+- Pure `speedrun/report.js` exports `STANDARD_METRIC_FIELDS`, `METRIC_FIELD_LABELS`,
+  `DEFAULT_WEIGHTS`, `AXIS_LABELS`, `AXIS_DESCRIPTIONS`, `buildReport`, `scoreDataset`,
+  `gateCandidate`; exact parity with `speedrun-reference` report/experiment on the
+  current 9-run dataset.
+- `#metrics-report` and `#rubric` panels rendered by `speedrun/report-ui.js`
+  (`renderReportPanel` / `renderRubricPanel`) from runtime JSON; all strings escaped;
+  no provider names in new vocabulary, report notes or UI copy (existing run provider
+  fields stay untouched as evidence).
+- 7 rubric axes with weights 20/15/15/15/15/12/8; baseline 39.2 → current 90.75; promote
+  only when total strictly improves with no blocking errors.
+- No flat cross-category ranking; per-category comparability notes.
+- Taxonomy panel shows variant run counts plus active/proposed/deprecated status badges.
+- Tests extended with Node syntax/harness checks, actual-dataset invariants and DOM smoke.
