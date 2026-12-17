@@ -2,7 +2,7 @@
 
 Public **fixed-budget** agent runs with receipts. Providers can claim value and efficiency **empirically** — and have incentive to subsidize fair lanes.
 
-**Eight runs + one announced** on the board (`data/manifest.json`): closed $200 Kimi seed, closed Codex OAuth 20x, **closed** Cursor Ultra UFO-core, **closed** Token Plan avalanche, **closed** SuperGrok OAuth groknight, **closed** xAI API groknight ($0 spent — superseded), **closed** SWE-2 groknight bounty run (featured strip: 26 claim-ready · $16,183 expected), **live** @poteto Grok Bot company-build, plus **announced** Grok Bot QA-debate. The short-lived "SWE-2 bounty hunter" card was removed: it counted live but produced no claims — not a run.
+**9 runs** on the board (`data/manifest.json`) — **7 closed**, **1 live**, **1 announced**: closed $200 Kimi seed, closed Codex OAuth 20x, **closed** Cursor Ultra UFO-core, **closed** Token Plan avalanche, **closed** SuperGrok OAuth groknight, **closed** xAI API groknight ($0 spent — superseded), **closed** SWE-2 groknight bounty run (featured strip: 26 claim-ready · $16,183 expected), **live** @poteto Grok Bot company-build, plus **announced** Grok Bot QA-debate. The short-lived "SWE-2 bounty hunter" card was removed: it counted live but produced no claims — not a run.
 
 ## Seed run (featured, closed)
 
@@ -54,6 +54,32 @@ Free-tier Grok Bot round table (punk-records-brain shared brain: six satellites,
 ## Closed — Token Plan crossbreed avalanche (2026-08-27)
 
 Offpeak crossbreed avalanche on `ufo-fsd-alpha` (2026-08-27). Closed. Data: [`data/run-tp-infnet-crossbreed-avalanche-2026-08-27.json`](data/run-tp-infnet-crossbreed-avalanche-2026-08-27.json).
+
+## Standard metrics, category variants & validation
+
+Every run carries `category`, `category_variant` (matching `data/categories.json`) and a `standard_metrics` object with the 17 exact fields frozen in [`docs/METRICS.md`](docs/METRICS.md): `cost_basis`, `budget_usd`, `wall_clock_hours`, `clock_basis`, `mode`, `parallelization`, `parallel_units`, `parallel_unit_label`, `meter_kind`, `meter_used_percent`, `meter_window_minutes`, `tokens_total`, `value_usd`, `value_kind`, `subscription_granted`, `subscription_grant_source` and `status`. Unknown or not-applicable values are JSON `null` (never fabricated zeros or prose); real zeros stay `0`; null pairs must stay paired (`wall_clock_hours` ↔ `clock_basis`, `parallel_units` ↔ `parallel_unit_label`, `value_usd` ↔ `value_kind`), and `live` / `announced` runs cannot claim a finished wall clock.
+
+**Qualification rule:** a run qualifies only when the subscription it burns was **granted by the platform itself — not gifted**. `standard_metrics.subscription_granted` must be `true` with `subscription_grant_source: "platform"`; gifted, borrowed, shared, cracked-key, billing-bypass or otherwise token-abused runs are disqualified and rejected by the validator.
+
+**API run ceiling:** `manifest.limits.api_run_ceiling_usd` is `200` (USD/month), anchored to the highest monthly OAuth subscription tier offered by frontier labs at 2026-12-16 — Anthropic Ultra at `$200/mo` and Moonshot Kimi Ultra at `$199/mo`. A `usd-api-cap` run above `$200` is rejected unless it is pre-ceiling evidence explicitly flagged top-level `legacy_over_ceiling: true`; that flag is rejected on in-ceiling or non-API runs.
+
+**Provider wildcard:** `data/categories.json` declares `provider: "*"`. New taxonomy and metric vocabulary (slugs, labels, descriptions, meter kinds, parallelization descriptors, value/clock labels) must never name a provider, product, plan or brand. Existing run `provider` / `product` fields remain untouched as evidence; observers judge each sub on its own merit.
+
+### Dynamic category creation, update & validation
+
+`data/categories.json` (`schema: "speedrun.categories/1"`, `provider: "*"`, top-level `qualification`) is the single source of truth and `data/manifest.json` points at it via `taxonomy: "data/categories.json"`. The board renderer reads the taxonomy at runtime — adding or updating a category or variant needs only JSON edits, no renderer code changes:
+
+1. Add or edit the category/variant entry in `data/categories.json` (`label`, `description`, `order`, `status`, `aliases`, `variants`). Slugs must match `^[a-z][a-z0-9-]*$` and are immutable and globally unique across category slugs, variant slugs and aliases.
+2. Point run JSON files at the new `category` / `category_variant` (or leave a `proposed` variant with zero runs). Every run belongs to exactly one active variant; active variants need ≥1 run; `proposed` variants cannot hold runs.
+3. Lifecycle: `status` is `active`, `proposed` or `deprecated`. Deprecated entries require `deprecated_at` (`YYYY-MM-DD`) and `deprecation_reason`; optional `replaced_by` must resolve to a sibling slug. Archive — never delete. Non-deprecated entries must not carry deprecation fields.
+4. Run the validator and tests, and let CI gate the change. New categories/variants are validated without touching board code.
+
+```bash
+python3 speedrun/scripts/validate_board.py --base speedrun/data --taxonomy speedrun/data/categories.json
+python3 -m unittest -v tests.test_speedrun_board
+```
+
+The validator checks the taxonomy schema/lifecycle, manifest pointers/rules/limits, run paths and unique ids, all 17 `standard_metrics` fields/types/enums/null pairs, qualification gate, API ceiling/legacy flag, variant coverage and provider-agnostic vocabulary. CI runs the board tests in both the Pages deploy and validation workflows.
 
 ## Thesis
 
