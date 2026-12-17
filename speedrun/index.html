@@ -3,12 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Token Speedrun — public burns</title>
-  <meta name="description" content="Public receipts: 9 runs — 7 closed, 1 live, 1 announced. $200 Kimi seed, closed Codex ultra, closed Cursor Ultra UFO-core, closed Token Plan avalanche, closed groknight bounty chain, live @poteto Grok Bot company build, announced Grok Bot QA debate." />
+  <title>Token Speedrun — public burns, standard metrics report &amp; quality rubric</title>
+  <meta name="description" content="Public receipts and standard metrics report for fixed-budget agent runs: 9 runs — 7 closed, 1 live, 1 announced — with comparability, qualification tiers, and a 90.75/100 quality rubric. No flat cross-category ranking." />
   <meta name="theme-color" content="#070d10" />
-  <meta property="og:title" content="Token Speedrun" />
-  <meta property="og:description" content="9 runs: 7 closed + 1 live + 1 announced. Closed Cursor Ultra + groknight bounty chain + Codex + Token Plan. Live @poteto company build. Grok Bot QA debate announced. Standard metrics, category variants, receipts only." />
+  <meta property="og:site_name" content="Token Speedrun" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Token Speedrun — public burns, standard metrics report &amp; quality rubric" />
+  <meta property="og:description" content="9 runs: 7 closed + 1 live + 1 announced. Standard metrics report, comparability, qualification tiers, and a 90.75/100 quality rubric. Receipts only, no flat cross-category ranking." />
   <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Token Speedrun — public burns, standard metrics report &amp; quality rubric" />
+  <meta name="twitter:description" content="9 runs: standard metrics report, comparability, qualification tiers and a 90.75/100 quality rubric. Receipts only." />
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="style.css" />
   <link rel="canonical" href="https://ds4cc.com/speedrun/" />
   <meta property="og:url" content="https://ds4cc.com/speedrun/" />
@@ -26,7 +32,7 @@
     <nav class="nav">
       <a href="#live-codex">Bounty run</a>
       <a href="#codex-wrap">Repo</a>
-      <a href="#limits">5h ≈ 20%</a>
+      <a href="#limits">5h ≈ 25–27% of weekly</a>
       <a href="#crown">Crown</a>
       <a href="#run-200">$200 seed</a>
       <a href="#board">Board</a>
@@ -40,14 +46,15 @@
   </header>
 
   <main id="main">
+    <p id="data-warning" class="data-warning" role="alert" hidden></p>
     <section class="hero">
-      <p class="kicker">9 runs · 7 closed + 1 live + 1 announced · paid oauth · not a grant · plazir charter</p>
+      <p class="kicker">9 runs · 7 closed + 1 live + 1 announced · 7 self-paid + 2 free-tier · 0 platform grants · not a grant · plazir charter</p>
       <p class="lede">
         A public scoreboard for <strong>fixed-budget agent work</strong>.
         Featured seed stays the closed <strong>$200 Kimi / Moonshot</strong> 48h burn
         <strong>the operator paid for</strong> — same as these rows:
         <strong>not a grant</strong>.
-        <strong>Featured:</strong> the closed SWE-2 groknight bounty run —
+        <strong>Bounty strip:</strong> the closed SWE-2 groknight bounty run —
         8 L1s, claim-ready 26 packages, expected $16,183 (Devin weekly 45%).
         Cursor Ultra UFO-core is <strong>closed</strong> (48h complete-burn clock projected 79%→100%; $1,515 measured API savings at close, $4,519 projected at complete burn).
         Codex ultra oneshot, SuperGrok OAuth groknight, xAI API groknight and Token Plan avalanche are <strong>closed</strong>.
@@ -55,11 +62,11 @@
         <strong>Announced:</strong> Grok Bot round table debates the 5235-question bank until the free quota is gone.
       </p>
       <div class="hero-stats">
-        <div class="stat"><span class="n" id="hero-n-runs">9</span><span class="l">runs on the board</span></div>
+        <div class="stat"><span class="n" id="hero-n-runs">—</span><span class="l">runs on the board</span></div>
         <div class="stat"><span class="n">48h</span><span class="l">closed seed clock</span></div>
-        <div class="stat"><span class="n" id="hero-mint-burn">8</span><span class="l" id="hero-complete-burn-label">bounty run L1s</span></div>
-        <div class="stat"><span class="n" id="hero-total-saved">16183</span><span class="l" id="hero-total-saved-label">claim-ready expected $</span></div>
-        <div class="stat"><span class="n" id="hero-live-pct">45%</span><span class="l" id="hero-live-label">Devin weekly @ close</span></div>
+        <div class="stat"><span class="n" id="hero-mint-burn">—</span><span class="l" id="hero-complete-burn-label">bounty run L1s</span></div>
+        <div class="stat"><span class="n" id="hero-total-saved">—</span><span class="l" id="hero-total-saved-label">claim-ready expected $</span></div>
+        <div class="stat"><span class="n" id="hero-live-pct">—</span><span class="l" id="hero-live-label">Devin weekly @ close</span></div>
       </div>
     </section>
 
@@ -148,7 +155,7 @@
       <figure class="receipt">
         <figcaption class="receipt-caption">
           <strong><a href="https://www.youtube.com/watch?v=QYh6mYIJG2Y" rel="noopener">[Ain't no budget, when I'm on the set™]</a></strong><br>
-          <em>Aug 24 → Aug 25 | Aug 27 → Aug 28: two days is all it took. 0 to 5.6B included tokens, zero on-demand.</em>
+          <em>Aug 24 → Aug 28: two days is all it took. 0 to 5.6B included tokens, zero on-demand.</em>
         </figcaption>
         <img src="assets/cursor-ultra-usage-2days.png" alt="Cursor Ultra 7-day usage dashboard: 5.6B total tokens, 5.6B included, 0 on-demand, cumulative curve flat until Aug 24 then spiking to 5.6B by Aug 28" loading="lazy">
       </figure>
@@ -157,13 +164,13 @@
 
     <section class="panel live" id="limits" aria-labelledby="limits-title">
       <p class="eyebrow">frontier meter · not a vendor table</p>
-      <h2 id="limits-title">Kimi 5h ≈ 20% of weekly</h2>
+      <h2 id="limits-title">Kimi 5h ≈ 25–27% of weekly</h2>
       <p class="summary">
         When the Kimi OAuth <strong>5h window hit 100%</strong>, weekly usage sat at
-        <strong>~25–27%</strong>. That is the measurement: the 5h cap is roughly
-        <strong>one-fifth of the weekly quota</strong>. We only have this because
-        the run stood on the ceiling. Codex 20x on this board is the
-        <strong>weekly</strong> 10080-minute window, not “100% of the month.”
+        <strong>~25–27%</strong> (≈ one-quarter of the weekly quota). That is the
+        measurement: the 5h cap is roughly <strong>one-quarter of the weekly quota</strong>.
+        We only have this because the run stood on the ceiling. Codex 20x on this board
+        is the <strong>weekly</strong> 10080-minute window, not “100% of the month.”
         Both rows: <strong>paid OAuth, not a grant.</strong>
       </p>
     </section>
@@ -195,6 +202,7 @@
     <section class="panel" id="board" aria-labelledby="board-title">
       <p class="eyebrow">leaderboard</p>
       <h2 id="board-title">Runs</h2>
+      <p id="board-archive-notice" class="board-archive-notice" role="status" hidden></p>
       <div id="board-filters" class="board-filters">
         <div class="filter-group">
           <span class="filter-label">Category</span>
@@ -204,14 +212,23 @@
           <span class="filter-label">Variant</span>
           <div id="board-variant-chips" class="filter-chips" role="group" aria-label="Filter by variant"></div>
         </div>
+        <div class="filter-group">
+          <span class="filter-label">Status</span>
+          <div id="board-status-chips" class="filter-chips" role="group" aria-label="Filter by status"></div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Qualification</span>
+          <div id="board-qualification-chips" class="filter-chips" role="group" aria-label="Filter by qualification"></div>
+        </div>
         <p id="board-filter-status" class="filter-status" aria-live="polite">Showing 0 of 0 runs</p>
         <p id="board-empty" class="board-empty" hidden>No runs match these filters.</p>
       </div>
-      <div class="board-wrap">
+      <div class="board-wrap" role="region" aria-label="Runs table" tabindex="0">
         <table class="board">
+          <caption class="visually-hidden">Token Speedrun runs with standard metrics</caption>
           <thead>
             <tr>
-              <th>#</th><th>Runner</th><th>Provider</th><th>Category</th><th>Budget</th><th>Clock</th><th>Mode</th><th>Parallel</th><th>Meter</th><th>Value</th><th>Status</th>
+              <th scope="col">#</th><th scope="col">Runner</th><th scope="col">Provider</th><th scope="col">Category</th><th scope="col">Budget</th><th scope="col">Clock</th><th scope="col">Mode</th><th scope="col">Parallel</th><th scope="col">Meter</th><th scope="col">Value</th><th scope="col">Status</th>
             </tr>
           </thead>
           <tbody id="board-body"></tbody>
@@ -234,6 +251,9 @@
         comparability. No flat cross-category ranking is emitted.
       </p>
       <div id="metrics-report-body"></div>
+      <noscript>
+        <p class="muted">Static summary: 9 runs · 6 categories · 8 variants · quality rubric 90.75/100. Enable JavaScript (JS) for live data, report coverage, and comparability.</p>
+      </noscript>
     </section>
 
     <section class="panel" id="rubric" aria-labelledby="rubric-title">
@@ -244,6 +264,9 @@
         Candidates are promoted only on strict improvement with no blocking errors.
       </p>
       <div id="rubric-body"></div>
+      <noscript>
+        <p class="muted">Static rubric summary: 90.75/100 across 9 runs · 6 categories · 8 variants. Enable JavaScript (JS) for live data, axis scores and the ledger trail.</p>
+      </noscript>
     </section>
 
     <section class="panel" id="thesis" aria-labelledby="thesis-title">
@@ -261,7 +284,7 @@
       <p class="eyebrow">for moonshot · kimi · openai · everyone else</p>
       <h2 id="sub-title">Subsidize a fair lane</h2>
       <p class="muted">
-        These live rows were <strong>paid</strong> by the operator — not vendor grants.
+        Rows are <strong>operator-paid or free-tier</strong> — never vendor grants.
         Providers who want a fair public lane can still fund one. Same rules:
         agent mode, parallel fan-out, receipts. Winner is work per dollar before
         the ceiling. This board is the receipt.

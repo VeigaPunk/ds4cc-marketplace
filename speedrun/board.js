@@ -232,10 +232,64 @@ export function formatValueCell(run) {
   return label ? `${usd} · ${label}` : usd;
 }
 
+const STATUS_FILTERS = [
+  { slug: "closed", label: "Closed" },
+  { slug: "live", label: "Live" },
+  { slug: "announced", label: "Announced" },
+];
+
+const QUALIFICATION_FILTERS = [
+  { slug: "platform-granted", label: "Platform-granted" },
+  { slug: "legacy-pre-grant", label: "Legacy pre-grant" },
+];
+
+const STATUS_SLUGS = new Set(STATUS_FILTERS.map((item) => item.slug));
+const QUALIFICATION_SLUGS = new Set(QUALIFICATION_FILTERS.map((item) => item.slug));
+
+function grantSourceOf(run) {
+  const sm = run?.standard_metrics || {};
+  return sm.subscription_grant_source ?? run?.subscription_grant_source;
+}
+
+export function qualificationOf(run) {
+  const sm = run?.standard_metrics || {};
+  const granted = sm.subscription_granted ?? run?.subscription_granted;
+  const source = grantSourceOf(run);
+  return granted === true && source === "platform" ? "platform-granted" : "legacy-pre-grant";
+}
+
+export function isLegacyEvidenceRun(run) {
+  if (!run) return false;
+  if (run.legacy_pre_grant_rule === true) return true;
+  const source = grantSourceOf(run);
+  return source != null && source !== "" && source !== "platform";
+}
+
+/**
+ * Allow only http(s) URLs or relative paths. Reject control characters,
+ * protocol-relative URLs (including compacted whitespace forms), backslashes
+ * and every other scheme.
+ */
+export function safeHref(url) {
+  const raw = String(url ?? "").trim();
+  if (!raw) return "#";
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(raw)) return "#";
+  const compact = raw.replace(/\s+/g, "");
+  if (compact.startsWith("//")) return "#";
+  if (/^https?:\/\//i.test(compact)) {
+    return /^https?:\/\//i.test(raw) ? raw : "#";
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(compact)) return "#";
+  if (raw.includes("\\")) return "#";
+  return raw;
+}
+
 export function boardFilters(taxonomy, runs = []) {
   const list = Array.isArray(runs) ? runs.filter(Boolean) : [];
   const categoryCounts = new Map();
   const variantCounts = new Map();
+  const statusCounts = new Map(STATUS_FILTERS.map((item) => [item.slug, 0]));
+  const qualificationCounts = new Map(QUALIFICATION_FILTERS.map((item) => [item.slug, 0]));
   for (const run of list) {
     const cat = resolveCategorySlug(taxonomy, run?.category);
     const rawVariant = run?.category_variant || "";
@@ -246,6 +300,13 @@ export function boardFilters(taxonomy, runs = []) {
     if (cat && variant) {
       const key = `${cat}\u0000${variant}`;
       variantCounts.set(key, (variantCounts.get(key) || 0) + 1);
+    }
+    if (statusCounts.has(run?.status)) {
+      statusCounts.set(run.status, statusCounts.get(run.status) + 1);
+    }
+    const qualification = qualificationOf(run);
+    if (qualificationCounts.has(qualification)) {
+      qualificationCounts.set(qualification, qualificationCounts.get(qualification) + 1);
     }
   }
   const orderedCategories = activeCategoryEntries(taxonomy).sort((a, b) => {
@@ -273,24 +334,48 @@ export function boardFilters(taxonomy, runs = []) {
       });
     }
   }
-  return { categories: categoryRows, variants: variantRows };
+  return {
+    categories: categoryRows,
+    variants: variantRows,
+    statuses: STATUS_FILTERS.map((item) => ({
+      slug: item.slug,
+      label: item.label,
+      count: statusCounts.get(item.slug) || 0,
+    })),
+    qualifications: QUALIFICATION_FILTERS.map((item) => ({
+      slug: item.slug,
+      label: item.label,
+      count: qualificationCounts.get(item.slug) || 0,
+    })),
+  };
 }
 
 export function matchRun(run, filter = {}) {
   if (!run) return false;
   const category = filter?.category || "";
   const variant = filter?.variant || "";
+  const status = filter?.status || "";
+  const qualificationFilter = filter?.qualification || "";
   if (category && run.category !== category) return false;
   if (variant && run.category_variant !== variant) return false;
+  if (status && run.status !== status) return false;
+  if (qualificationFilter) {
+    const qualification =
+      typeof run.qualification === "string" && run.qualification !== ""
+        ? run.qualification
+        : qualificationOf(run);
+    if (qualification !== qualificationFilter) return false;
+  }
   return true;
 }
 
 export function parseBoardHash(hash, taxonomy) {
+  const empty = { category: "", variant: "", status: "", qualification: "" };
   const text = String(hash ?? "");
   const hashIndex = text.indexOf("#");
   const raw = hashIndex >= 0 ? text.slice(hashIndex + 1) : text;
   if (raw !== "board" && !raw.startsWith("board?")) {
-    return { category: "", variant: "" };
+    return empty;
   }
   const query = raw.startsWith("board?") ? raw.slice("board?".length) : "";
   const params = new URLSearchParams(query);
@@ -313,15 +398,23 @@ export function parseBoardHash(hash, taxonomy) {
     category = slugPattern.test(category) ? category : "";
     variant = slugPattern.test(variant) ? variant : "";
   }
-  return { category, variant };
+  const rawStatus = params.get("status") || "";
+  const status = STATUS_SLUGS.has(rawStatus) ? rawStatus : "";
+  const rawQualification = params.get("qualification") || "";
+  const qualification = QUALIFICATION_SLUGS.has(rawQualification) ? rawQualification : "";
+  return { category, variant, status, qualification };
 }
 
 export function serializeBoardHash(filter = {}) {
   const category = filter?.category || "";
   const variant = filter?.variant || "";
-  if (!category && !variant) return "#board";
+  const status = filter?.status || "";
+  const qualification = filter?.qualification || "";
+  if (!category && !variant && !status && !qualification) return "#board";
   const params = new URLSearchParams();
   if (category) params.set("category", category);
   if (variant) params.set("variant", variant);
+  if (status) params.set("status", status);
+  if (qualification) params.set("qualification", qualification);
   return `#board?${params.toString()}`;
 }
