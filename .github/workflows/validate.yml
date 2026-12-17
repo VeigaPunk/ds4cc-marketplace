@@ -32,3 +32,7 @@ jobs:
       - name: Validate agent payload metadata
         working-directory: ds4cc-marketplace
         run: node scripts/validate-agent-payloads.mjs
+
+      - name: Test speedrun board contract
+        working-directory: ds4cc-marketplace
+        run: python3 -m unittest -v tests.test_speedrun_board

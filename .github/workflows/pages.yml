@@ -57,6 +57,10 @@ jobs:
           CARGO_TARGET_DIR: ${{ runner.temp }}/ds4cc-cargo-target
         run: cargo test --manifest-path ds4cc-marketplace/marketplace/validator/Cargo.toml
 
+      - name: Test speedrun board contract
+        working-directory: ds4cc-marketplace
+        run: python3 -m unittest -v tests.test_speedrun_board
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
