@@ -1,0 +1,117 @@
+{
+  "schema": "speedrun.categories/1",
+  "provider": "*",
+  "qualification": "A run qualifies only when its subscription was granted by the platform itself — not gifted, borrowed, shared, or token-abused.",
+  "categories": {
+    "seed": {
+      "label": "Seed",
+      "description": "Foundational single-budget burn that anchors the board baseline.",
+      "order": 10,
+      "status": "active",
+      "aliases": [],
+      "variants": {
+        "subscription-burn": {
+          "label": "Subscription burn",
+          "description": "Single prepaid subscription exhausted end to end over a multi-day window.",
+          "order": 10,
+          "status": "active",
+          "aliases": []
+        }
+      }
+    },
+    "oneshot": {
+      "label": "Oneshot",
+      "description": "Single short-lived launch aimed at one concrete goal in one run.",
+      "order": 20,
+      "status": "active",
+      "aliases": [],
+      "variants": {
+        "burst-swarm": {
+          "label": "Burst swarm",
+          "description": "Time-boxed single launch with many concurrent agents finishing in a short window.",
+          "order": 10,
+          "status": "active",
+          "aliases": []
+        },
+        "goal-swarm": {
+          "label": "Goal swarm",
+          "description": "Autonomous goal-loop swarm with self-clone fan-out and mid-run steering.",
+          "order": 20,
+          "status": "active",
+          "aliases": []
+        }
+      }
+    },
+    "fleet": {
+      "label": "Fleet",
+      "description": "Multi-seat contact fleet working one hunt against a shared quota or budget.",
+      "order": 30,
+      "status": "active",
+      "aliases": [],
+      "variants": {
+        "quota-fleet": {
+          "label": "Quota fleet",
+          "description": "Multi-seat fleet burning a recurring percentage quota across a shared work queue.",
+          "order": 10,
+          "status": "active",
+          "aliases": []
+        },
+        "budget-fleet": {
+          "label": "Budget fleet",
+          "description": "Multi-seat fleet constrained by a hard USD budget cap rather than a percentage quota.",
+          "order": 20,
+          "status": "active",
+          "aliases": []
+        }
+      }
+    },
+    "avalanche": {
+      "label": "Avalanche",
+      "description": "Multi-wave dispatch of orchestrators and small-batch workers inside one short window.",
+      "order": 40,
+      "status": "active",
+      "aliases": [],
+      "variants": {
+        "staggered-waves": {
+          "label": "Staggered waves",
+          "description": "Time-boxed window with multiple waves of orchestrator seats dispatching small-batch workers.",
+          "order": 10,
+          "status": "active",
+          "aliases": []
+        }
+      }
+    },
+    "debate": {
+      "label": "Debate",
+      "description": "Structured multi-seat argument over a shared question bank with a compiler seat.",
+      "order": 50,
+      "status": "active",
+      "aliases": [],
+      "variants": {
+        "round-table": {
+          "label": "Round table",
+          "description": "Multi-seat round-table debate over a shared question bank with one compiler seat.",
+          "order": 10,
+          "status": "active",
+          "aliases": []
+        }
+      }
+    },
+    "company": {
+      "label": "Company",
+      "description": "Provisioned agents staff operating roles and ship work in public.",
+      "order": 60,
+      "status": "active",
+      "aliases": [],
+      "variants": {
+        "staffed-company": {
+          "label": "Staffed company",
+          "description": "Live company-building run where provisioned agents staff roles until the quota is depleted.",
+          "order": 10,
+          "status": "active",
+          "aliases": []
+        }
+      }
+    }
+  }
+}

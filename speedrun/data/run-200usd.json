@@ -63,5 +63,25 @@
   "paid": true,
   "not_a_grant": true,
   "display_venue": "Kimi agent mode · heavy parallelization across agent CLIs",
-  "category": "seed"
+  "category": "seed",
+  "category_variant": "subscription-burn",
+  "standard_metrics": {
+    "cost_basis": "prepaid-subscription-fee",
+    "budget_usd": 200,
+    "wall_clock_hours": 48,
+    "clock_basis": "self-reported-estimate",
+    "mode": "agent",
+    "parallelization": "heavy agent parallelization",
+    "parallel_units": null,
+    "parallel_unit_label": null,
+    "meter_kind": "subscription-burn",
+    "meter_used_percent": null,
+    "meter_window_minutes": null,
+    "tokens_total": null,
+    "value_usd": null,
+    "value_kind": null,
+    "subscription_granted": true,
+    "subscription_grant_source": "platform",
+    "status": "closed"
+  }
 }

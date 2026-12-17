@@ -666,5 +666,25 @@
   "wrap_started_at": "2026-09-14T03:39:13Z",
   "closed_at": "2026-09-14T03:50:11Z",
   "closed": true,
-  "closed_ts": "2026-09-14T03:51:08.310Z"
+  "closed_ts": "2026-09-14T03:51:08.310Z",
+  "category_variant": "quota-fleet",
+  "standard_metrics": {
+    "cost_basis": "paid-plan-price-unknown",
+    "budget_usd": null,
+    "wall_clock_hours": 4.39,
+    "clock_basis": "measured-at-close",
+    "mode": "agent",
+    "parallelization": "8 L1 seats · up to 16 L2 per L1",
+    "parallel_units": 8,
+    "parallel_unit_label": "l1-seats",
+    "meter_kind": "weekly-credits",
+    "meter_used_percent": 100,
+    "meter_window_minutes": 10080,
+    "tokens_total": null,
+    "value_usd": 5000,
+    "value_kind": "expected-claim",
+    "subscription_granted": true,
+    "subscription_grant_source": "platform",
+    "status": "closed"
+  }
 }
