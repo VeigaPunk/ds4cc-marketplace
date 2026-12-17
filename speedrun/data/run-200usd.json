@@ -21,7 +21,7 @@
     {
       "t": "t0–48h",
       "label": "Agent mode + parallel fan-out",
-      "note": "Extensive agent-mode use; heavy parallelization across agents/CLIs — max extract from the grant window"
+      "note": "Extensive agent-mode use; heavy parallelization across agents/CLIs — max extract from the paid subscription window"
     },
     {
       "t": "t+48h",
