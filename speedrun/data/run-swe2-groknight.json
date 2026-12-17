@@ -944,6 +944,7 @@
     "status": "live"
   },
   "category_variant": "quota-fleet",
+  "legacy_pre_grant_rule": true,
   "standard_metrics": {
     "cost_basis": "paid-plan-price-unknown",
     "budget_usd": null,
@@ -959,8 +960,8 @@
     "tokens_total": null,
     "value_usd": 16183,
     "value_kind": "expected-claim",
-    "subscription_granted": true,
-    "subscription_grant_source": "platform",
+    "subscription_granted": false,
+    "subscription_grant_source": "self-paid",
     "status": "closed"
   }
 }

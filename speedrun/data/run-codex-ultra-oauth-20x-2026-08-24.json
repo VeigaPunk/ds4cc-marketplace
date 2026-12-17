@@ -102,6 +102,7 @@
   "last_message": "data/codex-last-message.json",
   "display_venue": "Sekhmet swarm · 64 concurrent agents · Sol Ultras",
   "category_variant": "burst-swarm",
+  "legacy_pre_grant_rule": true,
   "standard_metrics": {
     "cost_basis": "paid-plan-price-unknown",
     "budget_usd": null,
@@ -117,8 +118,8 @@
     "tokens_total": 46397151,
     "value_usd": null,
     "value_kind": null,
-    "subscription_granted": true,
-    "subscription_grant_source": "platform",
+    "subscription_granted": false,
+    "subscription_grant_source": "self-paid",
     "status": "closed"
   }
 }

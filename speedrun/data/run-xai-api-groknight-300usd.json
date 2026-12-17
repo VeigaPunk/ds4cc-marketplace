@@ -76,6 +76,7 @@
   "follows": "veigapunk-supergrok-oauth-groknight-2026-09-13",
   "category_variant": "budget-fleet",
   "legacy_over_ceiling": true,
+  "legacy_pre_grant_rule": true,
   "standard_metrics": {
     "cost_basis": "usd-api-cap",
     "budget_usd": 300,
@@ -91,8 +92,8 @@
     "tokens_total": null,
     "value_usd": null,
     "value_kind": null,
-    "subscription_granted": true,
-    "subscription_grant_source": "platform",
+    "subscription_granted": false,
+    "subscription_grant_source": "self-paid",
     "status": "closed"
   }
 }

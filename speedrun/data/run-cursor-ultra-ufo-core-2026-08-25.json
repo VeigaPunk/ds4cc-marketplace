@@ -377,6 +377,7 @@
     "final_telemetry": "data/artifacts/final-telemetry-2026-08-26.json"
   },
   "category_variant": "goal-swarm",
+  "legacy_pre_grant_rule": true,
   "standard_metrics": {
     "cost_basis": "prepaid-subscription-fee",
     "budget_usd": 99,
@@ -392,8 +393,8 @@
     "tokens_total": 5600000000,
     "value_usd": 1515,
     "value_kind": "measured-savings",
-    "subscription_granted": true,
-    "subscription_grant_source": "platform",
+    "subscription_granted": false,
+    "subscription_grant_source": "self-paid",
     "status": "closed"
   }
 }
