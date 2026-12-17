@@ -14,6 +14,19 @@ abuse by incompetents — borrowed or shared credentials, cracked keys, pooled s
 billing bypass, or burning quota without a platform-granted subscription — never
 qualifies.
 
+**Canonical rule text:** the rule is frozen and compared after whitespace normalization
+(`" ".join(text.split())`) against exactly:
+
+`A run qualifies only when its subscription was granted by the platform itself — not gifted, borrowed, shared, or token-abused.`
+
+`taxonomy.qualification`, `manifest.rules.qualification` and top-level
+`manifest.qualification` (when present) must normalize to this exact sentence; reversed,
+weakened or paraphrased rule text is rejected by the ds4cc validator, the reference
+Python validator and the Rust taxonomy/experiment checks. When present, top-level
+`manifest.provider` must equal the wildcard `"*"`. On the ds4cc dataset the rubric total
+remains **90.75** with the same 7 axes (completeness requires `manifest.qualification`
+present AND normalized-equal to taxonomy qualification; absent still earns 0).
+
 Pre-rule evidence runs already on the board before this rule remain visible only when
 explicitly flagged top-level `legacy_pre_grant_rule: true`, with
 `subscription_granted: false` and source `self-paid` (paid by the operator) or `none`
@@ -124,16 +137,32 @@ Lifecycle & validation rules:
   ids are unique. `proposed` and `deprecated` categories/variants must have zero runs
   (migrate runs before deprecating; archive, never delete).
 - Provider wildcard: `provider == "*"`, and taxonomy slugs/labels/descriptions plus new
-  metric vocabulary must not contain provider brand tokens.
+  metric vocabulary must not contain provider brand tokens. New vocabulary stays
+  provider-agnostic; existing ceiling basis naming in `manifest.limits` remains evidence.
+- Manifest paths (`taxonomy`, `runs[]`) are relative to the `speedrun/` page root
+  (`data/...`). Adding a run JSON also requires appending its path to
+  `data/manifest.json` `runs[]`; `speedrun_dev.py check` flags orphan `data/run-*.json`
+  files that are not listed in the manifest.
+- Lifecycle metadata and aliases are surfaced to observers (§5/§7.5): deprecated entries
+  show `retired <deprecated_at> — <deprecation_reason>` and `replaced by <label>`;
+  entries with aliases show `formerly <alias...>`.
 
 ## 5. Board display contract (UI)
 
 - Board table columns (11, in order): `#`, `Runner`, `Provider`, `Category`, `Budget`,
   `Clock`, `Mode`, `Parallel`, `Meter`, `Value`, `Status`.
+  - The table carries `<caption class="visually-hidden">Token Speedrun runs with standard metrics</caption>`,
+    every `<th>` has `scope="col"`, every `<td>` carries a matching `data-label` (used for
+    the responsive card layout), and `.board-wrap` has
+    `role="region" aria-label="Runs table" tabindex="0"`.
   - `Category` cell shows category label from taxonomy plus a variant subline
     (`<span class="board-variant">variant label</span>`).
   - `Provider` stays the run's existing provider value (evidence), never used in new
     taxonomy/vocabulary.
+  - The Runner cell shows a visible qualification badge
+    `<span class="board-qual" data-qualification="platform-granted|legacy-pre-grant">` and
+    a JSON evidence link `<a class="run-source" href="<safeHref(run._sourcePath)>">JSON</a>`
+    sourced from the manifest `runs` path.
   - Missing standard values render as `—` (em dash); real zeros render `$0` / `0%`.
   - Budget labels: free tier → `$0 · free tier`; prepaid → `$X · prepaid sub`; API cap →
     `$X · API cap` (append ` · over ceiling (legacy)` when `legacy_over_ceiling`); unknown
@@ -144,53 +173,118 @@ Lifecycle & validation rules:
   `speedrun/main.js`. Required exports:
   `categoryLabel`, `variantLabel`, `formatBudgetCell`, `formatClockCell`,
   `formatParallelCell`, `formatMeterCell`, `formatValueCell`, `boardFilters`, `matchRun`,
-  `parseBoardHash`, `serializeBoardHash`.
-- DOM ids/classes: `#board-filters`, `#board-category-chips`, `#board-variant-chips`
-  (`role="group"`), `#board-filter-status` (`aria-live="polite"`), `#board-empty`,
-  `#taxonomy`, `#taxonomy-body`. Rows carry `data-run-id`, `data-category`,
-  `data-variant`, `data-status`, `data-qualification` (`platform-granted` or
-  `legacy-pre-grant`); filtering toggles `hidden` without renumbering or dropping rows.
-  Chips are generated dynamically from taxonomy (`order`-sorted active entries only,
-  including active entries with count 0) with `aria-pressed`; an "All" chip is included.
-  Variant chips scope to the selected category (or all variants when no category
-  selected). `parseBoardHash` resolves only active categories/variants (and their
-  aliases).
-- Deep links: `#board?category=<slug>&variant=<slug>`; aliases resolve via taxonomy;
-  unknown values normalize away; other section hashes remain untouched. Update via
-  `history.replaceState` and handle `hashchange`.
+  `parseBoardHash`, `serializeBoardHash`, `qualificationOf`, `isLegacyEvidenceRun`.
+  - `boardFilters(taxonomy, runs)` returns
+    `{ categories, variants, statuses, qualifications }`: active taxonomy
+    categories/variants with counts, fixed statuses `closed`/`live`/`announced` (all three
+    always present), and qualifications `platform-granted`/`legacy-pre-grant`.
+  - `matchRun(run, filter)` filters category, variant, `filter.status` against
+    `run.status`, and `filter.qualification` against `run.qualification` when provided
+    else `qualificationOf(run)`; empty/missing keys are no-ops.
+  - `parseBoardHash(hash, taxonomy)` returns
+    `{ category, variant, status, qualification }`: active taxonomy normalization for
+    category/variant (aliases resolve), status allowed `closed`/`live`/`announced`, else
+    empty; qualification allowed `platform-granted`/`legacy-pre-grant`, else empty.
+  - `serializeBoardHash(filter)` emits parameters in order
+    `category`, `variant`, `status`, `qualification` (`category,variant,status,qualification`);
+    all empty emits `#board`.
+- DOM ids/classes: `#board-filters`, `#board-category-chips`, `#board-variant-chips`,
+  `#board-status-chips` (`role="group" aria-label="Filter by status"`),
+  `#board-qualification-chips` (`role="group" aria-label="Filter by qualification"`),
+  `#board-filter-status` (`aria-live="polite"`), `#board-empty`,
+  `#board-archive-notice` (hidden by default, `role="status"`),
+  `#data-warning` (hidden by default, `role="alert"`), `#taxonomy`, `#taxonomy-body`.
+  Rows carry `data-run-id`, `data-category`, `data-variant`, `data-status`,
+  `data-qualification` (`platform-granted` or `legacy-pre-grant`); filtering toggles
+  `hidden` without renumbering or dropping rows. Chips are generated dynamically from
+  taxonomy/status/qualification state (`order`-sorted active entries only, including
+  zero-count entries) with `aria-pressed`; an "All" chip is included per group; the four
+  filter groups persist independently, category switches only clear an invalid variant,
+  and chip clicks preserve keyboard focus on the matching button. Variant chips scope to
+  the selected category (or all variants when no category selected).
+- Deep links: `#board?category=<slug>&variant=<slug>&status=<status>&qualification=<qualification>`
+  in that parameter order; aliases resolve via taxonomy for active entries; unknown
+  values normalize away; other section hashes remain untouched. Update via
+  `history.replaceState` (chip clicks do not scroll) and handle `hashchange`. After
+  applying a board hash on load or `hashchange`, scroll the board into view;
+  `scroll-padding-top` keeps sticky-header offset clear. Hardened `safeHref` rejects
+  control characters and compact `//` protocol-relative paths, allowing only http(s) or
+  relative paths, and closed-set enum attributes are escaped.
 - `#taxonomy` panel renders all categories ordered by `order` (active, proposed and
   deprecated) with a status badge for non-active entries (`span.taxonomy-badge[data-status]`),
-  label and description, plus all variants ordered by `order` with run count
-  (`data-variant-count`), status badge when non-active, description and markup
+  label, description, `data-category` and `data-category-status`, plus all variants
+  ordered by `order` with run count (`data-variant-count`), status badge when non-active,
+  description and markup
   `<li data-variant="<slug>" data-variant-status="<status>" data-variant-count="<n>">`.
-  It also keeps the qualification rule (taxonomy/manifest) and the legacy pre-rule note
-  (`data-legacy-count`) stating that legacy evidence runs are shown for reference
-  without claiming platform-granted qualification. The report and rubric panels are
-  specified in section 7.
+  Deprecated entries render `.taxonomy-meta` with `retired <deprecated_at> — <deprecation_reason>`
+  and `replaced by <label or slug>` when `replaced_by` is set; entries with aliases render
+  `formerly <alias1, alias2>`. When a raw board hash names a proposed/deprecated
+  category/variant or its alias and active-only normalization drops it,
+  `#board-archive-notice` shows the lifecycle state, label, date/reason and replacement
+  link; it is cleared when not applicable. Keep active-only hash normalization contract.
+  The panel also keeps the qualification rule (taxonomy/manifest), the legacy pre-rule
+  note (`data-legacy-count`) stating that legacy evidence runs are shown for reference
+  without claiming platform-granted qualification, and a link to `#metrics-glossary`. The
+  report and rubric panels are specified in section 7.
+- Loading resilience & degraded behavior: `main.js` statically imports only `board.js`;
+  `report.js`/`report-ui.js` are loaded with dynamic `import()` inside try/catch after
+  board/taxonomy render, writing `<p class="panel-error" role="alert">…</p>` into
+  `#metrics-report-body`/`#rubric-body` on failure and continuing featured/live/cursor.
+  Report render, score computation and rubric render are wrapped independently. The
+  optional ledger `data/improvement-ledger.jsonl` is loaded softly (invalid/missing passes
+  `null`). Manifest must be a plain object with `Array.isArray(runs)`; taxonomy is valid
+  only when `categories` is a non-null non-array plain object; run entries must be plain
+  objects with non-empty string `id`. Bad runs are skipped and reported; fallback taxonomy
+  and skipped paths/manifest failures show visible `#data-warning` text instead of silent
+  drops. Hero initial placeholders are `—`; empty/failed runs keep `—`; missing
+  featured/live runs show `No featured run` / `No live strip run` (never silently fall
+  back to `runs[0]`); board with zero runs shows `No runs loaded.`. A central fatal catch
+  updates visible alerts and resets loading states.
 - Existing hero/live/cursor/seed panels and their DOM ids keep working unchanged. Stale
-  copy fixed: no "Eight runs", no "$4,519 API @ close". All dynamic interpolations in
-  those panels are HTML-escaped, and link `href`s are restricted to http(s) or relative
-  paths.
+  copy fixed: no "Eight runs", no "$4,519 API @ close", no "paid oauth" kicker (now
+  `7 self-paid + 2 free-tier · 0 platform grants · not a grant`), `#subsidize` states
+  rows are operator-paid or free-tier — never vendor grants, `#limits` reads
+  `5h ≈ 25–27% of weekly` (roughly one-quarter), only the `featured_run_id` seed is
+  Featured (SWE-2 is the live/Bounty strip), Cursor receipt caption reads `Aug 24 → Aug 28`.
+  Title/meta/OG/Twitter metadata mention the report/rubric, `<link rel="icon" href="data:,">`
+  removes the favicon 404, and a `<noscript>` summary gives 9 runs / 6 categories /
+  8 variants / 90.75 rubric with a JS note. All dynamic interpolations in those panels
+  are HTML-escaped, and link `href`s are restricted to http(s) or relative paths.
 
 ## 6. Validation gates
 
 - `speedrun/scripts/validate_board.py --base speedrun/data --taxonomy speedrun/data/categories.json`
-  validates taxonomy, manifest (including taxonomy pointer, rules.qualification
-  consistency, featured/live run ids resolving, exact `api_run_ceiling_usd == 200`),
-  runs, standard metrics, budget/cost-basis semantics, qualification gate
-  (`legacy_pre_grant_rule`, `self-paid`/`none`, `not_a_grant` contradiction, gifted
-  rejection), API ceiling + legacy flag, active-only category/variant lifecycle, and
-  provider-agnostic vocabulary lint (case-folded substring for tokens ≥4 chars, word
-  boundary for shorter tokens, catching concatenated/camel-case brand names).
+  validates taxonomy, manifest (including taxonomy pointer, canonical
+  `taxonomy.qualification` / `manifest.rules.qualification` equality, top-level
+  `manifest.qualification` when present, `manifest.provider == "*"` when present,
+  featured/live run ids resolving, exact `api_run_ceiling_usd == 200`), runs, standard
+  metrics, budget/cost-basis semantics, qualification gate (`legacy_pre_grant_rule`,
+  `self-paid`/`none`, `not_a_grant` contradiction, gifted rejection), API ceiling + legacy
+  flag, active-only category/variant lifecycle, and provider-agnostic vocabulary lint
+  (case-folded substring for tokens ≥4 chars, word boundary for shorter tokens, catching
+  concatenated/camel-case brand names). Reference Python and Rust validators enforce the
+  same canonical qualification rule and provider/qualification checks.
+- `speedrun/scripts/validate_ledger.py --ledger speedrun/data/improvement-ledger.jsonl --base speedrun/data --taxonomy speedrun/data/categories.json`
+  validates the persisted improvement ledger against the live `report.js::scoreDataset`
+  score (section 8).
 - `tests/test_speedrun_board.py` (stdlib `unittest`) validates contract invariants derived
   from manifest/taxonomy (no hardcoded corpus counts or exhaustive category mappings, so
   JSON-only category/variant/run additions do not fail CI), schema/enums, null pairs,
-  cross-field and budget invariants, qualification gate mutations, API ceiling
-  mutations, dynamic category lifecycle (incl. temp-copy dataset addition), provider
-  vocabulary lint negatives, HTML/JS exact-signature helper tests with `node --check`,
-  and a headless-Chromium DOM smoke test when a browser is available.
-- CI: Pages deploy workflow runs `python3 -m unittest -v tests.test_speedrun_board`
-  before upload; validate workflow runs it on PRs/pushes.
+  cross-field and budget invariants, qualification gate mutations, canonical rule
+  mutations, API ceiling mutations, dynamic category lifecycle (incl. temp-copy dataset
+  addition), provider vocabulary lint negatives, HTML/JS exact-signature helper tests
+  with `node --check`, and a headless-Chromium DOM smoke test. Additional focused suites
+  cover report panels (`tests/test_speedrun_report_panels.py`), page/board interaction
+  (`tests/test_speedrun_page.py`), styles/print/responsive (`tests/test_speedrun_styles.py`),
+  authoring workflow (`tests/test_speedrun_dev.py`), ledger (`tests/test_speedrun_ledger.py`)
+  and CI environment guards (`tests/test_speedrun_ci_env.py`).
+- `speedrun/scripts/speedrun_dev.py` provides the local authoring workflow (`check`,
+  `preview`, `new-run`, `new-category`, `new-variant`; section 8.3).
+- CI: Pages deploy and validate workflows both use Node 22, run an explicit
+  node/Chromium preflight that fails when no browser is available (no silent skip of DOM
+  smoke), and run test discovery
+  `python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v`. Pages runs the suite
+  before `upload-pages-artifact`. Under `CI`, missing Chromium fails rather than skipping.
 
 ## 7. Standard metrics report, comparability & quality rubric (UI)
 
@@ -215,10 +309,10 @@ deterministic browser port of the reference engine
 | `METRIC_FIELD_LABELS` | Object mapping every one of the 17 fields to a short human label (e.g. `budget_usd: "Budget (USD)"`); no provider names. |
 | `DEFAULT_WEIGHTS` | `{ honesty: 20, completeness: 15, consistency: 15, compatibility: 15, ux: 15, tests: 12, docs: 8 }` (sums to 100). |
 | `AXIS_LABELS` | `{ honesty: "Honesty", completeness: "Completeness", consistency: "Consistency", compatibility: "Compatibility", ux: "UX", tests: "Tests", docs: "Docs" }`. |
-| `AXIS_DESCRIPTIONS` | One concise description per axis (see section 7.3). |
+| `AXIS_DESCRIPTIONS` | One concise description per axis (see section 7.4). |
 | `buildReport(runs, taxonomy, manifest)` | Deterministic `build_report` port; raw JSON inputs, missing arrays treated as `[]`; output keys below. |
 | `scoreDataset(runs, taxonomy, manifest, weights)` | Deterministic `score_dataset` port; returns `{ axes: { honesty, completeness, consistency, compatibility, ux, tests, docs }, total }` only. |
-| `gateCandidate(before, after)` | Recursive-improvement gate: `true` iff `before.total` and `after.total` are finite numbers, `after.total > before.total` strictly, and `after.errors` is not blocking. |
+| `gateCandidate(before, after)` | Recursive-improvement gate: `true` iff `before.total` and `after.total` are finite numbers, `after.total > before.total` strictly, `after.errors` is not blocking, and (when both axes are plain objects) no finite axis in `before.axes` is missing or regressed below `before` (1e-9 epsilon). |
 
 `buildReport` output shapes (deterministic ordering; JSON equality ignores key order):
 
@@ -265,22 +359,58 @@ provider/schema/qualification; raw `run.provider`; docs/tests/honesty/completene
 consistency/compatibility/ux formulas) is ported exactly, with no time, randomness or
 external state.
 
+Contract-hardened rules (C1): normalized-whitespace equality to the canonical
+qualification rule (`A run qualifies only when its subscription was granted by the
+platform itself — not gifted, borrowed, shared, or token-abused.`) is required for
+`taxonomy.qualification` and `manifest.rules.qualification`; top-level
+`manifest.qualification`, when present, must normalize-equal it, and top-level
+`manifest.provider`, when present, must be `"*"`. `qualificationMentionsRule(text)`
+accepts only text that normalizes to the canonical rule (reversed/weak phrasings are
+rejected). Completeness requires `manifest.qualification` present AND normalized-equal to
+taxonomy qualification (present-but-wrong earns no point; absent still earns 0). On the
+ds4cc dataset the total remains **90.75** with the exact same 7 axes (honesty 100,
+completeness 75.58, consistency 100, compatibility 85, ux 100, tests 88.89, docs 75), and
+`scoreDataset` keeps the exact return shape `{ axes, total }`.
+
 `gateCandidate(before, after)`: blocking `after.errors` means a number `> 0`, a non-empty
 array, or boolean `true`; absent, `null`, `0`, `[]` and `false` do not block. Promotion
-requires strict improvement, so equal or lower totals are rejected.
+requires strict total improvement (`after.total > before.total`) and, when both
+`before.axes` and `after.axes` are plain objects, axis non-regression: every key in
+`before.axes` with a finite numeric value must have a finite numeric value in
+`after.axes` that is `>= before[axis] - 1e-9`; a missing or non-numeric key blocks
+promotion. Empty or absent `before.axes` keeps the old total/errors behavior. Equal or
+lower totals, a blocking error, or any axis regression are rejected.
 
 Parity target: on the ds4cc dataset (`speedrun/data/manifest.json`,
 `data/categories.json`, 9 runs) `buildReport` equals the `speedrun-reference report` JSON
 and `scoreDataset` equals `speedrun-reference experiment score`.
 
-### 7.2 Report & rubric panel rendering — `speedrun/report-ui.js`
+### 7.2 Glossary module — `speedrun/metrics-glossary.js`
 
-`main.js` imports `buildReport`, `scoreDataset`, `DEFAULT_WEIGHTS` from `./report.js`
-and `renderReportPanel`, `renderRubricPanel` from `./report-ui.js`. After
-`renderTaxonomy(...)` it computes
+New pure ES module `speedrun/metrics-glossary.js` exports:
+
+- `METRIC_FIELD_DESCRIPTIONS`: one provider-agnostic sentence for every one of the 17
+  `STANDARD_METRIC_FIELDS` (no provider, product or plan names).
+- `GLOSSARY_POLICY`: object/strings covering the null/zero policy, paired-null rules,
+  budget cost-basis rules, value-kind semantics, meter semantics, the qualification tier
+  partition versus raw grant-source tallies, API ceiling scope (`$200`, only
+  `cost_basis: usd-api-cap`, `legacy_over_ceiling` exception, anchored to the highest
+  frontier monthly OAuth tier as of 2026-12-16 without brand names), and a link to
+  `docs/METRICS.md`.
+
+### 7.3 Report & rubric panel rendering — `speedrun/report-ui.js`
+
+`main.js` dynamically imports `buildReport`, `scoreDataset`, `DEFAULT_WEIGHTS` from
+`./report.js` and `renderReportPanel`, `renderRubricPanel` from `./report-ui.js` inside
+try/catch after board/taxonomy render (a load failure writes
+`<p class="panel-error" role="alert">…</p>` into `#metrics-report-body` and
+`#rubric-body` and continues to featured/live/cursor). It also loads the optional ledger
+`data/improvement-ledger.jsonl` softly (missing/invalid JSONL lines are ignored and
+`ledger` is `null`), and after `renderTaxonomy(...)` computes
 `const report = buildReport(runs, taxonomy, manifest)` and
 `const rubric = scoreDataset(runs, taxonomy, manifest, DEFAULT_WEIGHTS)` and renders both
-panels. `speedrun/report-ui.js` exports:
+panels, passing parsed ledger entries to `renderRubricPanel`. `speedrun/report-ui.js`
+exports:
 
 - `renderReportPanel({ host, report, taxonomy, runs, manifest })` populates
   `#metrics-report-body`; every string is escaped via `escapeHtml()`:
@@ -290,32 +420,65 @@ panels. `speedrun/report-ui.js` exports:
   - qualification block `data-qualification-tiers` listing platform-granted, legacy
     pre-grant, self-paid, none, gifted and invalid counts with
     `data-report-qualification="<key>"`, plus the qualification rule from
-    `taxonomy.qualification || manifest.rules?.qualification || ""`;
+    `taxonomy.qualification || manifest.rules?.qualification || ""`; an added
+    explanation distinguishes the mutually exclusive tiers (platform-granted / legacy
+    pre-grant / invalid) from the overlapping raw grant-source tallies (self-paid / none
+    / gifted): legacy tier = self-paid + none, gifted is always rejected, invalid =
+    missing or contradictory metrics;
   - API ceiling block `data-api-ceiling` showing `$<ceiling>` (or `—`) and within /
-    legacy_over / over_unflagged counts with the legacy-over-ceiling note;
+    legacy_over / over_unflagged counts with the legacy-over-ceiling note, clarifying it
+    applies to `cost_basis: usd-api-cap` runs only, is anchored to the 2026-12-16 highest
+    frontier monthly OAuth tier, and that flagged over-ceiling runs are the
+    `legacy_over_ceiling: true` pre-ceiling exception;
   - status, budget classes (`cost_basis` + null/zero/positive) and value kinds as concise
     labeled count lists with `data-status-counts`, `data-budget-classes`,
-    `data-value-kinds`;
+    `data-value-kinds`; unknown keys in `report.value_kinds` are appended dynamically like
+    status and cost-basis keys;
   - coverage table/list: exactly 17 `.coverage-row` elements in `STANDARD_METRIC_FIELDS`
     order, each `data-field="<field>" data-count="<count>"` with `<code>field</code>`,
     human label from `METRIC_FIELD_LABELS`, `<span class="coverage-count">count/total</span>`,
     and bar `.coverage-bar > .coverage-fill` with width `Math.round(count/total*100)%`
-    (`0` when total is 0);
+    (`0` when total is 0); each `.coverage-bar` has `role="progressbar"`, `aria-label`,
+    `aria-valuemin="0"`, `aria-valuemax="<totalRuns>"`, `aria-valuenow="<count>"`,
+    `aria-valuetext="<count> of <totalRuns> (<pct>%)"`, and no `aria-hidden` on the bar
+    element (the inner fill may be `aria-hidden`);
   - comparability block `data-flat-ranking="false"` with the explicit note and one item
     per `report.comparability.categories` entry (sorted by taxonomy order when taxonomy is
     present, else key order) showing label, `N run(s) · M variant(s) with runs`, and the
-    per-category note.
-- `renderRubricPanel({ host, rubric, weights })` populates `#rubric-body`:
-  - `.rubric-total` with `data-rubric-total="<total>"` showing the total and `/ 100`;
+    per-category note; additionally a per-variant breakdown from `item.variants` using
+    taxonomy variant labels and counts (`data-comparability-variant="<slug>"
+    data-count="<n>"`), per-category status composition derived from `runs` (e.g.
+    `1 run · 1 live · 0 closed`) with `no closed runs to compare yet` when the closed
+    count is 0, and an explicit rule line containing `same category and variant` and
+    `no flat cross-category ranking`;
+  - a `<details id="metrics-glossary" class="report-glossary">` appended inside the host
+    with `<summary>Metric definitions &amp; reading guide</summary>`, policy bullets, 17
+    `.glossary-row[data-field]` rows (`<code>field</code>`, human label, description from
+    `METRIC_FIELD_DESCRIPTIONS`), budget/value/meter key explanations, the qualification
+    tier partition explanation, ceiling scope note and a link to `docs/METRICS.md`; all
+    strings escaped.
+- `renderRubricPanel({ host, rubric, weights, ledger })` populates `#rubric-body`:
+  - `.rubric-total` with `data-rubric-total="<total>"` showing the total and `/ 100`
+    (visible `/ 100` or `aria-valuetext` for total and axis scores);
   - exactly 7 `.rubric-axis` rows in order `honesty`, `completeness`, `consistency`,
     `compatibility`, `ux`, `tests`, `docs`, each with `data-axis="<axis>"
     data-score="<score>"`, label from `AXIS_LABELS`, weight from `DEFAULT_WEIGHTS`/`weights`,
     score, `.rubric-bar > .rubric-fill` with width `score%`, and description from
-    `AXIS_DESCRIPTIONS`;
-  - gate note `data-baseline="39.2"` explaining strict-improvement + no-blocking-errors
-    promotion and the recorded baseline `39.2 → current total`.
+    `AXIS_DESCRIPTIONS`; each `.rubric-bar` has `role="progressbar"`, `aria-label`,
+    `aria-valuemin="0"`, `aria-valuemax="100"`, `aria-valuenow`, `aria-valuetext`, and no
+    `aria-hidden` on the bar element;
+  - optional `ledger`: when a non-empty array of parsed JSONL objects is passed, baseline
+    is the first entry total (formatted without a trailing `.0`, e.g. `39.2`),
+    `data-baseline="<baseline>"`, and `<ol class="rubric-trail" data-ledger-entries="<n>">`
+    renders `<li class="rubric-trail-entry" data-seq data-candidate data-decision
+    data-date data-total data-delta>` showing seq, candidate, decision, date, total and
+    delta vs the previous entry (baseline has no delta); the latest entry is highlighted
+    and `.rubric-trail-warning` shows
+    `ledger last entry is stale (<last>) vs live score (<current>)` on mismatch. If the
+    ledger is absent/empty, keep the old gate paragraph with baseline `39.2` fallback;
+  - null/invalid rubric renders `—` and `rubric unavailable` (never `0`/`100`).
 
-### 7.3 Rubric axes, weights & recursive-improvement gate
+### 7.4 Rubric axes, weights & recursive-improvement gate
 
 | Axis | Weight | Description |
 |---|---:|---|
@@ -328,32 +491,169 @@ panels. `speedrun/report-ui.js` exports:
 | Docs | 8 | metadata and qualification documentation coverage |
 
 Weights sum to 100. Recursive-improvement gate rule: promote a candidate only when its
-`total` strictly improves on `before.total` with no blocking `errors`
-(`gateCandidate(before, after)`). The recorded baseline is **39.2**; the current measured
-total on the 9-run dataset is **90.75** (2026-12-16 — honesty 100, completeness 75.58,
-consistency 100, compatibility 85, ux 100, tests 88.89, docs 75). No flat cross-category
-ranking is emitted anywhere: comparisons stay within a category (and preferably the same
-variant).
+`total` strictly improves on `before.total`, its `errors` are not blocking, and no axis
+regresses (`gateCandidate(before, after)`; axis non-regression applies when both axes
+objects are present, with 1e-9 epsilon and missing keys blocking). The recorded baseline
+is **39.2** (first ledger entry, `axes: null` — its historical axis breakdown was not
+recorded and is never fabricated); the current measured total on the 9-run dataset is
+**90.75** (2026-12-16 — honesty 100, completeness 75.58, consistency 100, compatibility
+85, ux 100, tests 88.89, docs 75), stored in `speedrun/data/improvement-ledger.jsonl` and
+rendered in the rubric trail when available. No flat cross-category ranking is emitted
+anywhere: comparisons stay within the same category and variant.
 
-### 7.4 Taxonomy panel — variant run counts & lifecycle statuses
+### 7.5 Taxonomy panel — variant run counts, lifecycle metadata & archive notice
 
 `main.js` extends `renderTaxonomy(taxonomy, manifest, runs)` to render all categories
 ordered by `order` (active, proposed and deprecated) with a status badge for non-active
-entries (`span.taxonomy-badge[data-status]`), label and description; variants are ordered
-by `order` and every variant shows its run count (`data-variant-count`), a status badge
-when non-active, a description, and markup
+entries (`span.taxonomy-badge[data-status]`), label, description,
+`data-category`/`data-category-status`, variants ordered by `order` with run count
+(`data-variant-count`), status badge when non-active, description, and markup
 `<li data-variant="<slug>" data-variant-status="<status>" data-variant-count="<n>">`.
-The qualification block, legacy pre-rule evidence note with `data-legacy-count`,
-`.taxonomy-grid` and `.taxonomy-category[data-category]` remain. Proposed and deprecated
-entries show zero runs by lifecycle invariant.
+Deprecated entries add `.taxonomy-meta` with
+`retired <deprecated_at> — <deprecation_reason>` and `replaced by <label or slug>` when
+`replaced_by` is set; aliases render `formerly <alias1, alias2>`. Active-only hash
+normalization is preserved, but when a raw hash names a proposed/deprecated entry or its
+alias, `#board-archive-notice` becomes visible with the lifecycle state, label,
+date/reason and replacement link, and clears when not applicable. The qualification
+block, legacy pre-rule evidence note with `data-legacy-count` (linking to
+`#metrics-glossary`), `.taxonomy-grid` and `.taxonomy-category[data-category]` remain.
+Proposed and deprecated entries show zero runs by lifecycle invariant.
 
-### 7.5 Styling & tests
+### 7.6 Styling, print, responsive, browser baseline & tests
 
 `style.css` adds report grid/cards, columns/lists, coverage rows/bars, rubric total/axes/
-bars and taxonomy badge/variant-meta styles using existing CSS variables, responsive at
-`<=720px` with no horizontal overflow. `tests/test_speedrun_board.py` syntax-checks
-`speedrun/report.js` and `speedrun/report-ui.js` with `node --check`, runs a Node harness
-over exports, synthetic fixtures, scoring properties, `gateCandidate` and actual-dataset
-invariants/parity, checks the rendered DOM (`#metrics-report-body`: 17 coverage rows,
-`$200` ceiling, no flat cross-category ranking; `#rubric-body`: 7 axis rows, total, 39.2
-baseline), and asserts these docs mention the report/rubric panels, weights and gate.
+bars, taxonomy badge/variant-meta styles, plus new panel classes `.report-glossary`,
+`.glossary-row`, `.comparability-rule`, `.comparability-variants`, `.board-qual`,
+`.run-source`, `.board-archive-notice`, `.data-warning`, `.panel-error`, `.rubric-trail`,
+`.rubric-trail-entry`, `.rubric-trail-warning`, `.rubric-score-out-of` and
+`.visually-hidden`, using existing CSS variables with plain fallbacks.
+
+- **Contrast & fallbacks:** `--faint` is brightened to pass AA on the panel background
+  (e.g. `#738c94`), `--line` has an `rgba()` fallback guarded by
+  `@supports (color: color-mix(in oklab, #e8f0f2 12%, transparent))`, `.taxonomy-badge`
+  borders use ≥60% mix and ≥0.75rem text, `.coverage-fill` starts at `var(--teal)`, and
+  direct `color-mix` uses (`.top`, `.panel.live`, `.curve-fill`, `.last-msg`) carry
+  fallbacks.
+- **Anchors & responsive:** `html { scroll-padding-top: 10.5rem; }` and
+  `section[id], #main { scroll-margin-top: 10.5rem; }` clear the sticky header; at
+  `max-width: 720px .top` becomes static, margins drop to `1rem`, `.board` becomes stacked
+  cards via `td[data-label]::before`, and the page has no horizontal overflow at 360/390px.
+  Desktop `.board` fits without horizontal scroll; `main` is centered at 1280px; receipt
+  image reserves `aspect-ratio: 1076 / 589`; filter chips keep ≥36px touch height.
+- **Print (`@media print`):** light theme token overrides (`--bg`/`--panel` `#fff`,
+  `--text` `#111`, `--muted` `#333`, `--faint` `#555`, `--line` `#bbb`, accented colors
+  darkened for contrast), `.top` static, nav/filter chrome hidden, `.board-wrap`
+  `overflow: visible`, `.board` full width at 8pt, `thead { display: table-header-group; }`,
+  `break-inside: avoid` on cards/rows/blocks/axes/taxonomy items/comparability items/
+  coverage rows/ledger entries/glossary rows, `h2, h3 { break-after: avoid; }`, bars
+  `print-color-adjust: exact`, and links inherit text color.
+- **Browser baseline & zero external deps:** modern evergreen baseline **ES2021**
+  (optional chaining/nullish coalescing/`replaceAll`; no ES2022 `.at(-1)` — use explicit
+  indexing), with CSS `color-mix` behind progressive fallbacks as above. All modules use
+  relative imports only, zero external requests/assets, and
+  `<link rel="icon" href="data:,">` avoids the favicon 404.
+- **Tests:** `tests/test_speedrun_board.py` syntax-checks `speedrun/report.js`,
+  `speedrun/report-ui.js`, `speedrun/metrics-glossary.js`, `speedrun/main.js` and
+  `speedrun/board.js` with `node --check`, runs Node harnesses over exports, synthetic
+  fixtures, scoring properties, `gateCandidate` (including axis non-regression), canonical
+  rule checks and actual-dataset invariants/parity, checks the rendered DOM
+  (`#metrics-report-body`: 17 coverage rows, glossary, `$200` ceiling, no flat
+  cross-category ranking; `#rubric-body`: 7 axis rows, total, baseline/ledger trail;
+  board status/qualification chips and deep links), and asserts these docs mention the
+  report/rubric panels, weights and gate. Additional suites are listed in section 6; CI
+  runs `python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v`.
+
+## 8. Improvement ledger, authoring workflow, browser baseline & CI
+
+### 8.1 Persisted improvement ledger — `speedrun/data/improvement-ledger.jsonl`
+
+Append-only JSONL (one compact JSON object per line, trailing newline) recording accepted
+rubric states — the baseline and each promoted candidate. Rejected candidates are not
+written. Seed (2026-12-16):
+
+| seq | candidate | decision | total | axes | provenance |
+|---:|---|---|---:|---|---|
+| 1 | `baseline-a14` | `baseline` | `39.2` | `null` | `source: docs/AXES.md#A14` (recorded baseline; axis breakdown not preserved, never fabricated) |
+| 2 | `round2-report-rubric` | `promote` | `90.75` | honesty 100, completeness 75.58, consistency 100, compatibility 85, ux 100, tests 88.89, docs 75 | `commit: 5fa1da6`, `errors: []`, `evidence: speedrun-reference experiment score + speedrun/report.js::scoreDataset` |
+
+Entry schema & invariants: each line is a JSON object with contiguous `seq` starting at
+1; `candidate` non-empty and globally unique; `decision` is `baseline` only on the first
+entry and `promote` thereafter; `date` is a valid `YYYY-MM-DD`; `total` is a finite number
+in `0..100` rounded to at most 2 decimals; `weights` has the exact 7 axes and sums to 100;
+`axes` is `null` only on the baseline and otherwise has the exact 7 axes (finite `0..100`)
+whose weights-normalized average rounds to `total`; optional `errors` must not be
+blocking (`number > 0`, non-empty array, or `true` blocks); optional `commit` is 7–40
+lowercase hex; totals strictly increase between entries; axes must not regress between
+entries; and the latest entry total and axes exactly match the live dataset score from
+Node `speedrun/report.js::scoreDataset` (90.75 on the current 9-run dataset). Empty lines,
+a UTF-8 BOM, malformed JSON and non-object lines are rejected.
+
+### 8.2 Ledger validator — `speedrun/scripts/validate_ledger.py`
+
+Stdlib-only Python 3 CLI:
+
+```bash
+python3 speedrun/scripts/validate_ledger.py \
+  --ledger speedrun/data/improvement-ledger.jsonl \
+  --base speedrun/data --taxonomy speedrun/data/categories.json
+```
+
+It parses and validates the JSONL schema, contiguous `seq`, unique `candidate`,
+baseline/promote decisions, dates, finite totals, exact 7-axis weights summing to 100,
+axes/weighted-total agreement, non-blocking errors, strictly increasing totals, gate
+axis non-regression and latest-entry parity with the live Node score computed from
+`speedrun/report.js::scoreDataset` (Node resolved from `PATH` or
+`~/.local/share/fnm/aliases/default/bin/node`). It prints a JSON summary with `ok`,
+`entries`, `baseline`, `latest`, `live` and `errors`, and exits 0 when valid, 1 otherwise.
+`tests/test_speedrun_ledger.py` validates the real ledger and rejects mutations: wrong
+`seq`, duplicate candidate, non-null baseline axes, regressing total, blocking errors,
+weights/axes mismatches, axis regression and a stale last score.
+
+### 8.3 Authoring workflow — `speedrun/scripts/speedrun_dev.py`
+
+Stdlib-only Python 3 script (no root `package.json` dependency):
+
+```bash
+python3 speedrun/scripts/speedrun_dev.py check [--no-tests]
+python3 speedrun/scripts/speedrun_dev.py preview [--port 0|N]
+python3 speedrun/scripts/speedrun_dev.py new-run --id <id> --category <cat> --variant <var> [--file <path>] [--title <t>]
+python3 speedrun/scripts/speedrun_dev.py new-category --slug --label --description [--status proposed]
+python3 speedrun/scripts/speedrun_dev.py new-variant --category --slug --label --description [--status proposed]
+```
+
+- `check` runs `validate_board.py`, scans `speedrun/data/run-*.json` for orphan files not
+  listed in manifest, runs Node `report.js` to print the report/rubric summary, and runs
+  the speedrun tests unless `--no-tests`; exits nonzero on any failure.
+- `preview` serves `speedrun/` over stdlib HTTP (`ThreadingHTTPServer`), prints
+  `http://127.0.0.1:<port>/index.html` and handles Ctrl-C cleanly; pages must be served
+  over HTTP (`file://` blocks ES modules/fetch).
+- `new-run` writes a JSON skeleton with `provider: "*"`, category/variant and all 17
+  `standard_metrics` keys set to `null` (no fabricated values), appends
+  `data/run-<safe-id>.json` to `manifest.json` `runs[]`, rejects duplicate ids/paths and
+  never overwrites an existing file.
+- `new-category`/`new-variant` insert entries with `order = max + 10`, `aliases: []`,
+  default `status: "proposed"`, reject duplicate/invalid slugs and validate via
+  `validate_board.py::validate_taxonomy` before writing (refusing to mutate on failure).
+
+### 8.4 Browser baseline, print & responsive summary
+
+- **JS baseline:** ES2021 evergreen syntax (`?.`, `??`, `replaceAll`, `Object.fromEntries`);
+  avoid ES2022-only methods such as `Array.prototype.at(-1)`. Zero external dependencies
+  and no CDN/remote assets; all imports are relative static/dynamic module imports.
+- **CSS baseline:** `color-mix(in oklab, ...)` is progressive enhancement only, guarded by
+  `@supports` with plain `rgba()` fallbacks for `--line` and direct uses; no CSS nesting,
+  `:has()`, container queries or other newer-only features. `--faint` meets AA (≥4.5:1)
+  on panel backgrounds.
+- **Responsive:** no page-level horizontal overflow at 320–1280px; the 11-column board
+  fits on desktop and becomes stacked cards with `td[data-label]::before` at ≤720px;
+  sticky header becomes static on mobile; chips compact with adequate touch targets.
+- **Print:** `@media print` uses light tokens, static header, no nav/filter chrome,
+  full-width 8pt table with repeating `thead`, unbroken cards/rows/blocks, exact bar
+  colors, and readable contrast in background-off PDF output.
+- **CI wiring:** both `.github/workflows/pages.yml` and `.github/workflows/validate.yml`
+  use Node 22, run a preflight that fails if `node` or Chromium/Chrome is missing, and run
+  `python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v`; Pages runs the suite
+  before `upload-pages-artifact`. `tests/test_speedrun_ci_env.py` asserts the workflow
+  guards/command and, under `CI`, that a browser binary and Node are present so DOM smoke
+  cannot silently skip. `validate_board.py` and `validate_ledger.py` remain standalone
+  gates.
