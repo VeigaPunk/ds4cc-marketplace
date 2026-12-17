@@ -94,13 +94,17 @@ community category-extension policies. Key takeaways adopted:
   cross-category ranking, retroactive disappearance of runs, provider-named vocabulary,
   external dependencies. (P04, P08)
 
-## Decisions (frozen contract — see docs/STANDARD_METRICS.md)
+## Decisions (frozen contract — see docs/METRICS.md)
 
 - Taxonomy file `speedrun/data/categories.json` (`schema: speedrun.categories/1`,
   `provider: "*"`, qualification rule, 6 categories, 8 variants with lifecycle metadata);
   manifest points at it via `taxonomy` and repeats the qualification rule in `rules`.
 - `standard_metrics` object on every run with 17 exact fields; enums and null pairs per
-  schema; `subscription_granted: true` + `subscription_grant_source: "platform"` gate.
+  schema; qualification gate: platform-granted subscriptions only (`subscription_granted:
+  true` + `subscription_grant_source: "platform"`), never gifted; existing pre-rule
+  evidence runs are explicitly flagged `legacy_pre_grant_rule: true` with truthful
+  `self-paid`/`none` sources and cannot claim platform grants (`not_a_grant: true`
+  contradiction rejected).
 - API run ceiling (`manifest.limits.api_run_ceiling_usd = 200`): highest monthly OAuth
   tier offered by frontier labs at 2026-12-16 (Anthropic Ultra $200/mo; Moonshot Kimi
   Ultra $199/mo). `usd-api-cap` runs above the ceiling are rejected unless explicitly
@@ -110,3 +114,8 @@ community category-extension policies. Key takeaways adopted:
   helpers in `speedrun/board.js`; existing panels untouched.
 - Validation gates: `speedrun/scripts/validate_board.py`, `tests/test_speedrun_board.py`,
   CI wiring, node syntax/pure-helper checks, browser smoke on built page.
+- Review fixes folded in: exact `$200` API ceiling enforcement; positive budget for
+  prepaid/API cost bases; active-only category+variant references and zero-run
+  proposed/deprecated entries; manifest featured/live ids + qualification consistency;
+  compound provider-token lint; invariant-based tests + headless DOM smoke; escaped
+  existing-panel interpolations and allowlisted hrefs. Contract: `docs/METRICS.md`.

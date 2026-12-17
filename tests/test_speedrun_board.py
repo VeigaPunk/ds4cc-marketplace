@@ -1031,8 +1031,8 @@ assertRender(
 assertRender(
   board.formatMeterCell,
   freeRun,
-  (v) => v.trim() === "—",
-  "null meter"
+  (v) => v.trim() === "free quota",
+  "free-quota meter without percent"
 );
 assertRender(
   board.formatValueCell,
@@ -1113,6 +1113,12 @@ assertRender(
   unknownPaidRun,
   (v) => v.trim() === "paid plan · price n/a",
   "unknown paid plan budget"
+);
+assertRender(
+  board.formatMeterCell,
+  unknownPaidRun,
+  (v) => v.trim() === "—",
+  "null meter kind"
 );
 
 const measuredRun = makeRun({
@@ -1233,10 +1239,8 @@ function parseResults(hash) {
   const attempts = [
     () => board.parseBoardHash(hash, taxonomy),
     () => board.parseBoardHash(taxonomy, hash),
-    () => board.parseBoardHash(hash),
     () => board.parseBoardHash(bareHash, taxonomy),
     () => board.parseBoardHash(taxonomy, bareHash),
-    () => board.parseBoardHash(bareHash),
   ];
   const out = [];
   for (const call of attempts) {
