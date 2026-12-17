@@ -382,7 +382,7 @@ class LayoutAccessibilityTests(unittest.TestCase):
         self.assertTrue(any(r.value("scroll-padding-top") == "10.5rem" for r in base_html))
         for target in ("section[id]", "#main"):
             values = [r.value("scroll-margin-top") for r in find_rules(selector=target) if not r.context]
-            self.assertIn("10.5rem", values, f"desktop scroll-margin-top for {target}")
+            self.assertIn("0", values, f"desktop scroll-margin-top for {target}")
 
         top_base = [r for r in find_rules(selector=".top") if not r.context]
         self.assertTrue(any(r.value("position") == "sticky" for r in top_base))
@@ -394,7 +394,7 @@ class LayoutAccessibilityTests(unittest.TestCase):
         self.assertTrue(any(r.value("scroll-padding-top") == "1rem" for r in mobile_html))
         for target in ("section[id]", "#main"):
             values = [r.value("scroll-margin-top") for r in find_rules(selector=target, context=mobile_context)]
-            self.assertIn("1rem", values, f"mobile scroll-margin-top for {target}")
+            self.assertIn("0", values, f"mobile scroll-margin-top for {target}")
 
         main_focus = find_rules(selector="#main:focus")
         self.assertTrue(any(r.value("outline") == "none" for r in main_focus))

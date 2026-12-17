@@ -1030,9 +1030,6 @@ function setupBoardFilters(runs, taxonomy) {
     el("board")?.scrollIntoView?.();
   });
   applyBoardFilter({ syncHash: false });
-  if (isBoardHash(initialHash)) {
-    el("board")?.scrollIntoView?.();
-  }
 }
 
 function renderBoard(runs, taxonomy) {
@@ -1376,6 +1373,14 @@ async function main() {
   mountFeatured(featured);
   mountLive(liveRun, liveCurve);
   mountCursor(cursorRun, cursorCurve);
+  if (isBoardHash(location.hash || "")) {
+    const scrollToBoard = () => el("board")?.scrollIntoView?.();
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(scrollToBoard);
+    } else {
+      scrollToBoard();
+    }
+  }
 }
 
 main().catch(renderFatalError);
