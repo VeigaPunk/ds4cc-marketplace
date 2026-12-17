@@ -11,6 +11,8 @@ import {
   parseBoardHash,
   serializeBoardHash,
 } from "./board.js";
+import { buildReport, scoreDataset, DEFAULT_WEIGHTS } from "./report.js";
+import { renderReportPanel, renderRubricPanel } from "./report-ui.js";
 
 function el(id) {
   return document.getElementById(id);
@@ -677,13 +679,30 @@ function renderBoard(runs, taxonomy) {
     .join("");
 }
 
+function taxonomyStatus(meta) {
+  const status = meta && meta.status != null ? String(meta.status) : "active";
+  return status || "active";
+}
+
+function taxonomyBadge(status) {
+  if (!status || status === "active") return "";
+  return `<span class="taxonomy-badge" data-status="${escapeHtml(status)}">${escapeHtml(status)}</span>`;
+}
+
 function renderTaxonomy(taxonomy, manifest, runs = []) {
   const host = el("taxonomy-body");
   if (!host) return;
   const qualification = taxonomy?.qualification || manifest?.rules?.qualification || "";
-  const legacyCount = (Array.isArray(runs) ? runs : []).filter(isLegacyEvidenceRun).length;
+  const runList = Array.isArray(runs) ? runs : [];
+  const legacyCount = runList.filter(isLegacyEvidenceRun).length;
+  const variantCounts = new Map();
+  for (const run of runList) {
+    if (!run) continue;
+    const key = `${run.category ?? ""}\u0000${run.category_variant ?? ""}`;
+    variantCounts.set(key, (variantCounts.get(key) || 0) + 1);
+  }
   const categories = Object.entries(taxonomy?.categories || {})
-    .filter(([, meta]) => meta && (meta.status ?? "active") === "active")
+    .filter(([, meta]) => meta && typeof meta === "object")
     .sort((a, b) => (Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0)) || a[0].localeCompare(b[0]));
   const parts = [];
   if (qualification) {
@@ -693,19 +712,26 @@ function renderTaxonomy(taxonomy, manifest, runs = []) {
     `<p class="taxonomy-legacy-note" data-legacy-count="${escapeHtml(legacyCount)}"><strong>Legacy pre-rule evidence:</strong> ${escapeHtml(legacyCount)} run${legacyCount === 1 ? "" : "s"} with <code>legacy_pre_grant_rule</code> or a non-platform grant source — shown for reference without claiming platform-granted qualification.</p>`
   );
   if (!categories.length) {
-    parts.push(`<p class="muted">No active categories in the taxonomy.</p>`);
+    parts.push(`<p class="muted">No categories in the taxonomy.</p>`);
   } else {
     parts.push(
       `<div class="taxonomy-grid">${categories
         .map(([slug, meta]) => {
+          const status = taxonomyStatus(meta);
           const variants = Object.entries(meta.variants || {})
-            .filter(([, vmeta]) => vmeta && (vmeta.status ?? "active") === "active")
+            .filter(([, vmeta]) => vmeta && typeof vmeta === "object")
             .sort((a, b) => (Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0)) || a[0].localeCompare(b[0]));
-          const variantItems = variants
-            .map(([vslug, vmeta]) => `<li><strong>${escapeHtml(vmeta.label || vslug)}</strong><span>${escapeHtml(vmeta.description || "")}</span></li>`)
-            .join("");
-          return `<article class="taxonomy-category" data-category="${escapeHtml(slug)}">
-            <h3>${escapeHtml(meta.label || slug)}</h3>
+          const variantItems = variants.length
+            ? variants
+                .map(([vslug, vmeta]) => {
+                  const vstatus = taxonomyStatus(vmeta);
+                  const count = variantCounts.get(`${slug}\u0000${vslug}`) || 0;
+                  return `<li data-variant="${escapeHtml(vslug)}" data-variant-status="${escapeHtml(vstatus)}" data-variant-count="${escapeHtml(count)}"><strong>${escapeHtml(vmeta.label || vslug)}${taxonomyBadge(vstatus)}</strong><span class="taxonomy-variant-meta">${escapeHtml(count)} run${count === 1 ? "" : "s"}</span><span class="taxonomy-variant-desc">${escapeHtml(vmeta.description || "")}</span></li>`;
+                })
+                .join("")
+            : `<li class="taxonomy-empty">No variants yet.</li>`;
+          return `<article class="taxonomy-category" data-category="${escapeHtml(slug)}" data-category-status="${escapeHtml(status)}">
+            <h3>${escapeHtml(meta.label || slug)}${taxonomyBadge(status)}</h3>
             <p class="taxonomy-desc">${escapeHtml(meta.description || "")}</p>
             <ul class="taxonomy-variants">${variantItems}</ul>
           </article>`;
@@ -733,6 +759,10 @@ async function main() {
   renderBoard(runs, taxonomy);
   setupBoardFilters(runs, taxonomy);
   renderTaxonomy(taxonomy, manifest, runs);
+  const report = buildReport(runs, taxonomy, manifest);
+  renderReportPanel({ host: el("metrics-report-body"), report, taxonomy, runs, manifest });
+  const rubric = scoreDataset(runs, taxonomy, manifest, DEFAULT_WEIGHTS);
+  renderRubricPanel({ host: el("rubric-body"), rubric, weights: DEFAULT_WEIGHTS });
 
   const byId = Object.fromEntries(runs.map((r) => [r.id, r]));
   const featured = byId[manifest.featured_run_id] || runs[0];
