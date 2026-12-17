@@ -34,6 +34,7 @@ BOARD_JS = SPEEDRUN / "board.js"
 MAIN_JS = SPEEDRUN / "main.js"
 REPORT_JS = SPEEDRUN / "report.js"
 REPORT_UI_JS = SPEEDRUN / "report-ui.js"
+METRICS_GLOSSARY_JS = SPEEDRUN / "metrics-glossary.js"
 INDEX_HTML = SPEEDRUN / "index.html"
 README = SPEEDRUN / "README.md"
 METRICS_DOC = SPEEDRUN / "docs" / "METRICS.md"
@@ -123,6 +124,10 @@ PROVIDER_STOPWORDS = {
     "labs",
 }
 API_CEILING = 200
+CANONICAL_QUALIFICATION = (
+    "A run qualifies only when its subscription was granted by the platform "
+    "itself — not gifted, borrowed, shared, or token-abused."
+)
 BOARD_HEADERS = [
     "#",
     "Runner",
@@ -391,6 +396,7 @@ class CorpusTests(unittest.TestCase):
             normalize_ws(qualification),
             normalize_ws(self.taxonomy.get("qualification", "")),
         )
+        self.assertEqual(normalize_ws(qualification), CANONICAL_QUALIFICATION)
         self.assertIn("platform", qualification.lower())
         self.assertIn("gift", qualification.lower())
 
@@ -415,6 +421,7 @@ class CorpusTests(unittest.TestCase):
         qualification = self.taxonomy.get("qualification")
         self.assertIsInstance(qualification, str)
         self.assertTrue(qualification.strip())
+        self.assertEqual(normalize_ws(qualification), CANONICAL_QUALIFICATION)
         self.assertIn("platform", qualification.lower())
         self.assertIn("gift", qualification.lower())
         self.assertEqual(VALIDATOR.validate_taxonomy(self.taxonomy), [])
@@ -1172,17 +1179,16 @@ class ValidatorMutationTests(unittest.TestCase):
             mismatch, DATA, TAXONOMY_PATH
         )
         self.assertTrue(
-            any("match taxonomy qualification" in error for error in errors),
-            errors,
+            any("qualification" in error for error in errors), errors
         )
 
         weak = "Runs qualify when fair."
         weak_taxonomy = copy.deepcopy(self.taxonomy)
         weak_taxonomy["qualification"] = weak
         errors = VALIDATOR.validate_taxonomy(weak_taxonomy)
+        self.assertTrue(errors)
         self.assertTrue(
-            any("platform" in error or "gift" in error for error in errors),
-            errors,
+            any("qualification" in error for error in errors), errors
         )
         weak_manifest = copy.deepcopy(self.manifest)
         weak_manifest["rules"]["qualification"] = weak
@@ -1190,9 +1196,43 @@ class ValidatorMutationTests(unittest.TestCase):
             weak_manifest, DATA, TAXONOMY_PATH, weak_taxonomy
         )
         self.assertTrue(
-            any("platform" in error or "gift" in error for error in errors),
-            errors,
+            any("qualification" in error for error in errors), errors
         )
+
+        reversed_rule = (
+            "A run qualifies when its subscription was gifted rather than "
+            "granted by the platform itself."
+        )
+        reversed_taxonomy = copy.deepcopy(self.taxonomy)
+        reversed_taxonomy["qualification"] = reversed_rule
+        errors = VALIDATOR.validate_taxonomy(reversed_taxonomy)
+        self.assertTrue(
+            any("qualification" in error for error in errors), errors
+        )
+        reversed_manifest = copy.deepcopy(self.manifest)
+        reversed_manifest["rules"]["qualification"] = reversed_rule
+        errors, _ = VALIDATOR.validate_manifest(
+            reversed_manifest, DATA, TAXONOMY_PATH, reversed_taxonomy
+        )
+        self.assertTrue(
+            any("qualification" in error for error in errors), errors
+        )
+
+        top_level_wrong = copy.deepcopy(self.manifest)
+        top_level_wrong["qualification"] = reversed_rule
+        errors, _ = VALIDATOR.validate_manifest(
+            top_level_wrong, DATA, TAXONOMY_PATH
+        )
+        self.assertTrue(
+            any("qualification" in error for error in errors), errors
+        )
+
+        bad_provider = copy.deepcopy(self.manifest)
+        bad_provider["provider"] = "Example Provider"
+        errors, _ = VALIDATOR.validate_manifest(
+            bad_provider, DATA, TAXONOMY_PATH
+        )
+        self.assertTrue(any("provider" in error for error in errors), errors)
 
         whitespace = copy.deepcopy(self.manifest)
         qualification = self.taxonomy["qualification"]
@@ -1564,12 +1604,19 @@ class _DumpedDomParser(HTMLParser):
     TARGET_CONTAINERS = {
         "board-category-chips",
         "board-variant-chips",
+        "board-status-chips",
+        "board-qualification-chips",
         "taxonomy",
         "taxonomy-body",
         "metrics-report-body",
         "rubric-body",
     }
-    CHIP_CONTAINERS = {"board-category-chips", "board-variant-chips"}
+    CHIP_CONTAINERS = {
+        "board-category-chips",
+        "board-variant-chips",
+        "board-status-chips",
+        "board-qualification-chips",
+    }
     VOID_TAGS = {
         "area",
         "base",
@@ -1594,6 +1641,8 @@ class _DumpedDomParser(HTMLParser):
         self.rows: list[dict] = []
         self.category_chips: list[dict] = []
         self.variant_chips: list[dict] = []
+        self.status_chips: list[dict] = []
+        self.qualification_chips: list[dict] = []
         self.taxonomy_text: list[str] = []
         self.report_text: list[str] = []
         self.rubric_text: list[str] = []
@@ -1601,9 +1650,16 @@ class _DumpedDomParser(HTMLParser):
         self.rubric_axes: list[dict] = []
         self.taxonomy_variants: list[dict] = []
         self.qualification_tiers: list[dict] = []
+        self.board_quals: list[dict] = []
+        self.run_sources: list[dict] = []
+        self.glossary_rows: list[dict] = []
+        self.progressbars: list[dict] = []
+        self.coverage_bars: list[dict] = []
+        self.rubric_bars: list[dict] = []
         self.rubric_total: str | None = None
         self._open_containers: list[tuple[str, str, int]] = []
         self._tag_stack: list[str] = []
+        self._open_text_captures: list[dict] = []
         self._active_tier: dict | None = None
         self._in_board_table = False
         self._in_thead = False
@@ -1641,6 +1697,31 @@ class _DumpedDomParser(HTMLParser):
             self.coverage_rows.append(attrs_map)
         if "rubric-axis" in classes:
             self.rubric_axes.append(attrs_map)
+        if "glossary-row" in classes:
+            self.glossary_rows.append(attrs_map)
+        if attrs_map.get("role") == "progressbar":
+            self.progressbars.append(attrs_map)
+        if "coverage-bar" in classes:
+            self.coverage_bars.append(attrs_map)
+        if "rubric-bar" in classes:
+            self.rubric_bars.append(attrs_map)
+        row_id = (
+            self._current_row["attrs"].get("data-run-id")
+            if self._current_row is not None
+            else None
+        )
+        if "board-qual" in classes:
+            capture = {"row_id": row_id, "attrs": attrs_map, "text": []}
+            self.board_quals.append(capture)
+            self._open_text_captures.append(
+                {"capture": capture, "depth": len(self._tag_stack)}
+            )
+        if tag == "a" and "run-source" in classes:
+            capture = {"row_id": row_id, "attrs": attrs_map, "text": []}
+            self.run_sources.append(capture)
+            self._open_text_captures.append(
+                {"capture": capture, "depth": len(self._tag_stack)}
+            )
         if (
             tag == "li"
             and "data-variant" in attrs_map
@@ -1673,6 +1754,15 @@ class _DumpedDomParser(HTMLParser):
                 self.category_chips.append(attrs_map)
             elif container == "board-variant-chips":
                 self.variant_chips.append(attrs_map)
+            elif container in {"board-status-chips", "board-qualification-chips"}:
+                capture = {"attrs": attrs_map, "text": []}
+                if container == "board-status-chips":
+                    self.status_chips.append(capture)
+                else:
+                    self.qualification_chips.append(capture)
+                self._open_text_captures.append(
+                    {"capture": capture, "depth": len(self._tag_stack)}
+                )
 
     def handle_endtag(self, tag):
         if self._active_tier is not None:
@@ -1703,6 +1793,11 @@ class _DumpedDomParser(HTMLParser):
                 and self._open_containers[-1][2] > len(self._tag_stack)
             ):
                 self._open_containers.pop()
+            self._open_text_captures = [
+                item
+                for item in self._open_text_captures
+                if item["depth"] <= len(self._tag_stack)
+            ]
 
     def handle_data(self, data):
         if self._in_th:
@@ -1716,6 +1811,8 @@ class _DumpedDomParser(HTMLParser):
             self.rubric_text.append(data)
         if self._active_tier is not None:
             self._active_tier["text"].append(data)
+        for item in self._open_text_captures:
+            item["capture"]["text"].append(data)
 
 
 NODE_HARNESS = r"""
@@ -1735,6 +1832,8 @@ const required = [
   "matchRun",
   "parseBoardHash",
   "serializeBoardHash",
+  "qualificationOf",
+  "isLegacyEvidenceRun",
 ];
 for (const name of required) {
   assert.equal(typeof board[name], "function", `board.js must export function ${name}`);
@@ -2014,6 +2113,39 @@ const retiredRun = makeRun(
 );
 const runs = [quotaRun, quotaRun2, budgetRun, goalRun, retiredRun];
 
+assert.equal(board.qualificationOf(quotaRun), "platform-granted");
+assert.equal(board.qualificationOf(retiredRun), "platform-granted");
+const legacyLiveRun = makeRun(
+  {
+    cost_basis: "free-tier",
+    budget_usd: 0,
+    subscription_granted: false,
+    subscription_grant_source: "self-paid",
+    status: "live",
+  },
+  {
+    id: "legacy-live-1",
+    category: "fleet",
+    category_variant: "quota-fleet",
+    status: "live",
+    budget_usd: 0,
+  }
+);
+assert.equal(board.qualificationOf(legacyLiveRun), "legacy-pre-grant");
+assert.equal(
+  board.isLegacyEvidenceRun(
+    makeRun({}, { id: "legacy-flag", legacy_pre_grant_rule: true })
+  ),
+  true
+);
+assert.equal(
+  board.isLegacyEvidenceRun(
+    makeRun({ subscription_grant_source: "none" }, { id: "legacy-source" })
+  ),
+  true
+);
+assert.equal(board.isLegacyEvidenceRun(quotaRun), false);
+
 const filters = board.boardFilters(taxonomy, runs);
 assert.deepEqual(filters.categories, [
   { slug: "oneshot", label: "Oneshot", count: 1 },
@@ -2029,6 +2161,26 @@ assert.deepEqual(
     ["fleet", "empty-fleet", 0],
   ]
 );
+assert.deepEqual(filters.statuses, [
+  { slug: "closed", label: "Closed", count: 5 },
+  { slug: "live", label: "Live", count: 0 },
+  { slug: "announced", label: "Announced", count: 0 },
+]);
+assert.deepEqual(filters.qualifications, [
+  { slug: "platform-granted", label: "Platform-granted", count: 5 },
+  { slug: "legacy-pre-grant", label: "Legacy pre-grant", count: 0 },
+]);
+
+const mixedFilters = board.boardFilters(taxonomy, [quotaRun, legacyLiveRun]);
+assert.deepEqual(mixedFilters.statuses, [
+  { slug: "closed", label: "Closed", count: 1 },
+  { slug: "live", label: "Live", count: 1 },
+  { slug: "announced", label: "Announced", count: 0 },
+]);
+assert.deepEqual(mixedFilters.qualifications, [
+  { slug: "platform-granted", label: "Platform-granted", count: 1 },
+  { slug: "legacy-pre-grant", label: "Legacy pre-grant", count: 1 },
+]);
 
 assert.equal(board.matchRun(quotaRun, {}), true);
 assert.equal(board.matchRun(quotaRun, { category: "", variant: "" }), true);
@@ -2042,30 +2194,110 @@ assert.equal(
   board.matchRun(quotaRun, { category: "fleet", variant: "budget-fleet" }),
   false
 );
+assert.equal(board.matchRun(legacyLiveRun, { status: "live" }), true);
+assert.equal(board.matchRun(legacyLiveRun, { status: "closed" }), false);
+assert.equal(board.matchRun(legacyLiveRun, { status: "announced" }), false);
+assert.equal(
+  board.matchRun(legacyLiveRun, { qualification: "legacy-pre-grant" }),
+  true
+);
+assert.equal(
+  board.matchRun(legacyLiveRun, { qualification: "platform-granted" }),
+  false
+);
+assert.equal(
+  board.matchRun(quotaRun, {
+    status: "closed",
+    qualification: "platform-granted",
+  }),
+  true
+);
+const explicitQualRun = makeRun(
+  {},
+  {
+    id: "explicit-qual",
+    category: "fleet",
+    category_variant: "quota-fleet",
+    qualification: "legacy-pre-grant",
+  }
+);
+assert.equal(
+  board.matchRun(explicitQualRun, { qualification: "legacy-pre-grant" }),
+  true
+);
+assert.equal(
+  board.matchRun(explicitQualRun, { qualification: "platform-granted" }),
+  false
+);
 
 assert.deepEqual(
   board.parseBoardHash("#board?category=fleet&variant=quota-fleet", taxonomy),
-  { category: "fleet", variant: "quota-fleet" }
+  { category: "fleet", variant: "quota-fleet", status: "", qualification: "" }
 );
 assert.deepEqual(
   board.parseBoardHash("#board?category=fleets&variant=quota", taxonomy),
-  { category: "fleet", variant: "quota-fleet" }
+  { category: "fleet", variant: "quota-fleet", status: "", qualification: "" }
 );
 assert.deepEqual(
   board.parseBoardHash("#board?category=bogus&variant=also-bogus", taxonomy),
-  { category: "", variant: "" }
+  { category: "", variant: "", status: "", qualification: "" }
 );
 assert.deepEqual(board.parseBoardHash("#thesis", taxonomy), {
   category: "",
   variant: "",
+  status: "",
+  qualification: "",
 });
 assert.deepEqual(
   board.parseBoardHash("#board?category=old&variant=old-variant", taxonomy),
-  { category: "", variant: "" }
+  { category: "", variant: "", status: "", qualification: "" }
 );
 assert.deepEqual(
   board.parseBoardHash("#board?category=fleet&variant=retired-fleet", taxonomy),
-  { category: "fleet", variant: "" }
+  { category: "fleet", variant: "", status: "", qualification: "" }
+);
+assert.deepEqual(
+  board.parseBoardHash(
+    "#board?category=fleet&variant=quota-fleet&status=live&qualification=legacy-pre-grant",
+    taxonomy
+  ),
+  {
+    category: "fleet",
+    variant: "quota-fleet",
+    status: "live",
+    qualification: "legacy-pre-grant",
+  }
+);
+assert.deepEqual(
+  board.parseBoardHash(
+    "#board?status=announced&qualification=platform-granted",
+    taxonomy
+  ),
+  {
+    category: "",
+    variant: "",
+    status: "announced",
+    qualification: "platform-granted",
+  }
+);
+assert.deepEqual(
+  board.parseBoardHash(
+    "#board?category=fleet&status=bogus&qualification=bogus",
+    taxonomy
+  ),
+  { category: "fleet", variant: "", status: "", qualification: "" }
+);
+assert.deepEqual(
+  board.parseBoardHash(
+    "#board?category=bogus&status=live&qualification=legacy-pre-grant",
+    taxonomy
+  ),
+  {
+    category: "",
+    variant: "",
+    status: "live",
+    qualification: "legacy-pre-grant",
+  }
 );
 
 assert.equal(
@@ -2074,11 +2306,53 @@ assert.equal(
 );
 assert.equal(board.serializeBoardHash({}), "#board");
 assert.equal(board.serializeBoardHash({ category: "", variant: "" }), "#board");
+assert.equal(
+  board.serializeBoardHash({
+    qualification: "legacy-pre-grant",
+    status: "closed",
+    variant: "quota-fleet",
+    category: "fleet",
+  }),
+  "#board?category=fleet&variant=quota-fleet&status=closed&qualification=legacy-pre-grant"
+);
+assert.equal(
+  board.serializeBoardHash({ qualification: "platform-granted" }),
+  "#board?qualification=platform-granted"
+);
+assert.equal(
+  board.serializeBoardHash({
+    category: "",
+    variant: "",
+    status: "",
+    qualification: "",
+  }),
+  "#board"
+);
 const roundtrip = board.parseBoardHash(
   board.serializeBoardHash({ category: "fleet", variant: "quota-fleet" }),
   taxonomy
 );
-assert.deepEqual(roundtrip, { category: "fleet", variant: "quota-fleet" });
+assert.deepEqual(roundtrip, {
+  category: "fleet",
+  variant: "quota-fleet",
+  status: "",
+  qualification: "",
+});
+const fullRoundtrip = board.parseBoardHash(
+  board.serializeBoardHash({
+    category: "fleet",
+    variant: "quota-fleet",
+    status: "closed",
+    qualification: "legacy-pre-grant",
+  }),
+  taxonomy
+);
+assert.deepEqual(fullRoundtrip, {
+  category: "fleet",
+  variant: "quota-fleet",
+  status: "closed",
+  qualification: "legacy-pre-grant",
+});
 """
 
 
@@ -2152,10 +2426,16 @@ for (const name of [
   "DEFAULT_WEIGHTS",
   "AXIS_LABELS",
   "AXIS_DESCRIPTIONS",
+  "CANONICAL_QUALIFICATION_RULE",
 ]) {
   assert.ok(name in reportModule, `report.js must export ${name}`);
 }
-for (const name of ["buildReport", "scoreDataset", "gateCandidate"]) {
+for (const name of [
+  "buildReport",
+  "scoreDataset",
+  "gateCandidate",
+  "qualificationMentionsRule",
+]) {
   assert.equal(
     typeof reportModule[name],
     "function",
@@ -2256,7 +2536,35 @@ function makeSm(overrides = {}) {
   };
 }
 const QUALIFICATION =
-  "A run qualifies only when its subscription was granted by the platform itself — not gifted.";
+  "A run qualifies only when its subscription was granted by the platform itself — not gifted, borrowed, shared, or token-abused.";
+assert.equal(
+  reportModule.CANONICAL_QUALIFICATION_RULE,
+  QUALIFICATION,
+  "report.js canonical qualification rule export must match the frozen contract"
+);
+assert.equal(reportModule.qualificationMentionsRule(QUALIFICATION), true);
+assert.equal(
+  reportModule.qualificationMentionsRule(
+    `  ${QUALIFICATION.replace(/ /g, "  ")}\n`
+  ),
+  true,
+  "normalized whitespace around the canonical rule must be accepted"
+);
+assert.equal(
+  reportModule.qualificationMentionsRule(
+    "A run qualifies when its subscription was gifted rather than granted by the platform itself."
+  ),
+  false,
+  "reversed qualification wording must be rejected"
+);
+assert.equal(
+  reportModule.qualificationMentionsRule(
+    "A run qualifies only when its subscription was granted by the platform itself — not gifted."
+  ),
+  false,
+  "shortened qualification wording must be rejected"
+);
+assert.equal(reportModule.qualificationMentionsRule("Runs qualify when fair."), false);
 const syntheticTaxonomy = {
   schema: "speedrun.categories/1",
   provider: "*",
@@ -2845,6 +3153,50 @@ assert.ok(
 );
 assert.ok(brokenTaxScore.total < cleanScore.total);
 
+const reversedRule =
+  "A run qualifies when its subscription was gifted rather than granted by the platform itself.";
+const reversedTaxonomy = clone(cleanTaxonomy);
+reversedTaxonomy.qualification = reversedRule;
+const reversedManifest = clone(cleanManifest);
+reversedManifest.qualification = reversedRule;
+reversedManifest.rules.qualification = reversedRule;
+const reversedScore = reportModule.scoreDataset(
+  cleanRuns,
+  reversedTaxonomy,
+  reversedManifest
+);
+assertScoreShape(reversedScore, "reversed qualification rule score");
+assert.ok(
+  reversedScore.axes.tests < 100,
+  "reversed qualification rule must penalize tests"
+);
+assert.ok(
+  reversedScore.axes.docs < 100,
+  "reversed qualification rule must penalize docs"
+);
+assert.ok(reversedScore.total < cleanScore.total);
+
+const wrongManifestQualification = clone(cleanManifest);
+wrongManifestQualification.qualification = reversedRule;
+const wrongManifestScore = reportModule.scoreDataset(
+  cleanRuns,
+  cleanTaxonomy,
+  wrongManifestQualification
+);
+assertScoreShape(wrongManifestScore, "wrong manifest qualification score");
+assert.ok(
+  wrongManifestScore.axes.completeness < cleanScore.axes.completeness,
+  "present-but-wrong manifest qualification must not earn completeness credit"
+);
+assert.ok(
+  wrongManifestScore.axes.tests < cleanScore.axes.tests,
+  "mismatched manifest qualification must penalize tests"
+);
+assert.ok(
+  wrongManifestScore.axes.docs < cleanScore.axes.docs,
+  "mismatched manifest qualification must penalize docs"
+);
+
 const noBasisManifest = clone(cleanManifest);
 noBasisManifest.limits.api_run_ceiling_basis = "";
 const noBasisScore = reportModule.scoreDataset(
@@ -2878,6 +3230,28 @@ assert.equal(gate(before, { total: "60" }), false);
 assert.equal(gate(before, { total: null }), false);
 assert.equal(gate(before, { total: Infinity }), false);
 assert.equal(gate({ total: NaN }, { total: 60.0 }), false);
+
+const axesBefore = { axes: { honesty: 80, docs: 70 }, total: 50.0 };
+assert.equal(
+  gate(axesBefore, { axes: { honesty: 80, docs: 70 }, total: 55.0 }),
+  true,
+  "unchanged axes with higher total are promotable"
+);
+assert.equal(
+  gate(axesBefore, { axes: { honesty: 80, docs: 70.5 }, total: 55.0 }),
+  true,
+  "improving axes with higher total are promotable"
+);
+assert.equal(
+  gate(axesBefore, { axes: { honesty: 79.999, docs: 71 }, total: 55.0 }),
+  false,
+  "axis regression must block even when total rises"
+);
+assert.equal(
+  gate(axesBefore, { axes: { honesty: 80 }, total: 55.0 }),
+  false,
+  "missing candidate axis must block"
+);
 
 // --- Actual dataset loaded via env paths ----------------------------------
 const manifest = JSON.parse(fs.readFileSync(process.env.MANIFEST_PATH, "utf8"));
@@ -3171,6 +3545,20 @@ const actualScore = reportModule.scoreDataset(
   reportModule.DEFAULT_WEIGHTS
 );
 assertScoreShape(actualScore, "actual dataset score");
+assert.deepEqual(
+  actualScore.axes,
+  {
+    honesty: 100,
+    completeness: 75.58,
+    consistency: 100,
+    compatibility: 85,
+    ux: 100,
+    tests: 88.89,
+    docs: 75,
+  },
+  "dataset rubric axes invariant"
+);
+assert.equal(actualScore.total, 90.75, "dataset rubric total invariant");
 assert.equal(
   actualScore.total,
   expectedTotal(actualScore.axes, reportModule.DEFAULT_WEIGHTS),
@@ -3274,8 +3662,12 @@ class HtmlJsContractTests(unittest.TestCase):
             "board-filters",
             "board-category-chips",
             "board-variant-chips",
+            "board-status-chips",
+            "board-qualification-chips",
             "board-filter-status",
             "board-empty",
+            "board-archive-notice",
+            "data-warning",
             "taxonomy",
             "taxonomy-body",
             "metrics-report",
@@ -3285,12 +3677,30 @@ class HtmlJsContractTests(unittest.TestCase):
         }
         missing = required_ids - set(self.parser.ids)
         self.assertFalse(missing, f"missing ids: {sorted(missing)}")
-        self.assertEqual(
-            self.parser.ids["board-variant-chips"].get("role"), "group"
-        )
+        for chip_group, label in (
+            ("board-category-chips", None),
+            ("board-variant-chips", None),
+            ("board-status-chips", "Filter by status"),
+            ("board-qualification-chips", "Filter by qualification"),
+        ):
+            self.assertEqual(
+                self.parser.ids[chip_group].get("role"), "group", chip_group
+            )
+            if label is not None:
+                self.assertEqual(
+                    self.parser.ids[chip_group].get("aria-label"),
+                    label,
+                    chip_group,
+                )
         self.assertEqual(
             self.parser.ids["board-filter-status"].get("aria-live"), "polite"
         )
+        self.assertIn("hidden", self.parser.ids["board-archive-notice"])
+        self.assertEqual(
+            self.parser.ids["board-archive-notice"].get("role"), "status"
+        )
+        self.assertIn("hidden", self.parser.ids["data-warning"])
+        self.assertEqual(self.parser.ids["data-warning"].get("role"), "alert")
         self.assertRegex(self.html, r"""href=["']#metrics-report["']""")
         self.assertRegex(self.html, r"""href=["']#rubric["']""")
 
@@ -3303,13 +3713,25 @@ class HtmlJsContractTests(unittest.TestCase):
             self.main_js,
             r"""from\s+["'][^"']*board\.js["']|import\s*\(\s*["'][^"']*board\.js["']""",
         )
-        self.assertRegex(
+        self.assertNotRegex(
             self.main_js,
             r"""from\s+["'][^"']*report\.js["']""",
+            "report.js must be loaded dynamically so failures degrade visibly",
+        )
+        self.assertNotRegex(
+            self.main_js,
+            r"""from\s+["'][^"']*report-ui\.js["']""",
+            "report-ui.js must be loaded dynamically so failures degrade visibly",
         )
         self.assertRegex(
             self.main_js,
-            r"""from\s+["'][^"']*report-ui\.js["']""",
+            r"""import\s*\(\s*["'][^"']*report\.js["']""",
+            "main.js must dynamically import report.js",
+        )
+        self.assertRegex(
+            self.main_js,
+            r"""import\s*\(\s*["'][^"']*report-ui\.js["']""",
+            "main.js must dynamically import report-ui.js",
         )
         self.assertIn("standard_metrics", self.main_js)
         self.assertIn("category_variant", self.main_js)
@@ -3327,7 +3749,18 @@ class HtmlJsContractTests(unittest.TestCase):
     def test_node_syntax_check(self):
         node = find_node()
         self.assertIsNotNone(node, "node executable not found")
-        for path in (MAIN_JS, BOARD_JS, REPORT_JS, REPORT_UI_JS):
+        paths = sorted(
+            set(SPEEDRUN.glob("*.js"))
+            | {
+                MAIN_JS,
+                BOARD_JS,
+                REPORT_JS,
+                REPORT_UI_JS,
+                METRICS_GLOSSARY_JS,
+            }
+        )
+        for path in paths:
+            self.assertTrue(path.is_file(), f"missing JS module: {path}")
             proc = subprocess.run(
                 [node, "--check", str(path)],
                 capture_output=True,
@@ -3505,10 +3938,140 @@ class ChromiumDomSmokeTests(unittest.TestCase):
             self.assertIn("aria-pressed", chip)
             self.assertIn(chip.get("aria-pressed"), {"true", "false"})
 
+        self.assertEqual(len(parser.status_chips), 1 + len(STATUSES))
+        self.assertEqual(len(parser.qualification_chips), 3)
+        for chip in parser.status_chips + parser.qualification_chips:
+            attrs = chip["attrs"]
+            self.assertIn("aria-pressed", attrs)
+            self.assertIn(attrs.get("aria-pressed"), {"true", "false"})
+            self.assertIn("filter-chip", (attrs.get("class") or "").split())
+        status_texts = [
+            normalize_ws(" ".join(chip["text"])).lower()
+            for chip in parser.status_chips
+        ]
+        self.assertTrue(any("all" in text for text in status_texts), status_texts)
+        for label in ("closed", "live", "announced"):
+            self.assertTrue(
+                any(label in text for text in status_texts),
+                f"missing status chip {label}: {status_texts}",
+            )
+        qualification_texts = [
+            normalize_ws(" ".join(chip["text"])).lower()
+            for chip in parser.qualification_chips
+        ]
+        self.assertTrue(
+            any("all" in text for text in qualification_texts),
+            qualification_texts,
+        )
+        self.assertTrue(
+            any(re.search(r"platform[\s-]?granted", text) for text in qualification_texts),
+            qualification_texts,
+        )
+        self.assertTrue(
+            any(
+                re.search(r"legacy[\s-]?pre[\s-]?grant", text)
+                for text in qualification_texts
+            ),
+            qualification_texts,
+        )
+        platform_chip = next(
+            text
+            for text in qualification_texts
+            if re.search(r"platform[\s-]?granted", text)
+        )
+        self.assertRegex(platform_chip, r"\b0\b")
+        self.assertEqual(
+            sum(
+                1
+                for chip in parser.status_chips
+                if chip["attrs"].get("aria-pressed") == "true"
+            ),
+            1,
+        )
+        self.assertEqual(
+            sum(
+                1
+                for chip in parser.qualification_chips
+                if chip["attrs"].get("aria-pressed") == "true"
+            ),
+            1,
+        )
+
+        self.assertIn("board-archive-notice", parser.ids)
+        self.assertIn("hidden", parser.ids["board-archive-notice"])
+        self.assertIn("data-warning", parser.ids)
+        self.assertIn("hidden", parser.ids["data-warning"])
+
+        self.assertEqual(len(parser.board_quals), len(self.runs))
+        quals_by_row = {item["row_id"]: item for item in parser.board_quals}
+        self.assertEqual(set(quals_by_row), set(self.runs_by_id))
+        for run_id, item in quals_by_row.items():
+            run = self.runs_by_id[run_id]
+            expected = (
+                "legacy-pre-grant"
+                if run.get("legacy_pre_grant_rule") is True
+                else "platform-granted"
+            )
+            attrs = item["attrs"]
+            self.assertIn("board-qual", (attrs.get("class") or "").split())
+            self.assertEqual(attrs.get("data-qualification"), expected, run_id)
+            self.assertNotIn("hidden", attrs)
+            text = normalize_ws(" ".join(item["text"])).lower()
+            if expected == "legacy-pre-grant":
+                self.assertRegex(text, r"legacy[\s-]?pre[\s-]?grant", run_id)
+            else:
+                self.assertRegex(text, r"platform[\s-]?granted", run_id)
+
+        self.assertEqual(len(parser.run_sources), len(self.runs))
+        sources_by_row = {item["row_id"]: item for item in parser.run_sources}
+        self.assertEqual(set(sources_by_row), set(self.runs_by_id))
+        for run_id, item in sources_by_row.items():
+            attrs = item["attrs"]
+            self.assertIn("run-source", (attrs.get("class") or "").split())
+            self.assertEqual(
+                normalize_ws(" ".join(item["text"])), "JSON", run_id
+            )
+            href = attrs.get("href") or ""
+            self.assertNotEqual(href, "#", run_id)
+            self.assertTrue(href.endswith(".json"), (run_id, href))
+
         self.assertIn("metrics-report", parser.ids)
         self.assertIn("metrics-report-body", parser.ids)
+        self.assertIn("metrics-glossary", parser.ids)
         self.assertIn("rubric", parser.ids)
         self.assertIn("rubric-body", parser.ids)
+        self.assertEqual(len(parser.glossary_rows), len(STANDARD_FIELD_ORDER))
+        self.assertEqual(
+            {row.get("data-field") for row in parser.glossary_rows},
+            STANDARD_FIELDS,
+        )
+        expected_bars = len(STANDARD_FIELD_ORDER) + len(AXIS_ORDER)
+        self.assertEqual(len(parser.progressbars), expected_bars)
+        self.assertEqual(len(parser.coverage_bars), len(STANDARD_FIELD_ORDER))
+        self.assertEqual(len(parser.rubric_bars), len(AXIS_ORDER))
+        for bar in parser.progressbars:
+            self.assertEqual(bar.get("role"), "progressbar")
+            self.assertTrue(bar.get("aria-label"), bar)
+            self.assertEqual(bar.get("aria-valuemin"), "0", bar)
+            self.assertIn("aria-valuemax", bar)
+            self.assertIn("aria-valuenow", bar)
+            self.assertTrue(bar.get("aria-valuetext"), bar)
+            self.assertNotEqual(bar.get("aria-hidden"), "true", bar)
+        for row, bar in zip(parser.coverage_rows, parser.coverage_bars):
+            self.assertEqual(bar.get("role"), "progressbar")
+            self.assertEqual(bar.get("aria-valuemax"), str(len(self.runs)), row)
+            self.assertEqual(
+                bar.get("aria-valuenow"), row.get("data-count"), (row, bar)
+            )
+            self.assertRegex(
+                bar.get("aria-valuetext", ""),
+                rf"^{re.escape(str(row.get('data-count')))} of {len(self.runs)} \(",
+            )
+        for row, bar in zip(parser.rubric_axes, parser.rubric_bars):
+            self.assertEqual(bar.get("role"), "progressbar")
+            self.assertEqual(bar.get("aria-valuemax"), "100", row)
+            self.assertTrue(bar.get("aria-valuenow"))
+            self.assertTrue(bar.get("aria-valuetext"))
 
         report_text = normalize_ws(" ".join(parser.report_text))
         report_lower = report_text.lower()
@@ -3560,6 +4123,7 @@ class ChromiumDomSmokeTests(unittest.TestCase):
         self.assertIn("ceiling", report_lower)
         self.assertIn("legacy", report_lower)
         self.assertIn("no flat cross-category ranking", report_lower)
+        self.assertIn("metric definitions", report_lower)
 
         rubric_text = normalize_ws(" ".join(parser.rubric_text))
         rubric_lower = rubric_text.lower()
@@ -3637,7 +4201,9 @@ class ChromiumDomSmokeTests(unittest.TestCase):
                     )
 
         deep_parser = self._parse_dom(
-            self.base_url + "#board?category=fleet&variant=quota-fleet"
+            self.base_url
+            + "#board?category=fleet&variant=quota-fleet"
+            + "&status=closed&qualification=legacy-pre-grant"
         )
         self.assertEqual(len(deep_parser.rows), len(self.runs))
         expected_visible = {
@@ -3645,8 +4211,16 @@ class ChromiumDomSmokeTests(unittest.TestCase):
             for run in self.runs
             if run.get("category") == "fleet"
             and run.get("category_variant") == "quota-fleet"
+            and run.get("status") == "closed"
+            and (
+                "legacy-pre-grant"
+                if run.get("legacy_pre_grant_rule") is True
+                else "platform-granted"
+            )
+            == "legacy-pre-grant"
         }
         self.assertTrue(expected_visible)
+        self.assertLess(len(expected_visible), len(self.runs))
         visible = {
             row["attrs"]["data-run-id"]
             for row in deep_parser.rows
@@ -3659,6 +4233,20 @@ class ChromiumDomSmokeTests(unittest.TestCase):
         }
         self.assertEqual(visible, expected_visible)
         self.assertEqual(hidden, set(self.runs_by_id) - expected_visible)
+
+        empty_parser = self._parse_dom(
+            self.base_url + "#board?status=live&qualification=platform-granted"
+        )
+        self.assertEqual(len(empty_parser.rows), len(self.runs))
+        self.assertEqual(
+            {
+                row["attrs"]["data-run-id"]
+                for row in empty_parser.rows
+                if not row["hidden"]
+            },
+            set(),
+            "status and qualification filters must apply together",
+        )
 
 
 class DocsCiTests(unittest.TestCase):
@@ -3790,15 +4378,21 @@ class DocsCiTests(unittest.TestCase):
         self.assertIn("deprecated", lower)
 
     def test_ci_workflows_run_board_tests(self):
-        command = "python3 -m unittest -v tests.test_speedrun_board"
+        command = "python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v"
         pages = PAGES_WORKFLOW.read_text(encoding="utf-8")
         validate = VALIDATE_WORKFLOW.read_text(encoding="utf-8")
         self.assertIn(command, pages)
         self.assertIn(command, validate)
+        self.assertNotIn(
+            "python3 -m unittest -v tests.test_speedrun_board", pages
+        )
+        self.assertNotIn(
+            "python3 -m unittest -v tests.test_speedrun_board", validate
+        )
         self.assertLess(
             pages.index(command),
             pages.index("upload-pages-artifact"),
-            "pages workflow must run board tests before upload artifact",
+            "pages workflow must run speedrun tests before upload artifact",
         )
 
 

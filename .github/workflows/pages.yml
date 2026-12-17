@@ -57,9 +57,29 @@ jobs:
           CARGO_TARGET_DIR: ${{ runner.temp }}/ds4cc-cargo-target
         run: cargo test --manifest-path ds4cc-marketplace/marketplace/validator/Cargo.toml
 
-      - name: Test speedrun board contract
+      - name: Validate speedrun board data
         working-directory: ds4cc-marketplace
-        run: python3 -m unittest -v tests.test_speedrun_board
+        run: python3 speedrun/scripts/validate_board.py --base speedrun/data --taxonomy speedrun/data/categories.json
+
+      - name: Verify Node and headless browser availability
+        working-directory: ds4cc-marketplace
+        run: |
+          if ! command -v node >/dev/null 2>&1; then
+            echo "::error::node executable not found" >&2
+            exit 1
+          fi
+          node --version
+          browser="$(command -v chromium || command -v chromium-browser || command -v google-chrome || command -v google-chrome-stable || command -v chrome || true)"
+          if [ -z "$browser" ]; then
+            echo "::error::No Chromium or Google Chrome binary found; headless DOM smoke tests must not be skipped." >&2
+            exit 1
+          fi
+          echo "Using headless browser: $browser"
+          "$browser" --version
+
+      - name: Test speedrun contract suite
+        working-directory: ds4cc-marketplace
+        run: python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
