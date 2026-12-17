@@ -129,6 +129,10 @@ STATUSES = {"closed", "live", "announced"}
 TAXONOMY_STATUSES = {"active", "proposed", "deprecated"}
 DEPRECATION_FIELDS = ("deprecated_at", "deprecation_reason", "replaced_by")
 FIXTURE_SCHEMA = "speedrun.fixtures/1"
+CANONICAL_QUALIFICATION_RULE = (
+    "A run qualifies only when its subscription was granted by the platform "
+    "itself — not gifted, borrowed, shared, or token-abused."
+)
 
 
 def _is_number(value: Any) -> bool:
@@ -253,12 +257,11 @@ def validate_taxonomy(taxonomy: Any) -> list[str]:
     qualification = taxonomy.get("qualification")
     if not _is_nonempty_str(qualification):
         errors.append("taxonomy: qualification rule is required")
-    else:
-        qlower = qualification.lower()
-        if "platform" not in qlower or "gift" not in qlower:
-            errors.append(
-                "taxonomy: qualification rule must mention platform and gifted"
-            )
+    elif _normalize_ws(qualification) != CANONICAL_QUALIFICATION_RULE:
+        errors.append(
+            "taxonomy: qualification rule must equal the canonical rule "
+            "(platform-granted only, not gifted, borrowed, shared, or token-abused)"
+        )
 
     categories = taxonomy.get("categories")
     if not isinstance(categories, dict) or not categories:
@@ -710,6 +713,31 @@ def validate_manifest(
     tax_qualification = (
         taxonomy.get("qualification") if isinstance(taxonomy, dict) else None
     )
+    provider = manifest.get("provider")
+    if provider is not None and provider != "*":
+        errors.append("manifest: provider must be the wildcard '*'")
+    manifest_qualification = manifest.get("qualification")
+    if manifest_qualification is not None:
+        if not _is_nonempty_str(manifest_qualification):
+            errors.append(
+                "manifest: qualification must be a non-empty string when present"
+            )
+        else:
+            if (
+                _normalize_ws(manifest_qualification)
+                != CANONICAL_QUALIFICATION_RULE
+            ):
+                errors.append(
+                    "manifest: qualification must equal the canonical rule "
+                    "(platform-granted only, not gifted, borrowed, shared, or token-abused)"
+                )
+            if _is_nonempty_str(tax_qualification) and (
+                _normalize_ws(manifest_qualification)
+                != _normalize_ws(tax_qualification)
+            ):
+                errors.append(
+                    "manifest: qualification must match taxonomy qualification"
+                )
     rules = manifest.get("rules")
     if "rules" in manifest:
         if not isinstance(rules, dict):
@@ -719,10 +747,10 @@ def validate_manifest(
             if not _is_nonempty_str(qualification):
                 errors.append("manifest: rules.qualification is required")
             else:
-                lower = qualification.lower()
-                if "platform" not in lower or "gift" not in lower:
+                if _normalize_ws(qualification) != CANONICAL_QUALIFICATION_RULE:
                     errors.append(
-                        "manifest: rules.qualification must mention platform and gifted"
+                        "manifest: rules.qualification must equal the canonical rule "
+                        "(platform-granted only, not gifted, borrowed, shared, or token-abused)"
                     )
                 if _is_nonempty_str(tax_qualification) and (
                     _normalize_ws(qualification)
