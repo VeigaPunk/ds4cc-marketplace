@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Token Speedrun — public burns</title>
-  <meta name="description" content="Public receipts: $200 Kimi seed, closed Codex ultra, closed Cursor Ultra UFO-core, closed Token Plan avalanche, closed groknight bounty chain, live @poteto Grok Bot company build, announced Grok Bot QA debate." />
+  <meta name="description" content="Public receipts: 9 runs — 7 closed, 1 live, 1 announced. $200 Kimi seed, closed Codex ultra, closed Cursor Ultra UFO-core, closed Token Plan avalanche, closed groknight bounty chain, live @poteto Grok Bot company build, announced Grok Bot QA debate." />
   <meta name="theme-color" content="#070d10" />
   <meta property="og:title" content="Token Speedrun" />
-  <meta property="og:description" content="Eight runs + one announced. Closed Cursor Ultra + groknight bounty chain + Codex + Token Plan. Live @poteto company build. Grok Bot QA debate announced. Receipts only." />
+  <meta property="og:description" content="9 runs: 7 closed + 1 live + 1 announced. Closed Cursor Ultra + groknight bounty chain + Codex + Token Plan. Live @poteto company build. Grok Bot QA debate announced. Standard metrics, category variants, receipts only." />
   <meta property="og:type" content="website" />
   <link rel="stylesheet" href="style.css" />
   <link rel="canonical" href="https://ds4cc.com/speedrun/" />
@@ -39,7 +39,7 @@
 
   <main id="main">
     <section class="hero">
-      <p class="kicker">eight runs + one announced · paid oauth · not a grant · plazir charter</p>
+      <p class="kicker">9 runs · 7 closed + 1 live + 1 announced · paid oauth · not a grant · plazir charter</p>
       <p class="lede">
         A public scoreboard for <strong>fixed-budget agent work</strong>.
         Featured seed stays the closed <strong>$200 Kimi / Moonshot</strong> 48h burn
@@ -47,13 +47,13 @@
         <strong>not a grant</strong>.
         <strong>Featured:</strong> the closed SWE-2 groknight bounty run —
         8 L1s, claim-ready 26 packages, expected $16,183 (Devin weekly 45%).
-        Cursor Ultra UFO-core is <strong>closed</strong> (48h complete-burn clock, $4,519 API @ close).
+        Cursor Ultra UFO-core is <strong>closed</strong> (48h complete-burn clock projected 79%→100%; $1,515 measured API savings at close, $4,519 projected at complete burn).
         Codex ultra oneshot, SuperGrok OAuth groknight, xAI API groknight and Token Plan avalanche are <strong>closed</strong>.
         <strong>Live:</strong> @poteto is building a company on Grok Bot free tier.
         <strong>Announced:</strong> Grok Bot round table debates the 5235-question bank until the free quota is gone.
       </p>
       <div class="hero-stats">
-        <div class="stat"><span class="n" id="hero-n-runs">8</span><span class="l">runs on the board</span></div>
+        <div class="stat"><span class="n" id="hero-n-runs">9</span><span class="l">runs on the board</span></div>
         <div class="stat"><span class="n">48h</span><span class="l">closed seed clock</span></div>
         <div class="stat"><span class="n" id="hero-mint-burn">8</span><span class="l" id="hero-complete-burn-label">bounty run L1s</span></div>
         <div class="stat"><span class="n" id="hero-total-saved">16183</span><span class="l" id="hero-total-saved-label">claim-ready expected $</span></div>
@@ -193,16 +193,34 @@
     <section class="panel" id="board" aria-labelledby="board-title">
       <p class="eyebrow">leaderboard</p>
       <h2 id="board-title">Runs</h2>
+      <div id="board-filters" class="board-filters">
+        <div class="filter-group">
+          <span class="filter-label">Category</span>
+          <div id="board-category-chips" class="filter-chips" role="group" aria-label="Filter by category"></div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Variant</span>
+          <div id="board-variant-chips" class="filter-chips" role="group" aria-label="Filter by variant"></div>
+        </div>
+        <p id="board-filter-status" class="filter-status" aria-live="polite">Showing 0 of 0 runs</p>
+        <p id="board-empty" class="board-empty" hidden>No runs match these filters.</p>
+      </div>
       <div class="board-wrap">
         <table class="board">
           <thead>
             <tr>
-              <th>#</th><th>Runner</th><th>Provider</th><th>Category</th><th>Budget</th><th>Clock</th><th>Mode</th><th>Status</th>
+              <th>#</th><th>Runner</th><th>Provider</th><th>Category</th><th>Budget</th><th>Clock</th><th>Mode</th><th>Parallel</th><th>Meter</th><th>Value</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="board-body"></tbody>
         </table>
       </div>
+    </section>
+
+    <section class="panel" id="taxonomy" aria-labelledby="taxonomy-title">
+      <p class="eyebrow">taxonomy</p>
+      <h2 id="taxonomy-title">Categories &amp; variants</h2>
+      <div id="taxonomy-body"></div>
     </section>
 
     <section class="panel" id="thesis" aria-labelledby="thesis-title">
