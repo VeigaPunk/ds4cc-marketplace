@@ -310,6 +310,9 @@ process.stdout.write(
     rubricInvalidHtml: renderRubric({
       rubric: { total: null, axes: { honesty: 0 } },
     }),
+    rubricOutOfRangeHtml: renderRubric({
+      rubric: { total: 150, axes: { ...axes, honesty: 150 } },
+    }),
   })
 );
 """
@@ -456,6 +459,7 @@ class ReportPanelRenderTests(unittest.TestCase):
             "null",
             "zero",
             "paired-null",
+            "value_usd and value_kind are null together",
             "budget_usd",
             "usd-api-cap",
             "free-tier",
@@ -906,6 +910,7 @@ class ReportPanelRenderTests(unittest.TestCase):
         for html in (
             self.payload["rubricNullHtml"],
             self.payload["rubricInvalidHtml"],
+            self.payload["rubricOutOfRangeHtml"],
         ):
             root = parse_html(html)
             total = find_all(root, cls="rubric-total")[0]

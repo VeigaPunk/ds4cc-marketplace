@@ -132,6 +132,10 @@ function isFiniteScore(value) {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+function isScoreInRange(value) {
+  return isFiniteScore(value) && value >= 0 && value <= 100;
+}
+
 function effectiveRunStatus(run) {
   if (!run || typeof run !== "object") return "";
   const sm = isPlainObject(run.standard_metrics) ? run.standard_metrics : null;
@@ -503,8 +507,8 @@ export function renderRubricPanel({ host, rubric, weights, ledger } = {}) {
   const safeRubric = isPlainObject(rubric) ? rubric : {};
   const axes = isPlainObject(safeRubric.axes) ? safeRubric.axes : {};
   const rubricAvailable =
-    isFiniteScore(safeRubric.total) &&
-    RUBRIC_AXES.every((axis) => isFiniteScore(axes[axis]));
+    isScoreInRange(safeRubric.total) &&
+    RUBRIC_AXES.every((axis) => isScoreInRange(axes[axis]));
   const totalStr = rubricAvailable ? trimNumber(safeRubric.total) : "—";
   const weightSource = isPlainObject(weights) ? weights : DEFAULT_WEIGHTS || {};
   const rows = RUBRIC_AXES.map((axis) => {
@@ -514,7 +518,7 @@ export function renderRubricPanel({ host, rubric, weights, ledger } = {}) {
     const weightStr = trimNumber(rawWeight);
     const label = AXIS_LABELS?.[axis] || titleizeSlug(axis);
     const description = AXIS_DESCRIPTIONS?.[axis] || "";
-    const scoreValid = rubricAvailable && isFiniteScore(axes[axis]);
+    const scoreValid = rubricAvailable && isScoreInRange(axes[axis]);
     const safeScore = scoreValid ? axes[axis] : 0;
     const scoreStr = scoreValid ? trimNumber(safeScore) : "—";
     const fillPct = scoreValid ? trimNumber(Math.max(0, Math.min(100, safeScore))) : "0";

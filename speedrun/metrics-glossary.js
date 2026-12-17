@@ -25,7 +25,7 @@ export const METRIC_FIELD_DESCRIPTIONS = {
   tokens_total:
     "Tokens counted or consumed when reported; null when no token count is available.",
   value_usd:
-    "Headline value in USD; non-null implies value_kind is non-null and measured savings are preferred for the headline.",
+    "Headline value in USD; null together with value_kind when no value is claimed, and measured savings are preferred for the headline.",
   value_kind:
     "Kind of value behind value_usd: measured savings, extrapolated savings, or an expected claim.",
   subscription_granted:
@@ -39,7 +39,7 @@ export const GLOSSARY_POLICY = {
   nullZeroPolicy:
     "Unknown or not applicable is JSON null and renders as —, never as a fabricated 0; 0 is reserved for a real measured zero such as a free-tier budget of $0 or a 0% meter.",
   pairedNullRules:
-    "Paired-null rules: clock_basis is null iff wall_clock_hours is null; parallel_unit_label is null iff parallel_units is null; meter_used_percent non-null implies meter_kind non-null; value_usd non-null implies value_kind non-null.",
+    "Paired-null rules: clock_basis is null iff wall_clock_hours is null; parallel_unit_label is null iff parallel_units is null; meter_used_percent non-null implies meter_kind non-null; value_usd and value_kind are null together.",
   budgetCostBasisRules:
     "Budget cost-basis rules: free-tier requires budget_usd == 0; paid-plan-price-unknown requires budget_usd == null; prepaid-subscription-fee and usd-api-cap require budget_usd > 0.",
   valueKindSemantics:
