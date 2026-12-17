@@ -1,3 +1,17 @@
+import {
+  categoryLabel,
+  variantLabel,
+  formatBudgetCell,
+  formatClockCell,
+  formatParallelCell,
+  formatMeterCell,
+  formatValueCell,
+  boardFilters,
+  matchRun,
+  parseBoardHash,
+  serializeBoardHash,
+} from "./board.js";
+
 function el(id) {
   return document.getElementById(id);
 }
@@ -46,11 +60,6 @@ function humanVenue(run) {
   return scrubIds(run.display_venue || run.venue) || "—";
 }
 
-function budgetCell(run) {
-  if (run.budget_usd != null) return `$${run.budget_usd} paid`;
-  return "paid · not a grant";
-}
-
 function fmtHours(h) {
   if (h == null || Number.isNaN(Number(h))) return "—";
   const n = Number(h);
@@ -81,28 +90,6 @@ function totalSavedLatestMult(run) {
 function completeBurnHours(run) {
   const bc = run.burn_clock || {};
   return bc.complete_burn_hours ?? bc.monthly_included_burn_hours_display ?? bc.monthly_included_burn_hours_operator;
-}
-
-function mintToBurnLabel(run) {
-  const h = completeBurnHours(run);
-  return h != null ? `${fmtHours(h)} complete burn` : null;
-}
-
-function clockCell(run) {
-  if (run.metrics?.used_percent != null && run.meter === "cursor_ultra_included_usage") {
-    const burn = mintToBurnLabel(run);
-    const saved = totalSavedDisplay(run);
-    const pct = `${run.metrics.used_percent}% included`;
-    const savedLbl = saved ? `${fmtUsd(saved)} saved` : null;
-    return [burn, savedLbl, pct].filter(Boolean).join(" · ");
-  }
-  if (run.status === "live" && run.metrics?.used_percent != null) {
-    return `${run.metrics.used_percent}% weekly · ${run.duration || "live"}`;
-  }
-  if (run.status === "live" && run.metrics?.context_frac) {
-    return `${run.metrics.context_frac} ctx`;
-  }
-  return run.duration || "—";
 }
 
 function renderTimeline(node, steps) {
@@ -461,33 +448,250 @@ function renderLiveStrip(run, curve) {
   if (curve) renderCurve(curve);
 }
 
-function renderBoard(runs) {
+const boardState = {
+  runs: [],
+  taxonomy: null,
+  filter: { category: "", variant: "" },
+};
+
+function titleizeSlug(slug) {
+  const words = String(slug || "").split("-").filter(Boolean);
+  if (!words.length) return "";
+  return [words[0].charAt(0).toUpperCase() + words[0].slice(1), ...words.slice(1)].join(" ");
+}
+
+function buildFallbackTaxonomy(runs, manifest) {
+  const categories = {};
+  let categoryOrder = 0;
+  for (const run of runs) {
+    const categorySlug = run?.category;
+    if (!categorySlug) continue;
+    if (!categories[categorySlug]) {
+      categoryOrder += 10;
+      categories[categorySlug] = {
+        label: titleizeSlug(categorySlug),
+        description: "",
+        order: categoryOrder,
+        status: "active",
+        aliases: [],
+        variants: {},
+      };
+    }
+    const variantSlug = run?.category_variant;
+    if (variantSlug && !categories[categorySlug].variants[variantSlug]) {
+      const variantCount = Object.keys(categories[categorySlug].variants).length;
+      categories[categorySlug].variants[variantSlug] = {
+        label: titleizeSlug(variantSlug),
+        description: "",
+        order: (variantCount + 1) * 10,
+        status: "active",
+        aliases: [],
+      };
+    }
+  }
+  return {
+    schema: "speedrun.categories/1",
+    provider: "*",
+    qualification: manifest?.rules?.qualification || "",
+    categories,
+  };
+}
+
+function isBoardHash(hash) {
+  return hash === "#board" || String(hash || "").startsWith("#board?");
+}
+
+function chipHtml(kind, value, label, count, active) {
+  const dataAttr =
+    kind === "category"
+      ? `data-category="${escapeHtml(value)}"`
+      : `data-variant="${escapeHtml(value)}"`;
+  return `<button type="button" class="filter-chip${active ? " active" : ""}" ${dataAttr} aria-pressed="${active ? "true" : "false"}">${escapeHtml(label)} (${count})</button>`;
+}
+
+function renderBoardChips() {
+  const catHost = el("board-category-chips");
+  const varHost = el("board-variant-chips");
+  const filters = boardFilters(boardState.taxonomy, boardState.runs);
+  const { category, variant } = boardState.filter;
+  const total = boardState.runs.length;
+  if (catHost) {
+    const chips = [
+      chipHtml("category", "", "All", total, !category),
+      ...filters.categories.map((cat) =>
+        chipHtml("category", cat.slug, cat.label, cat.count, category === cat.slug)
+      ),
+    ];
+    catHost.innerHTML = chips.join("");
+  }
+  if (varHost) {
+    const scoped = category
+      ? filters.variants.filter((v) => v.category === category)
+      : filters.variants;
+    const baseCount = category
+      ? boardState.runs.filter((run) => matchRun(run, { category, variant: "" })).length
+      : total;
+    const chips = [
+      chipHtml("variant", "", "All", baseCount, !variant),
+      ...scoped.map((v) =>
+        chipHtml("variant", v.slug, v.label, v.count, variant === v.slug)
+      ),
+    ];
+    varHost.innerHTML = chips.join("");
+  }
+}
+
+function applyBoardFilter({ syncHash = true } = {}) {
+  const rows = Array.from(document.querySelectorAll("#board-body tr"));
+  let visible = 0;
+  for (const row of rows) {
+    const show = matchRun(
+      { category: row.dataset.category || "", category_variant: row.dataset.variant || "" },
+      boardState.filter
+    );
+    row.hidden = !show;
+    if (show) visible += 1;
+  }
+  renderBoardChips();
+  const statusEl = el("board-filter-status");
+  if (statusEl) statusEl.textContent = `Showing ${visible} of ${boardState.runs.length} runs`;
+  const emptyEl = el("board-empty");
+  if (emptyEl) emptyEl.hidden = visible > 0;
+  if (syncHash) {
+    const nextHash = serializeBoardHash(boardState.filter);
+    if (location.hash !== nextHash) history.replaceState(null, "", nextHash);
+  }
+}
+
+function setupBoardFilters(runs, taxonomy) {
+  boardState.runs = runs;
+  boardState.taxonomy = taxonomy;
+  const initialHash = location.hash || "";
+  const parsed = parseBoardHash(initialHash, taxonomy);
+  boardState.filter = parsed;
+  if (isBoardHash(initialHash)) {
+    const normalized = serializeBoardHash(parsed);
+    if (normalized !== initialHash) history.replaceState(null, "", normalized);
+  }
+  const catHost = el("board-category-chips");
+  if (catHost) {
+    catHost.addEventListener("click", (event) => {
+      const button = event.target.closest?.("button[data-category]");
+      if (!button) return;
+      const nextCategory = button.dataset.category || "";
+      let nextVariant = boardState.filter.variant;
+      if (nextCategory && nextVariant) {
+        const filters = boardFilters(boardState.taxonomy, boardState.runs);
+        const valid = filters.variants.some(
+          (v) => v.slug === nextVariant && v.category === nextCategory
+        );
+        if (!valid) nextVariant = "";
+      }
+      boardState.filter = { category: nextCategory, variant: nextVariant };
+      applyBoardFilter();
+    });
+  }
+  const varHost = el("board-variant-chips");
+  if (varHost) {
+    varHost.addEventListener("click", (event) => {
+      const button = event.target.closest?.("button[data-variant]");
+      if (!button) return;
+      const slug = button.dataset.variant || "";
+      const nextVariant = slug && slug === boardState.filter.variant ? "" : slug;
+      boardState.filter = { ...boardState.filter, variant: nextVariant };
+      applyBoardFilter();
+    });
+  }
+  window.addEventListener("hashchange", () => {
+    if (!isBoardHash(location.hash)) return;
+    const next = parseBoardHash(location.hash, boardState.taxonomy);
+    boardState.filter = next;
+    const normalized = serializeBoardHash(next);
+    if (normalized !== location.hash) history.replaceState(null, "", normalized);
+    applyBoardFilter({ syncHash: false });
+  });
+  applyBoardFilter({ syncHash: false });
+}
+
+function renderBoard(runs, taxonomy) {
   el("hero-n-runs").textContent = String(runs.length);
   el("board-body").innerHTML = runs
     .map((run, i) => {
-      const m = run.metrics || {};
+      const sm = run.standard_metrics || {};
       const st = run.status === "live" ? "status-live" : run.status === "announced" ? "status-announced" : "status-closed";
-      return `<tr>
+      const categorySlug = run.category || "";
+      const variantSlug = run.category_variant || "";
+      const categoryText = categorySlug ? categoryLabel(taxonomy, categorySlug) : "—";
+      const variantText = variantSlug ? variantLabel(taxonomy, categorySlug, variantSlug) : "";
+      return `<tr data-run-id="${escapeHtml(run.id || "")}" data-category="${escapeHtml(categorySlug)}" data-variant="${escapeHtml(variantSlug)}" data-status="${escapeHtml(run.status || "")}">
         <td>${i + 1}</td>
         <td>${run.links?.operator ? `<a href="${escapeHtml(run.links.operator)}" rel="noopener">${escapeHtml(run.runner)}</a>` : escapeHtml(run.runner)}${run.links?.live_stream ? ` <a href="${escapeHtml(run.links.live_stream)}" rel="noopener" title="live stream">🔴</a>` : ""}</td>
         <td>${escapeHtml(run.provider || "—")}</td>
-        <td>${escapeHtml(run.category || "—")}</td>
-        <td>${escapeHtml(budgetCell(run))}</td>
-        <td>${escapeHtml(clockCell(run))}</td>
-        <td>${escapeHtml(m.mode || "—")} / ${escapeHtml(m.parallelization || "—")}</td>
-        <td class="${st}">${escapeHtml(run.status)}</td>
+        <td>${escapeHtml(categoryText)}${variantText ? `<span class="board-variant">${escapeHtml(variantText)}</span>` : ""}</td>
+        <td>${escapeHtml(formatBudgetCell(run))}</td>
+        <td>${escapeHtml(formatClockCell(run))}</td>
+        <td>${escapeHtml(sm.mode || "—")}</td>
+        <td>${escapeHtml(formatParallelCell(run))}</td>
+        <td>${escapeHtml(formatMeterCell(run))}</td>
+        <td>${escapeHtml(formatValueCell(run))}</td>
+        <td class="${st}">${escapeHtml(run.status || "—")}</td>
       </tr>`;
     })
     .join("");
 }
 
+function renderTaxonomy(taxonomy, manifest) {
+  const host = el("taxonomy-body");
+  if (!host) return;
+  const qualification = taxonomy?.qualification || manifest?.rules?.qualification || "";
+  const categories = Object.entries(taxonomy?.categories || {})
+    .filter(([, meta]) => meta && (meta.status ?? "active") === "active")
+    .sort((a, b) => (Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0)) || a[0].localeCompare(b[0]));
+  const parts = [];
+  if (qualification) {
+    parts.push(`<p class="taxonomy-qualification"><strong>Qualification:</strong> ${escapeHtml(qualification)}</p>`);
+  }
+  if (!categories.length) {
+    parts.push(`<p class="muted">No active categories in the taxonomy.</p>`);
+  } else {
+    parts.push(
+      `<div class="taxonomy-grid">${categories
+        .map(([slug, meta]) => {
+          const variants = Object.entries(meta.variants || {})
+            .filter(([, vmeta]) => vmeta && (vmeta.status ?? "active") === "active")
+            .sort((a, b) => (Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0)) || a[0].localeCompare(b[0]));
+          const variantItems = variants
+            .map(([vslug, vmeta]) => `<li><strong>${escapeHtml(vmeta.label || vslug)}</strong><span>${escapeHtml(vmeta.description || "")}</span></li>`)
+            .join("");
+          return `<article class="taxonomy-category" data-category="${escapeHtml(slug)}">
+            <h3>${escapeHtml(meta.label || slug)}</h3>
+            <p class="taxonomy-desc">${escapeHtml(meta.description || "")}</p>
+            <ul class="taxonomy-variants">${variantItems}</ul>
+          </article>`;
+        })
+        .join("")}</div>`
+    );
+  }
+  host.innerHTML = parts.join("");
+}
+
 async function main() {
   const manifest = await loadJson("data/manifest.json");
-  const loaded = await Promise.all(
-    (manifest.runs || []).map(async (path) => ({ path, run: await loadJsonSoft(path) }))
-  );
+  const taxonomyPath = manifest.taxonomy || "data/categories.json";
+  const [taxonomyRaw, loaded] = await Promise.all([
+    loadJsonSoft(taxonomyPath),
+    Promise.all(
+      (manifest.runs || []).map(async (path) => ({ path, run: await loadJsonSoft(path) }))
+    ),
+  ]);
   const runs = loaded.map((row) => row.run).filter(Boolean);
-  if (runs.length) renderBoard(runs);
+  const taxonomy =
+    taxonomyRaw && taxonomyRaw.categories && typeof taxonomyRaw.categories === "object"
+      ? taxonomyRaw
+      : buildFallbackTaxonomy(runs, manifest);
+  renderBoard(runs, taxonomy);
+  setupBoardFilters(runs, taxonomy);
+  renderTaxonomy(taxonomy, manifest);
 
   const byId = Object.fromEntries(runs.map((r) => [r.id, r]));
   const featured = byId[manifest.featured_run_id] || runs[0];
