@@ -123,7 +123,8 @@ METER_KINDS = {
     "free-quota",
 }
 VALUE_KINDS = {"measured-savings", "extrapolated-savings", "expected-claim"}
-GRANT_SOURCES = {"platform", "gifted", "none"}
+GRANT_SOURCES = {"platform", "self-paid", "gifted", "none"}
+API_RUN_CEILING_USD = 200
 STATUSES = {"closed", "live", "announced"}
 TAXONOMY_STATUSES = {"active", "proposed", "deprecated"}
 DEPRECATION_FIELDS = ("deprecated_at", "deprecation_reason", "replaced_by")
@@ -144,6 +145,10 @@ def _is_nonempty_str(value: Any) -> bool:
 
 def _enum_ok(value: Any, allowed: set[str]) -> bool:
     return isinstance(value, str) and value in allowed
+
+
+def _normalize_ws(value: str) -> str:
+    return " ".join(value.split())
 
 
 def _valid_date(value: Any) -> bool:
@@ -245,8 +250,15 @@ def validate_taxonomy(taxonomy: Any) -> list[str]:
         errors.append("taxonomy: schema must be 'speedrun.categories/1'")
     if taxonomy.get("provider") != "*":
         errors.append("taxonomy: top-level provider must be the wildcard '*'")
-    if not _is_nonempty_str(taxonomy.get("qualification")):
+    qualification = taxonomy.get("qualification")
+    if not _is_nonempty_str(qualification):
         errors.append("taxonomy: qualification rule is required")
+    else:
+        qlower = qualification.lower()
+        if "platform" not in qlower or "gift" not in qlower:
+            errors.append(
+                "taxonomy: qualification rule must mention platform and gifted"
+            )
 
     categories = taxonomy.get("categories")
     if not isinstance(categories, dict) or not categories:
@@ -302,6 +314,16 @@ def validate_taxonomy(taxonomy: Any) -> list[str]:
                     errors.append(f"taxonomy: duplicate slug/alias {alias!r}")
                 if isinstance(alias, str):
                     namespaces.add(alias)
+        if meta.get("status") == "active":
+            active_variants = [
+                v
+                for v, vmeta in variants.items()
+                if isinstance(vmeta, dict) and vmeta.get("status") == "active"
+            ]
+            if not active_variants:
+                errors.append(
+                    f"taxonomy: active category {cat} needs at least one active variant"
+                )
         _check_entry_meta(
             errors,
             f"taxonomy: category {cat}",
@@ -339,7 +361,14 @@ def _iter_strings(value: Any):
 
 
 def _token_in_text(token: str, text: str) -> bool:
-    return re.search(rf"(?<![a-z0-9]){re.escape(token)}(?![a-z0-9])", text.lower()) is not None
+    token = token.lower()
+    lowered = text.lower()
+    if len(token) >= 4:
+        return token in lowered
+    return (
+        re.search(rf"(?<![a-z0-9]){re.escape(token)}(?![a-z0-9])", lowered)
+        is not None
+    )
 
 
 def provider_vocabulary_errors(taxonomy: Any, runs: list[dict]) -> list[str]:
@@ -373,12 +402,14 @@ def provider_vocabulary_errors(taxonomy: Any, runs: list[dict]) -> list[str]:
         sm = run.get("standard_metrics")
         if not isinstance(sm, dict):
             continue
-        parallelization = sm.get("parallelization")
-        if isinstance(parallelization, str):
+        run_id = run.get("id", "<missing id>")
+        for key, value in sm.items():
+            if not isinstance(value, str):
+                continue
             for token in sorted(tokens):
-                if _token_in_text(token, parallelization):
+                if _token_in_text(token, value):
                     errors.append(
-                        f"{run.get('id', '<missing id>')}: parallelization contains provider brand token {token!r}"
+                        f"{run_id}: standard_metrics.{key} contains provider brand token {token!r}"
                     )
     return errors
 
@@ -398,6 +429,11 @@ def validate_run(
         errors.append(f"{run_id}: unknown category {category!r}")
     else:
         cat_meta = categories.get(category)
+        cat_status = cat_meta.get("status") if isinstance(cat_meta, dict) else None
+        if cat_status != "active":
+            errors.append(
+                f"{run_id}: run must reference an active category, got {cat_status!r} for {category!r}"
+            )
         variants = (
             cat_meta.get("variants", {}) if isinstance(cat_meta, dict) else {}
         )
@@ -480,16 +516,58 @@ def validate_run(
     check_enum("status", STATUSES)
     check_enum("subscription_grant_source", GRANT_SOURCES)
 
-    if not isinstance(sm["subscription_granted"], bool):
+    granted = sm["subscription_granted"]
+    source = sm["subscription_grant_source"]
+    if not isinstance(granted, bool):
         errors.append(f"{run_id}: subscription_granted must be a boolean")
-    elif sm["subscription_granted"] is not True:
+    if "legacy_pre_grant_rule" in run and not isinstance(
+        run.get("legacy_pre_grant_rule"), bool
+    ):
+        errors.append(f"{run_id}: legacy_pre_grant_rule must be a boolean")
+    legacy_pre = run.get("legacy_pre_grant_rule") is True
+    if "not_a_grant" in run and not isinstance(run.get("not_a_grant"), bool):
+        errors.append(f"{run_id}: not_a_grant must be a boolean")
+    not_a_grant = run.get("not_a_grant") is True or sm.get("not_a_grant") is True
+
+    if source == "platform":
+        if granted is not True:
+            errors.append(
+                f"{run_id}: does not qualify — platform grant requires subscription_granted true"
+            )
+        if legacy_pre:
+            errors.append(
+                f"{run_id}: legacy_pre_grant_rule cannot be combined with a platform grant"
+            )
+        if not_a_grant:
+            errors.append(
+                f"{run_id}: not_a_grant: true contradicts a platform grant"
+            )
+    elif source == "gifted":
         errors.append(
-            f"{run_id}: does not qualify — subscription must be granted (subscription_granted must be true)"
+            f"{run_id}: does not qualify — gifted subscriptions are always rejected"
         )
-    if sm["subscription_grant_source"] != "platform":
-        errors.append(
-            f"{run_id}: does not qualify — subscription must be granted by the platform, not {sm['subscription_grant_source']!r}"
-        )
+        if legacy_pre:
+            errors.append(
+                f"{run_id}: legacy_pre_grant_rule cannot be combined with a gifted subscription"
+            )
+    elif source in {"self-paid", "none"}:
+        if granted is not False:
+            errors.append(
+                f"{run_id}: {source} runs require subscription_granted false"
+            )
+        if not legacy_pre:
+            errors.append(
+                f"{run_id}: {source} runs require legacy_pre_grant_rule true"
+            )
+    if legacy_pre:
+        if granted is not False:
+            errors.append(
+                f"{run_id}: legacy_pre_grant_rule requires subscription_granted false"
+            )
+        if source not in {"self-paid", "none"}:
+            errors.append(
+                f"{run_id}: legacy_pre_grant_rule requires subscription_grant_source self-paid or none, got {source!r}"
+            )
     if not _is_nonempty_str(sm["parallelization"]):
         errors.append(f"{run_id}: parallelization must be a non-empty string")
 
@@ -507,14 +585,20 @@ def validate_run(
         errors.append(
             f"{run_id}: meter_used_percent requires a non-null meter_kind"
         )
-    if sm["cost_basis"] == "free-tier" and sm["budget_usd"] != 0:
-        errors.append(f"{run_id}: free-tier requires budget_usd == 0")
-    if (
-        sm["cost_basis"] == "paid-plan-price-unknown"
-        and sm["budget_usd"] is not None
+    budget = sm["budget_usd"]
+    if sm["cost_basis"] == "free-tier" and not (
+        _is_number(budget) and budget == 0
     ):
+        errors.append(f"{run_id}: free-tier requires budget_usd == 0")
+    if sm["cost_basis"] == "paid-plan-price-unknown" and budget is not None:
         errors.append(
             f"{run_id}: paid-plan-price-unknown requires budget_usd null"
+        )
+    if sm["cost_basis"] in {"prepaid-subscription-fee", "usd-api-cap"} and not (
+        _is_number(budget) and budget > 0
+    ):
+        errors.append(
+            f"{run_id}: {sm['cost_basis']} requires budget_usd > 0"
         )
 
     if "budget_usd" not in run:
@@ -538,42 +622,32 @@ def validate_run(
             f"{run_id}: {sm['status']} runs must not claim a finished wall_clock_hours"
         )
 
-    limits = limits if isinstance(limits, dict) else {}
-    ceiling = limits.get("api_run_ceiling_usd")
-    if ceiling is not None and (not _is_number(ceiling) or ceiling <= 0):
-        errors.append("limits: api_run_ceiling_usd must be a positive number")
-        ceiling = None
+    ceiling = API_RUN_CEILING_USD
     if "legacy_over_ceiling" in run and not isinstance(
         run.get("legacy_over_ceiling"), bool
     ):
         errors.append(f"{run_id}: legacy_over_ceiling must be a boolean")
     legacy = run.get("legacy_over_ceiling") is True
 
-    if ceiling is not None:
-        if (
-            sm["cost_basis"] == "usd-api-cap"
-            and _is_number(sm["budget_usd"])
-            and sm["budget_usd"] > ceiling
-            and not legacy
-        ):
-            errors.append(
-                f"{run_id}: usd-api-cap budget {sm['budget_usd']} exceeds api_run_ceiling_usd {ceiling} "
-                "(set legacy_over_ceiling: true only for pre-ceiling evidence)"
-            )
+    if (
+        sm["cost_basis"] == "usd-api-cap"
+        and _is_number(sm["budget_usd"])
+        and sm["budget_usd"] > ceiling
+        and not legacy
+    ):
+        errors.append(
+            f"{run_id}: usd-api-cap budget {sm['budget_usd']} exceeds api_run_ceiling_usd {ceiling} "
+            "(set legacy_over_ceiling: true only for pre-ceiling evidence)"
+        )
     if legacy:
         if sm["cost_basis"] != "usd-api-cap":
             errors.append(
                 f"{run_id}: legacy_over_ceiling only applies to usd-api-cap runs"
             )
-        elif ceiling is not None:
-            if _is_number(sm["budget_usd"]) and sm["budget_usd"] <= ceiling:
-                errors.append(
-                    f"{run_id}: legacy_over_ceiling is set but budget {sm['budget_usd']} is within api_run_ceiling_usd {ceiling}"
-                )
-            elif sm["budget_usd"] is None:
-                errors.append(
-                    f"{run_id}: legacy_over_ceiling requires budget_usd above api_run_ceiling_usd {ceiling}"
-                )
+        elif not _is_number(sm["budget_usd"]) or sm["budget_usd"] <= ceiling:
+            errors.append(
+                f"{run_id}: legacy_over_ceiling requires usd-api-cap budget above api_run_ceiling_usd {ceiling}"
+            )
     return errors
 
 
@@ -585,13 +659,21 @@ def _resolve_path(base: Path, rel: str) -> Path | None:
 
 
 def validate_manifest(
-    manifest: Any, base: Path, taxonomy_path: Path
+    manifest: Any,
+    base: Path,
+    taxonomy_path: Path,
+    taxonomy: Any = None,
 ) -> tuple[list[str], list[Path]]:
     errors: list[str] = []
     run_paths: list[Path] = []
     if not isinstance(manifest, dict):
         return ["manifest: must be a JSON object"], run_paths
     fixture_schema = manifest.get("schema") == FIXTURE_SCHEMA
+    if taxonomy is None:
+        try:
+            taxonomy = json.loads(Path(taxonomy_path).read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001 - taxonomy errors reported separately
+            taxonomy = None
 
     runs = manifest.get("runs")
     if not isinstance(runs, list) or not runs:
@@ -606,6 +688,14 @@ def validate_manifest(
                 errors.append(f"manifest: run path does not resolve: {rel!r}")
             else:
                 run_paths.append(resolved)
+    run_ids: set[str] = set()
+    for path in run_paths:
+        try:
+            run_data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001 - run load errors reported separately
+            continue
+        if isinstance(run_data, dict) and _is_nonempty_str(run_data.get("id")):
+            run_ids.add(run_data["id"])
 
     taxonomy_rel = manifest.get("taxonomy")
     if taxonomy_rel is None:
@@ -627,12 +717,30 @@ def validate_manifest(
                 f"{resolved_taxonomy}, not the validated taxonomy {taxonomy_path}"
             )
 
+    tax_qualification = (
+        taxonomy.get("qualification") if isinstance(taxonomy, dict) else None
+    )
     rules = manifest.get("rules")
     if "rules" in manifest:
         if not isinstance(rules, dict):
             errors.append("manifest: rules must be an object")
-        elif not _is_nonempty_str(rules.get("qualification")):
-            errors.append("manifest: rules.qualification is required")
+        else:
+            qualification = rules.get("qualification")
+            if not _is_nonempty_str(qualification):
+                errors.append("manifest: rules.qualification is required")
+            else:
+                lower = qualification.lower()
+                if "platform" not in lower or "gift" not in lower:
+                    errors.append(
+                        "manifest: rules.qualification must mention platform and gifted"
+                    )
+                if _is_nonempty_str(tax_qualification) and (
+                    _normalize_ws(qualification)
+                    != _normalize_ws(tax_qualification)
+                ):
+                    errors.append(
+                        "manifest: rules.qualification must match taxonomy qualification"
+                    )
     elif not fixture_schema:
         errors.append("manifest: missing rules.qualification")
 
@@ -641,13 +749,26 @@ def validate_manifest(
         errors.append("manifest: missing limits object")
     else:
         ceiling = limits.get("api_run_ceiling_usd")
-        if not _is_number(ceiling) or ceiling <= 0:
+        if not _is_number(ceiling) or ceiling != API_RUN_CEILING_USD:
             errors.append(
-                "manifest: limits.api_run_ceiling_usd must be a positive number"
+                f"manifest: limits.api_run_ceiling_usd must equal {API_RUN_CEILING_USD}"
             )
         if not _is_nonempty_str(limits.get("api_run_ceiling_basis")):
             errors.append(
                 "manifest: limits.api_run_ceiling_basis text is required"
+            )
+
+    for field in ("featured_run_id", "live_strip_run_id"):
+        if field not in manifest:
+            if not fixture_schema:
+                errors.append(f"manifest: missing {field}")
+            continue
+        value = manifest.get(field)
+        if not _is_nonempty_str(value):
+            errors.append(f"manifest: {field} must be a non-empty run id")
+        elif value not in run_ids:
+            errors.append(
+                f"manifest: {field} {value!r} does not match any run id in manifest runs"
             )
     return errors, run_paths
 
@@ -680,7 +801,9 @@ def validate_dataset(
         return errors, summary
 
     errors.extend(validate_taxonomy(taxonomy))
-    manifest_errors, run_paths = validate_manifest(manifest, base, taxonomy_path)
+    manifest_errors, run_paths = validate_manifest(
+        manifest, base, taxonomy_path, taxonomy
+    )
     errors.extend(manifest_errors)
     limits = manifest.get("limits") if isinstance(manifest, dict) else {}
     if not isinstance(limits, dict):
@@ -689,6 +812,7 @@ def validate_dataset(
     runs: list[dict] = []
     seen_ids: set[str] = set()
     covered: Counter[tuple[str, str]] = Counter()
+    category_covered: Counter[str] = Counter()
     for path in run_paths:
         try:
             run = json.loads(path.read_text(encoding="utf-8"))
@@ -709,6 +833,8 @@ def validate_dataset(
         errors.extend(validate_run(run, taxonomy, limits))
         cat = run.get("category")
         variant = run.get("category_variant")
+        if isinstance(cat, str):
+            category_covered[cat] += 1
         if isinstance(cat, str) and isinstance(variant, str):
             covered[(cat, variant)] += 1
 
@@ -716,6 +842,12 @@ def validate_dataset(
         for cat, meta in taxonomy["categories"].items():
             if not isinstance(meta, dict):
                 continue
+            cat_status = meta.get("status")
+            cat_count = category_covered.get(cat, 0)
+            if cat_status in {"proposed", "deprecated"} and cat_count > 0:
+                errors.append(
+                    f"dataset: {cat_status} category {cat} has {cat_count} run(s)"
+                )
             variants = meta.get("variants")
             if not isinstance(variants, dict):
                 continue
@@ -728,9 +860,9 @@ def validate_dataset(
                     errors.append(
                         f"dataset: active variant {cat}/{variant} has no run"
                     )
-                elif status == "proposed" and count > 0:
+                elif status in {"proposed", "deprecated"} and count > 0:
                     errors.append(
-                        f"dataset: proposed variant {cat}/{variant} already has {count} run(s)"
+                        f"dataset: {status} variant {cat}/{variant} has {count} run(s)"
                     )
 
     errors.extend(provider_vocabulary_errors(taxonomy, runs))
