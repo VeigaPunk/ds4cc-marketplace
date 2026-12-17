@@ -32,13 +32,17 @@ TAXONOMY_PATH = DATA / "categories.json"
 MANIFEST_PATH = DATA / "manifest.json"
 BOARD_JS = SPEEDRUN / "board.js"
 MAIN_JS = SPEEDRUN / "main.js"
+REPORT_JS = SPEEDRUN / "report.js"
+REPORT_UI_JS = SPEEDRUN / "report-ui.js"
 INDEX_HTML = SPEEDRUN / "index.html"
 README = SPEEDRUN / "README.md"
+METRICS_DOC = SPEEDRUN / "docs" / "METRICS.md"
+AXES_DOC = SPEEDRUN / "docs" / "AXES.md"
 CHANGELOG = ROOT / "CHANGELOG.md"
 PAGES_WORKFLOW = ROOT / ".github" / "workflows" / "pages.yml"
 VALIDATE_WORKFLOW = ROOT / ".github" / "workflows" / "validate.yml"
 
-STANDARD_FIELDS = {
+STANDARD_FIELD_ORDER = [
     "cost_basis",
     "budget_usd",
     "wall_clock_hours",
@@ -56,6 +60,25 @@ STANDARD_FIELDS = {
     "subscription_granted",
     "subscription_grant_source",
     "status",
+]
+STANDARD_FIELDS = set(STANDARD_FIELD_ORDER)
+AXIS_ORDER = [
+    "honesty",
+    "completeness",
+    "consistency",
+    "compatibility",
+    "ux",
+    "tests",
+    "docs",
+]
+DEFAULT_WEIGHTS = {
+    "honesty": 20,
+    "completeness": 15,
+    "consistency": 15,
+    "compatibility": 15,
+    "ux": 15,
+    "tests": 12,
+    "docs": 8,
 }
 COST_BASIS = {
     "prepaid-subscription-fee",
@@ -194,6 +217,76 @@ def token_in_text(token: str, text: str) -> bool:
         re.search(rf"(?<![a-z0-9]){re.escape(token)}(?![a-z0-9])", lowered)
         is not None
     )
+
+
+def provider_lint_tokens(runs) -> set[str]:
+    derived: set[str] = set()
+    for run in runs:
+        provider = run.get("provider")
+        if not isinstance(provider, str):
+            continue
+        for raw in re.split(r"[^a-z0-9]+", provider.lower()):
+            if len(raw) >= 3 and raw not in PROVIDER_STOPWORDS:
+                derived.add(raw)
+    return derived | set(VALIDATOR.PROVIDER_BRAND_DENYLIST)
+
+
+def qualification_tier_counts(runs) -> dict[str, int]:
+    counts = {
+        "platform_granted": 0,
+        "legacy_pre_grant": 0,
+        "self_paid": 0,
+        "none": 0,
+        "gifted": 0,
+        "invalid": 0,
+    }
+    for run in runs:
+        sm = run.get("standard_metrics")
+        if not isinstance(sm, dict):
+            counts["invalid"] += 1
+            continue
+        source = sm.get("subscription_grant_source")
+        if source == "self-paid":
+            counts["self_paid"] += 1
+        elif source == "none":
+            counts["none"] += 1
+        elif source == "gifted":
+            counts["gifted"] += 1
+        valid_platform = (
+            sm.get("subscription_granted") is True
+            and source == "platform"
+            and run.get("legacy_pre_grant_rule") is not True
+            and run.get("not_a_grant") is not True
+        )
+        valid_legacy = (
+            run.get("legacy_pre_grant_rule") is True
+            and sm.get("subscription_granted") is False
+            and source in {"self-paid", "none"}
+        )
+        if valid_platform:
+            counts["platform_granted"] += 1
+        elif valid_legacy:
+            counts["legacy_pre_grant"] += 1
+        else:
+            counts["invalid"] += 1
+    return counts
+
+
+def weighted_total(axes, weights) -> float:
+    weighted = 0.0
+    weight_sum = 0.0
+    for axis in AXIS_ORDER:
+        weight = weights.get(axis, 0)
+        if (
+            isinstance(weight, (int, float))
+            and not isinstance(weight, bool)
+            and weight > 0
+        ):
+            weighted += float(axes.get(axis, 0)) * float(weight)
+            weight_sum += float(weight)
+    if weight_sum <= 0:
+        return 0.0
+    return max(0.0, min(100.0, weighted / weight_sum))
 
 
 def first_active_mapping(taxonomy) -> tuple[str, str]:
@@ -1473,8 +1566,26 @@ class _DumpedDomParser(HTMLParser):
         "board-variant-chips",
         "taxonomy",
         "taxonomy-body",
+        "metrics-report-body",
+        "rubric-body",
     }
     CHIP_CONTAINERS = {"board-category-chips", "board-variant-chips"}
+    VOID_TAGS = {
+        "area",
+        "base",
+        "br",
+        "col",
+        "embed",
+        "hr",
+        "img",
+        "input",
+        "link",
+        "meta",
+        "param",
+        "source",
+        "track",
+        "wbr",
+    }
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -1484,7 +1595,16 @@ class _DumpedDomParser(HTMLParser):
         self.category_chips: list[dict] = []
         self.variant_chips: list[dict] = []
         self.taxonomy_text: list[str] = []
-        self._open_containers: list[tuple[str, str]] = []
+        self.report_text: list[str] = []
+        self.rubric_text: list[str] = []
+        self.coverage_rows: list[dict] = []
+        self.rubric_axes: list[dict] = []
+        self.taxonomy_variants: list[dict] = []
+        self.qualification_tiers: list[dict] = []
+        self.rubric_total: str | None = None
+        self._open_containers: list[tuple[str, str, int]] = []
+        self._tag_stack: list[str] = []
+        self._active_tier: dict | None = None
         self._in_board_table = False
         self._in_thead = False
         self._in_th = False
@@ -1496,11 +1616,37 @@ class _DumpedDomParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs_map = dict(attrs)
+        if tag not in self.VOID_TAGS:
+            self._tag_stack.append(tag)
         elem_id = attrs_map.get("id")
         if elem_id:
             self.ids.setdefault(elem_id, attrs_map)
         if elem_id in self.TARGET_CONTAINERS:
-            self._open_containers.append((tag, elem_id))
+            self._open_containers.append((tag, elem_id, len(self._tag_stack)))
+        if "data-rubric-total" in attrs_map:
+            self.rubric_total = attrs_map.get("data-rubric-total")
+        if "data-report-qualification" in attrs_map:
+            capture = {
+                "key": attrs_map.get("data-report-qualification"),
+                "attrs": attrs_map,
+                "text": [],
+                "depth": 0,
+            }
+            self.qualification_tiers.append(capture)
+            self._active_tier = capture
+        if self._active_tier is not None:
+            self._active_tier["depth"] += 1
+        classes = (attrs_map.get("class") or "").split()
+        if "coverage-row" in classes:
+            self.coverage_rows.append(attrs_map)
+        if "rubric-axis" in classes:
+            self.rubric_axes.append(attrs_map)
+        if (
+            tag == "li"
+            and "data-variant" in attrs_map
+            and self._current_container() in {"taxonomy", "taxonomy-body"}
+        ):
+            self.taxonomy_variants.append(attrs_map)
         if tag == "table" and "board" in (attrs_map.get("class") or "").split():
             self._in_board_table = True
         elif tag == "thead" and self._in_board_table:
@@ -1529,6 +1675,10 @@ class _DumpedDomParser(HTMLParser):
                 self.variant_chips.append(attrs_map)
 
     def handle_endtag(self, tag):
+        if self._active_tier is not None:
+            self._active_tier["depth"] -= 1
+            if self._active_tier["depth"] <= 0:
+                self._active_tier = None
         if tag == "th" and self._in_th:
             self._in_th = False
             text = re.sub(r"\s+", " ", "".join(self._th_text)).strip()
@@ -1539,14 +1689,33 @@ class _DumpedDomParser(HTMLParser):
             self._current_row = None
         elif tag == "table" and self._in_board_table:
             self._in_board_table = False
-        if self._open_containers and self._open_containers[-1][0] == tag:
-            self._open_containers.pop()
+        if tag not in self.VOID_TAGS:
+            if self._tag_stack:
+                if self._tag_stack[-1] == tag:
+                    self._tag_stack.pop()
+                else:
+                    for index in range(len(self._tag_stack) - 1, -1, -1):
+                        if self._tag_stack[index] == tag:
+                            del self._tag_stack[index:]
+                            break
+            while (
+                self._open_containers
+                and self._open_containers[-1][2] > len(self._tag_stack)
+            ):
+                self._open_containers.pop()
 
     def handle_data(self, data):
         if self._in_th:
             self._th_text.append(data)
-        if self._current_container() in {"taxonomy", "taxonomy-body"}:
+        container = self._current_container()
+        if container in {"taxonomy", "taxonomy-body"}:
             self.taxonomy_text.append(data)
+        elif container == "metrics-report-body":
+            self.report_text.append(data)
+        elif container == "rubric-body":
+            self.rubric_text.append(data)
+        if self._active_tier is not None:
+            self._active_tier["text"].append(data)
 
 
 NODE_HARNESS = r"""
@@ -1913,6 +2082,1179 @@ assert.deepEqual(roundtrip, { category: "fleet", variant: "quota-fleet" });
 """
 
 
+REPORT_HARNESS = r"""
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const reportModule = await import(pathToFileURL(process.env.REPORT_JS).href);
+
+const EXPECTED_FIELDS = [
+  "cost_basis",
+  "budget_usd",
+  "wall_clock_hours",
+  "clock_basis",
+  "mode",
+  "parallelization",
+  "parallel_units",
+  "parallel_unit_label",
+  "meter_kind",
+  "meter_used_percent",
+  "meter_window_minutes",
+  "tokens_total",
+  "value_usd",
+  "value_kind",
+  "subscription_granted",
+  "subscription_grant_source",
+  "status",
+];
+const AXIS_NAMES = [
+  "honesty",
+  "completeness",
+  "consistency",
+  "compatibility",
+  "ux",
+  "tests",
+  "docs",
+];
+const EXPECTED_LABELS = {
+  honesty: "Honesty",
+  completeness: "Completeness",
+  consistency: "Consistency",
+  compatibility: "Compatibility",
+  ux: "UX",
+  tests: "Tests",
+  docs: "Docs",
+};
+const EXPECTED_DESCRIPTIONS = {
+  honesty: "grant and qualification truth, API ceiling, null pairs and bounds",
+  completeness: "standard_metrics presence and documented evidence fill",
+  consistency: "unique run ids, category/variant resolution and manifest linkage",
+  compatibility: "active variant coverage, provider wildcard and taxonomy lifecycle",
+  ux: "taxonomy metadata coverage and per-run display readiness",
+  tests: "verification-readiness signals (ceiling anchor, rule parity, linkage)",
+  docs: "metadata and qualification documentation coverage",
+};
+const EXPECTED_WEIGHTS = {
+  honesty: 20,
+  completeness: 15,
+  consistency: 15,
+  compatibility: 15,
+  ux: 15,
+  tests: 12,
+  docs: 8,
+};
+
+// --- Exports and constants -------------------------------------------------
+for (const name of [
+  "STANDARD_METRIC_FIELDS",
+  "METRIC_FIELD_LABELS",
+  "DEFAULT_WEIGHTS",
+  "AXIS_LABELS",
+  "AXIS_DESCRIPTIONS",
+]) {
+  assert.ok(name in reportModule, `report.js must export ${name}`);
+}
+for (const name of ["buildReport", "scoreDataset", "gateCandidate"]) {
+  assert.equal(
+    typeof reportModule[name],
+    "function",
+    `report.js must export function ${name}`
+  );
+}
+
+assert.deepEqual([...reportModule.STANDARD_METRIC_FIELDS], EXPECTED_FIELDS);
+assert.equal(reportModule.STANDARD_METRIC_FIELDS.length, 17);
+assert.deepEqual(
+  Object.keys(reportModule.METRIC_FIELD_LABELS).sort(),
+  [...EXPECTED_FIELDS].sort(),
+  "METRIC_FIELD_LABELS must cover every standard_metrics field"
+);
+for (const field of EXPECTED_FIELDS) {
+  const label = reportModule.METRIC_FIELD_LABELS[field];
+  assert.equal(typeof label, "string", `label for ${field} must be a string`);
+  assert.ok(label.trim().length > 0, `label for ${field} must be non-empty`);
+}
+assert.deepEqual(reportModule.DEFAULT_WEIGHTS, EXPECTED_WEIGHTS);
+const weightSum = Object.values(reportModule.DEFAULT_WEIGHTS).reduce(
+  (sum, value) => sum + value,
+  0
+);
+assert.equal(weightSum, 100, "DEFAULT_WEIGHTS must sum to 100");
+assert.deepEqual(reportModule.AXIS_LABELS, EXPECTED_LABELS);
+assert.deepEqual(reportModule.AXIS_DESCRIPTIONS, EXPECTED_DESCRIPTIONS);
+for (const axis of AXIS_NAMES) {
+  assert.equal(typeof reportModule.AXIS_DESCRIPTIONS[axis], "string");
+  assert.ok(reportModule.AXIS_DESCRIPTIONS[axis].trim().length > 0);
+}
+
+const providerTokens = JSON.parse(process.env.PROVIDER_TOKENS || "[]");
+function tokenInText(token, text) {
+  const lowered = String(text).toLowerCase();
+  const needle = token.toLowerCase();
+  if (needle.length >= 4) return lowered.includes(needle);
+  return new RegExp(
+    `(?<![a-z0-9])${needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9])`
+  ).test(lowered);
+}
+function collectStrings(value, out = []) {
+  if (typeof value === "string") {
+    out.push(value);
+  } else if (Array.isArray(value)) {
+    for (const item of value) collectStrings(item, out);
+  } else if (value && typeof value === "object") {
+    for (const [key, item] of Object.entries(value)) {
+      out.push(key);
+      collectStrings(item, out);
+    }
+  }
+  return out;
+}
+function assertNoProviderTokens(value, context) {
+  for (const text of collectStrings(value)) {
+    for (const token of providerTokens) {
+      assert.equal(
+        tokenInText(token, text),
+        false,
+        `${context}: provider token ${JSON.stringify(token)} leaked in ${JSON.stringify(text)}`
+      );
+    }
+  }
+}
+assertNoProviderTokens(
+  [
+    ...Object.values(reportModule.METRIC_FIELD_LABELS),
+    ...Object.values(reportModule.AXIS_LABELS),
+    ...Object.values(reportModule.AXIS_DESCRIPTIONS),
+    ...reportModule.STANDARD_METRIC_FIELDS,
+    ...AXIS_NAMES,
+  ],
+  "report.js constants"
+);
+
+// --- Synthetic buildReport fixture ----------------------------------------
+function makeSm(overrides = {}) {
+  return {
+    cost_basis: "prepaid-subscription-fee",
+    budget_usd: 100,
+    wall_clock_hours: 1.5,
+    clock_basis: "measured-at-close",
+    mode: "agent",
+    parallelization: "2 seats",
+    parallel_units: 2,
+    parallel_unit_label: "concurrent-agents",
+    meter_kind: "api-budget",
+    meter_used_percent: 0,
+    meter_window_minutes: null,
+    tokens_total: null,
+    value_usd: null,
+    value_kind: null,
+    subscription_granted: true,
+    subscription_grant_source: "platform",
+    status: "closed",
+    ...overrides,
+  };
+}
+const QUALIFICATION =
+  "A run qualifies only when its subscription was granted by the platform itself — not gifted.";
+const syntheticTaxonomy = {
+  schema: "speedrun.categories/1",
+  provider: "*",
+  qualification: QUALIFICATION,
+  categories: {
+    seed: {
+      label: "Seed",
+      description: "Seed category.",
+      order: 10,
+      status: "active",
+      aliases: [],
+      variants: {
+        "subscription-burn": {
+          label: "Subscription burn",
+          description: "Subscription burn variant.",
+          order: 10,
+          status: "active",
+          aliases: [],
+        },
+      },
+    },
+    fleet: {
+      label: "Fleet",
+      description: "Fleet category.",
+      order: 20,
+      status: "active",
+      aliases: [],
+      variants: {
+        "quota-fleet": {
+          label: "Quota fleet",
+          description: "Quota fleet variant.",
+          order: 10,
+          status: "active",
+          aliases: [],
+        },
+        "budget-fleet": {
+          label: "Budget fleet",
+          description: "Budget fleet variant.",
+          order: 20,
+          status: "active",
+          aliases: [],
+        },
+      },
+    },
+    empty: {
+      label: "Empty",
+      description: "Zero-run category.",
+      order: 30,
+      status: "proposed",
+      aliases: [],
+      variants: {
+        "empty-variant": {
+          label: "Empty variant",
+          description: "Variant with no runs yet.",
+          order: 10,
+          status: "proposed",
+          aliases: [],
+        },
+      },
+    },
+  },
+};
+const syntheticManifest = {
+  schema: "speedrun.fixtures/1",
+  provider: "*",
+  qualification: QUALIFICATION,
+  rules: { qualification: QUALIFICATION },
+  limits: {
+    api_run_ceiling_usd: 200,
+    api_run_ceiling_basis: "Synthetic test ceiling",
+  },
+  runs: [
+    "runs/r1.json",
+    "runs/r2.json",
+    "runs/r3.json",
+    "runs/r4.json",
+    "runs/r5.json",
+    "runs/r6.json",
+    "runs/r7.json",
+    "runs/r8.json",
+    "runs/r9.json",
+  ],
+};
+function makeFixtureRun(id, category, variant, sm, top = {}) {
+  const run = {
+    id,
+    provider: "*",
+    category,
+    category_variant: variant,
+    status: sm ? sm.status : top.status,
+    budget_usd: sm ? sm.budget_usd : null,
+    ...top,
+  };
+  if (sm) run.standard_metrics = sm;
+  return run;
+}
+const syntheticRuns = [
+  makeFixtureRun(
+    "r-api-within",
+    "fleet",
+    "budget-fleet",
+    makeSm({ cost_basis: "usd-api-cap", budget_usd: 200 })
+  ),
+  makeFixtureRun(
+    "r-api-over-legacy",
+    "fleet",
+    "budget-fleet",
+    makeSm({
+      cost_basis: "usd-api-cap",
+      budget_usd: 300,
+      wall_clock_hours: 1.0,
+      value_usd: 1500,
+      value_kind: "extrapolated-savings",
+    }),
+    { legacy_over_ceiling: true }
+  ),
+  makeFixtureRun(
+    "r-api-over-unflagged",
+    "fleet",
+    "budget-fleet",
+    makeSm({
+      cost_basis: "usd-api-cap",
+      budget_usd: 250,
+      wall_clock_hours: 2.0,
+    })
+  ),
+  makeFixtureRun(
+    "r-legacy-self",
+    "seed",
+    "subscription-burn",
+    makeSm({
+      subscription_granted: false,
+      subscription_grant_source: "self-paid",
+      budget_usd: 99,
+      wall_clock_hours: 20.0,
+      clock_basis: "self-reported-estimate",
+      parallel_units: 4,
+      parallel_unit_label: "l1-seats",
+      meter_kind: "subscription-burn",
+      meter_used_percent: null,
+      tokens_total: 1000,
+    }),
+    { legacy_pre_grant_rule: true, not_a_grant: true }
+  ),
+  makeFixtureRun(
+    "r-legacy-free",
+    "fleet",
+    "quota-fleet",
+    makeSm({
+      cost_basis: "free-tier",
+      budget_usd: 0,
+      subscription_granted: false,
+      subscription_grant_source: "none",
+      status: "live",
+      wall_clock_hours: null,
+      clock_basis: null,
+      parallel_units: null,
+      parallel_unit_label: null,
+      meter_kind: "free-quota",
+      meter_used_percent: null,
+    }),
+    { legacy_pre_grant_rule: true, not_a_grant: true }
+  ),
+  makeFixtureRun(
+    "r-gifted",
+    "fleet",
+    "quota-fleet",
+    makeSm({
+      budget_usd: 20,
+      subscription_granted: true,
+      subscription_grant_source: "gifted",
+      wall_clock_hours: 1.0,
+      clock_basis: "declared-window",
+      parallel_units: 1,
+      parallel_unit_label: "peers",
+      meter_kind: "monthly-included",
+      meter_used_percent: 50,
+      meter_window_minutes: 43200,
+      value_usd: 10,
+      value_kind: "expected-claim",
+    })
+  ),
+  makeFixtureRun(
+    "r-paid-unknown",
+    "seed",
+    "subscription-burn",
+    makeSm({
+      cost_basis: "paid-plan-price-unknown",
+      budget_usd: null,
+      wall_clock_hours: 3.0,
+      clock_basis: "measured-at-close",
+      meter_kind: null,
+      meter_used_percent: null,
+    })
+  ),
+  makeFixtureRun(
+    "r-missing-sm",
+    "seed",
+    "subscription-burn",
+    null,
+    { status: "announced" }
+  ),
+  makeFixtureRun(
+    "r-announced-platform",
+    "fleet",
+    "quota-fleet",
+    makeSm({
+      cost_basis: "free-tier",
+      budget_usd: 0,
+      status: "announced",
+      wall_clock_hours: null,
+      clock_basis: null,
+      parallel_units: null,
+      parallel_unit_label: null,
+      meter_kind: "free-quota",
+      meter_used_percent: null,
+    })
+  ),
+];
+
+const report = reportModule.buildReport(
+  syntheticRuns,
+  syntheticTaxonomy,
+  syntheticManifest
+);
+assert.deepEqual(report.dataset, {
+  runs: 9,
+  categories: 3,
+  variants: 4,
+  variants_covered: 3,
+  coverage: {
+    variants_covered: 3,
+    variants_total: 4,
+    categories_covered: 2,
+    categories_total: 3,
+    runs_with_standard_metrics: 8,
+  },
+});
+assert.deepEqual(report.status_counts, {
+  closed: 6,
+  live: 1,
+  announced: 2,
+});
+assert.equal(Object.hasOwn(report.status_counts, "missing"), false);
+assert.deepEqual(Object.keys(report.category_counts).sort(), [
+  "empty",
+  "fleet",
+  "seed",
+]);
+assert.equal(report.category_counts.seed.label, "Seed");
+assert.equal(report.category_counts.seed.count, 3);
+assert.equal(report.category_counts.seed.variants["subscription-burn"], 3);
+assert.equal(report.category_counts.fleet.label, "Fleet");
+assert.equal(report.category_counts.fleet.count, 6);
+assert.equal(report.category_counts.fleet.variants["quota-fleet"], 3);
+assert.equal(report.category_counts.fleet.variants["budget-fleet"], 3);
+assert.deepEqual(report.category_counts.empty, {
+  label: "Empty",
+  count: 0,
+  variants: { "empty-variant": 0 },
+});
+assert.equal(Object.hasOwn(report.budget_classes, "negative"), false);
+assert.equal(report.budget_classes.null, 2);
+assert.equal(report.budget_classes.zero, 2);
+assert.equal(report.budget_classes.positive, 5);
+assert.deepEqual(report.budget_classes.cost_basis, {
+  "prepaid-subscription-fee": 2,
+  "usd-api-cap": 3,
+  "paid-plan-price-unknown": 1,
+  "free-tier": 2,
+});
+assert.deepEqual(report.qualification, {
+  platform_granted: 5,
+  legacy_pre_grant: 2,
+  self_paid: 1,
+  none: 1,
+  gifted: 1,
+  invalid: 2,
+});
+assert.deepEqual(report.api_ceiling, {
+  ceiling_usd: 200,
+  within: 1,
+  legacy_over: 1,
+  over_unflagged: 1,
+});
+assert.deepEqual(
+  Object.keys(report.standard_metrics_null_coverage),
+  EXPECTED_FIELDS
+);
+assert.deepEqual(report.standard_metrics_null_coverage, {
+  cost_basis: 8,
+  budget_usd: 7,
+  wall_clock_hours: 6,
+  clock_basis: 6,
+  mode: 8,
+  parallelization: 8,
+  parallel_units: 6,
+  parallel_unit_label: 6,
+  meter_kind: 7,
+  meter_used_percent: 4,
+  meter_window_minutes: 1,
+  tokens_total: 1,
+  value_usd: 2,
+  value_kind: 2,
+  subscription_granted: 8,
+  subscription_grant_source: 8,
+  status: 8,
+});
+assert.deepEqual(report.value_kinds, {
+  "measured-savings": 0,
+  "extrapolated-savings": 1,
+  "expected-claim": 1,
+  null: 7,
+});
+assert.equal(report.comparability.flat_cross_category_ranking, false);
+assert.ok(
+  report.comparability.note.includes("no flat cross-category ranking"),
+  report.comparability.note
+);
+assert.equal(report.comparability.categories.seed.count, 3);
+assert.equal(report.comparability.categories.seed.variants_with_runs, 1);
+assert.equal(
+  report.comparability.categories.seed.note,
+  "Compare runs only within Seed (3 run(s), 1 variant(s) with runs); do not rank against other categories."
+);
+assert.equal(report.comparability.categories.fleet.count, 6);
+assert.equal(report.comparability.categories.fleet.variants_with_runs, 2);
+assert.equal(
+  report.comparability.categories.fleet.note,
+  "Compare runs only within Fleet (6 run(s) across 2 variants with runs); variants are not interchangeable, and no cross-category ranking is valid."
+);
+assert.equal(report.comparability.categories.empty.count, 0);
+assert.equal(report.comparability.categories.empty.variants_with_runs, 0);
+assert.equal(
+  report.comparability.categories.empty.note,
+  "No runs yet in Empty; nothing to compare."
+);
+assert.deepEqual(
+  reportModule.buildReport(syntheticRuns, syntheticTaxonomy, syntheticManifest),
+  report,
+  "buildReport must be deterministic"
+);
+assertNoProviderTokens(report, "synthetic report");
+
+// Empty/missing inputs and missing ceiling behavior.
+const emptyReport = reportModule.buildReport([], syntheticTaxonomy, {});
+assert.equal(emptyReport.dataset.runs, 0);
+assert.equal(emptyReport.api_ceiling.ceiling_usd, null);
+assert.equal(emptyReport.qualification.invalid, 0);
+assert.equal(
+  emptyReport.comparability.categories.seed.note,
+  "No runs yet in Seed; nothing to compare."
+);
+for (const field of EXPECTED_FIELDS) {
+  assert.equal(emptyReport.standard_metrics_null_coverage[field], 0);
+}
+const missingArraysReport = reportModule.buildReport(
+  undefined,
+  syntheticTaxonomy,
+  undefined
+);
+assert.equal(missingArraysReport.dataset.runs, 0);
+assert.equal(missingArraysReport.dataset.categories, 3);
+assert.equal(missingArraysReport.category_counts.seed.count, 0);
+assert.equal(missingArraysReport.api_ceiling.ceiling_usd, null);
+const noSmBudget = reportModule.buildReport(
+  [
+    {
+      id: "r-no-sm-budget",
+      provider: "*",
+      category: "seed",
+      category_variant: "subscription-burn",
+      status: "closed",
+      budget_usd: 42,
+    },
+  ],
+  syntheticTaxonomy,
+  syntheticManifest
+);
+assert.equal(noSmBudget.budget_classes.positive, 1);
+assert.equal(noSmBudget.budget_classes.null, 0);
+assert.equal(noSmBudget.standard_metrics_null_coverage.budget_usd, 0);
+assert.equal(noSmBudget.qualification.invalid, 1);
+const missingCeilingReport = reportModule.buildReport(
+  [
+    makeFixtureRun(
+      "r-flagged",
+      "fleet",
+      "budget-fleet",
+      makeSm({ cost_basis: "usd-api-cap", budget_usd: 300 }),
+      { legacy_over_ceiling: true }
+    ),
+    makeFixtureRun(
+      "r-unflagged",
+      "fleet",
+      "budget-fleet",
+      makeSm({ cost_basis: "usd-api-cap", budget_usd: 250 })
+    ),
+  ],
+  syntheticTaxonomy,
+  {}
+);
+assert.equal(missingCeilingReport.api_ceiling.ceiling_usd, null);
+assert.equal(missingCeilingReport.api_ceiling.within, 0);
+assert.equal(missingCeilingReport.api_ceiling.legacy_over, 1);
+assert.equal(missingCeilingReport.api_ceiling.over_unflagged, 0);
+
+// --- scoreDataset properties ----------------------------------------------
+const clone = (value) => JSON.parse(JSON.stringify(value));
+const round2 = (value) => {
+  if (typeof value !== "number" || !Number.isFinite(value)) return 0;
+  const clamped = Math.max(0, Math.min(100, value));
+  return Math.round(clamped * 100) / 100;
+};
+function expectedTotal(axes, weights) {
+  let weighted = 0;
+  let weightSum = 0;
+  for (const axis of AXIS_NAMES) {
+    const raw = weights == null ? reportModule.DEFAULT_WEIGHTS[axis] : weights[axis];
+    if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) {
+      weighted += axes[axis] * raw;
+      weightSum += raw;
+    }
+  }
+  return weightSum > 0 ? round2(weighted / weightSum) : 0;
+}
+function assertScoreShape(score, context) {
+  assert.deepEqual(Object.keys(score).sort(), ["axes", "total"], context);
+  assert.deepEqual(
+    Object.keys(score.axes).sort(),
+    [...AXIS_NAMES].sort(),
+    context
+  );
+  for (const axis of AXIS_NAMES) {
+    const value = score.axes[axis];
+    assert.equal(typeof value, "number", `${context} ${axis}`);
+    assert.ok(Number.isFinite(value), `${context} ${axis} finite`);
+    assert.ok(value >= 0 && value <= 100, `${context} ${axis}=${value}`);
+    assert.ok(
+      Math.abs(value - round2(value)) < 1e-9,
+      `${context} ${axis} must be rounded to 2 decimals`
+    );
+  }
+  assert.equal(typeof score.total, "number", `${context} total`);
+  assert.ok(Number.isFinite(score.total), `${context} total finite`);
+  assert.ok(score.total >= 0 && score.total <= 100, `${context} total=${score.total}`);
+  assert.ok(
+    Math.abs(score.total - round2(score.total)) < 1e-9,
+    `${context} total must be rounded to 2 decimals`
+  );
+}
+
+const cleanTaxonomy = {
+  schema: "speedrun.categories/1",
+  provider: "*",
+  qualification: QUALIFICATION,
+  categories: {
+    seed: {
+      label: "Seed",
+      description: "Foundational single-budget burn.",
+      order: 10,
+      status: "active",
+      aliases: [],
+      variants: {
+        "subscription-burn": {
+          label: "Subscription burn",
+          description: "Subscription burn variant.",
+          order: 10,
+          status: "active",
+          aliases: [],
+        },
+      },
+    },
+  },
+};
+const cleanRun = {
+  id: "clean-run",
+  provider: "*",
+  category: "seed",
+  category_variant: "subscription-burn",
+  status: "closed",
+  budget_usd: 100,
+  standard_metrics: {
+    cost_basis: "prepaid-subscription-fee",
+    budget_usd: 100,
+    wall_clock_hours: 10,
+    clock_basis: "measured-at-close",
+    mode: "agent",
+    parallelization: "4 L1 seats",
+    parallel_units: 4,
+    parallel_unit_label: "l1-seats",
+    meter_kind: "monthly-included",
+    meter_used_percent: 100,
+    meter_window_minutes: 10080,
+    tokens_total: 100000,
+    value_usd: 500,
+    value_kind: "measured-savings",
+    subscription_granted: true,
+    subscription_grant_source: "platform",
+    status: "closed",
+  },
+};
+const cleanManifest = {
+  schema: "speedrun.fixtures/1",
+  provider: "*",
+  qualification: QUALIFICATION,
+  rules: { qualification: QUALIFICATION },
+  limits: {
+    api_run_ceiling_usd: 200,
+    api_run_ceiling_basis: "Synthetic ceiling basis",
+  },
+  runs: ["runs/clean-run.json"],
+  featured_run_id: "clean-run",
+  live_strip_run_id: "clean-run",
+};
+const cleanRuns = [cleanRun];
+const cleanScore = reportModule.scoreDataset(
+  cleanRuns,
+  cleanTaxonomy,
+  cleanManifest
+);
+assertScoreShape(cleanScore, "clean synthetic score");
+for (const axis of AXIS_NAMES) {
+  assert.equal(cleanScore.axes[axis], 100, `clean ${axis}`);
+}
+assert.equal(cleanScore.total, 100, "clean synthetic dataset must reach 100");
+assert.deepEqual(
+  reportModule.scoreDataset(cleanRuns, cleanTaxonomy, cleanManifest),
+  cleanScore,
+  "scoreDataset must be deterministic"
+);
+
+const missingDocManifest = clone(cleanManifest);
+delete missingDocManifest.schema;
+delete missingDocManifest.qualification;
+const missingDocScore = reportModule.scoreDataset(
+  cleanRuns,
+  cleanTaxonomy,
+  missingDocManifest
+);
+assertScoreShape(missingDocScore, "missing doc manifest score");
+assert.ok(missingDocScore.axes.docs < 100, "missing doc fields penalize docs");
+assert.ok(
+  missingDocScore.axes.tests < 100,
+  "missing top-level qualification penalizes tests"
+);
+assert.ok(
+  missingDocScore.axes.completeness < 100,
+  "missing manifest doc fields penalize completeness"
+);
+assert.ok(missingDocScore.total < cleanScore.total);
+assert.equal(
+  reportModule.gateCandidate(missingDocScore, cleanScore),
+  true,
+  "improved clean score must be promotable"
+);
+assert.equal(reportModule.gateCandidate(cleanScore, missingDocScore), false);
+
+const brokenQualificationManifest = clone(cleanManifest);
+brokenQualificationManifest.rules.qualification = "";
+const brokenRulesScore = reportModule.scoreDataset(
+  cleanRuns,
+  cleanTaxonomy,
+  brokenQualificationManifest
+);
+assert.ok(
+  brokenRulesScore.axes.docs < 100,
+  "mismatched rules qualification must penalize docs"
+);
+assert.ok(brokenRulesScore.total < cleanScore.total);
+
+const brokenTaxonomy = clone(cleanTaxonomy);
+brokenTaxonomy.qualification = "";
+const brokenTaxScore = reportModule.scoreDataset(
+  cleanRuns,
+  brokenTaxonomy,
+  cleanManifest
+);
+assert.ok(
+  brokenTaxScore.axes.docs < 100,
+  "missing qualification rule must penalize docs"
+);
+assert.ok(
+  brokenTaxScore.axes.tests < 100,
+  "missing qualification rule must penalize tests"
+);
+assert.ok(brokenTaxScore.total < cleanScore.total);
+
+const noBasisManifest = clone(cleanManifest);
+noBasisManifest.limits.api_run_ceiling_basis = "";
+const noBasisScore = reportModule.scoreDataset(
+  cleanRuns,
+  cleanTaxonomy,
+  noBasisManifest
+);
+assert.ok(noBasisScore.axes.honesty < 100);
+assert.ok(noBasisScore.axes.docs < 100);
+assert.ok(noBasisScore.total < cleanScore.total);
+
+// --- gateCandidate cases ---------------------------------------------------
+const gate = reportModule.gateCandidate;
+const before = { axes: {}, total: 50.0 };
+assert.equal(gate(before, { total: 50.01 }), true);
+assert.equal(gate(before, { total: 60.0, errors: 0 }), true);
+assert.equal(gate(before, { total: 60.0, errors: [] }), true);
+assert.equal(gate(before, { total: 60.0, errors: null }), true);
+assert.equal(gate(before, { total: 60.0, errors: false }), true);
+assert.equal(gate(before, { total: 60.0 }), true);
+assert.equal(gate(before, { total: 50.0 }), false);
+assert.equal(gate(before, { total: 49.99 }), false);
+assert.equal(gate(before, { total: 60.0, errors: 1 }), false);
+assert.equal(gate(before, { total: 60.0, errors: 0.1 }), false);
+assert.equal(gate(before, { total: 60.0, errors: ["honesty violation"] }), false);
+assert.equal(gate(before, { total: 60.0, errors: true }), false);
+assert.equal(gate(before, { total: 60.0, errors: -1 }), true);
+assert.equal(gate({}, { total: 60.0 }), false);
+assert.equal(gate(before, {}), false);
+assert.equal(gate(before, { total: "60" }), false);
+assert.equal(gate(before, { total: null }), false);
+assert.equal(gate(before, { total: Infinity }), false);
+assert.equal(gate({ total: NaN }, { total: 60.0 }), false);
+
+// --- Actual dataset loaded via env paths ----------------------------------
+const manifest = JSON.parse(fs.readFileSync(process.env.MANIFEST_PATH, "utf8"));
+const taxonomy = JSON.parse(fs.readFileSync(process.env.TAXONOMY_PATH, "utf8"));
+const runPaths = JSON.parse(process.env.RUN_PATHS);
+const runs = runPaths.map((path) => JSON.parse(fs.readFileSync(path, "utf8")));
+assert.equal(
+  runs.length,
+  Array.isArray(manifest.runs) ? manifest.runs.length : runs.length,
+  "loaded run count must match manifest.runs"
+);
+
+const hasStandardMetrics = (run) =>
+  Boolean(
+    run &&
+      run.standard_metrics &&
+      typeof run.standard_metrics === "object" &&
+      !Array.isArray(run.standard_metrics)
+  );
+const smRuns = runs.filter(hasStandardMetrics);
+const taxonomyEntries = Object.entries(taxonomy.categories || {});
+let totalVariants = 0;
+let variantsCovered = 0;
+let categoriesCovered = 0;
+for (const [categorySlug, meta] of taxonomyEntries) {
+  const variantSlugs = Object.keys(meta?.variants || {});
+  totalVariants += variantSlugs.length;
+  if (runs.some((run) => run.category === categorySlug)) {
+    categoriesCovered += 1;
+  }
+  for (const variantSlug of variantSlugs) {
+    if (
+      runs.some(
+        (run) =>
+          run.category === categorySlug &&
+          run.category_variant === variantSlug
+      )
+    ) {
+      variantsCovered += 1;
+    }
+  }
+}
+const actualReport = reportModule.buildReport(runs, taxonomy, manifest);
+assert.deepEqual(actualReport.dataset, {
+  runs: runs.length,
+  categories: taxonomyEntries.length,
+  variants: totalVariants,
+  variants_covered: variantsCovered,
+  coverage: {
+    variants_covered: variantsCovered,
+    variants_total: totalVariants,
+    categories_covered: categoriesCovered,
+    categories_total: taxonomyEntries.length,
+    runs_with_standard_metrics: smRuns.length,
+  },
+});
+assertNoProviderTokens(actualReport, "actual report");
+assert.deepEqual(
+  reportModule.buildReport(runs, taxonomy, manifest),
+  actualReport,
+  "actual buildReport must be deterministic"
+);
+
+const STATUS_KEYS = ["closed", "live", "announced"];
+const derivedStatus = { closed: 0, live: 0, announced: 0 };
+let missingStatus = 0;
+for (const run of runs) {
+  const sm = hasStandardMetrics(run) ? run.standard_metrics : null;
+  const status = sm ? sm.status : run.status;
+  if (STATUS_KEYS.includes(status)) derivedStatus[status] += 1;
+  else missingStatus += 1;
+}
+for (const key of STATUS_KEYS) {
+  assert.equal(actualReport.status_counts[key], derivedStatus[key], `status ${key}`);
+}
+if (missingStatus > 0) {
+  assert.equal(actualReport.status_counts.missing, missingStatus);
+} else {
+  assert.equal(Object.hasOwn(actualReport.status_counts, "missing"), false);
+}
+assert.equal(
+  Object.values(actualReport.status_counts).reduce((sum, value) => sum + value, 0),
+  runs.length,
+  "status counts must sum to runs"
+);
+
+const budgetClasses = actualReport.budget_classes;
+assert.equal(typeof budgetClasses.cost_basis, "object");
+assert.deepEqual(Object.keys(budgetClasses.cost_basis).sort(), [
+  "free-tier",
+  "paid-plan-price-unknown",
+  "prepaid-subscription-fee",
+  "usd-api-cap",
+]);
+for (const [key, value] of Object.entries(budgetClasses.cost_basis)) {
+  assert.ok(
+    Number.isInteger(value) && value >= 0,
+    `cost_basis ${key} must be a non-negative integer`
+  );
+}
+assert.equal(
+  Object.values(budgetClasses.cost_basis).reduce((sum, value) => sum + value, 0),
+  smRuns.length,
+  "cost_basis counts must sum to runs with standard_metrics"
+);
+const budgetSum =
+  budgetClasses.null +
+  budgetClasses.zero +
+  budgetClasses.positive +
+  (budgetClasses.negative || 0);
+assert.equal(budgetSum, runs.length, "budget classes must sum to runs");
+
+const qualification = actualReport.qualification;
+for (const key of [
+  "platform_granted",
+  "legacy_pre_grant",
+  "self_paid",
+  "none",
+  "gifted",
+  "invalid",
+]) {
+  assert.ok(
+    Number.isInteger(qualification[key]) && qualification[key] >= 0,
+    `qualification ${key} must be a non-negative integer`
+  );
+}
+assert.equal(
+  qualification.platform_granted +
+    qualification.legacy_pre_grant +
+    qualification.invalid,
+  runs.length,
+  "qualification tiers must partition runs"
+);
+const rawSources = { "self-paid": 0, none: 0, gifted: 0 };
+for (const run of runs) {
+  const sm = hasStandardMetrics(run) ? run.standard_metrics : null;
+  if (sm && Object.hasOwn(rawSources, sm.subscription_grant_source)) {
+    rawSources[sm.subscription_grant_source] += 1;
+  }
+}
+assert.equal(qualification.self_paid, rawSources["self-paid"]);
+assert.equal(qualification.none, rawSources.none);
+assert.equal(qualification.gifted, rawSources.gifted);
+
+const expectedCeiling =
+  manifest.limits && manifest.limits.api_run_ceiling_usd !== undefined
+    ? manifest.limits.api_run_ceiling_usd
+    : null;
+assert.equal(actualReport.api_ceiling.ceiling_usd, expectedCeiling);
+for (const key of ["within", "legacy_over", "over_unflagged"]) {
+  assert.ok(
+    Number.isInteger(actualReport.api_ceiling[key]) &&
+      actualReport.api_ceiling[key] >= 0,
+    `api_ceiling ${key} must be a non-negative integer`
+  );
+}
+const apiRuns = runs.filter(
+  (run) =>
+    hasStandardMetrics(run) && run.standard_metrics.cost_basis === "usd-api-cap"
+).length;
+assert.ok(
+  actualReport.api_ceiling.within +
+    actualReport.api_ceiling.legacy_over +
+    actualReport.api_ceiling.over_unflagged <=
+    apiRuns,
+  "api ceiling buckets cannot exceed usd-api-cap runs"
+);
+
+const valueKinds = actualReport.value_kinds;
+assert.deepEqual(Object.keys(valueKinds).sort(), [
+  "expected-claim",
+  "extrapolated-savings",
+  "measured-savings",
+  "null",
+]);
+for (const [key, value] of Object.entries(valueKinds)) {
+  assert.ok(
+    Number.isInteger(value) && value >= 0,
+    `value_kinds ${key} must be a non-negative integer`
+  );
+}
+assert.equal(
+  Object.values(valueKinds).reduce((sum, value) => sum + value, 0),
+  runs.length,
+  "value kinds must sum to runs"
+);
+
+const coverage = actualReport.standard_metrics_null_coverage;
+assert.deepEqual(Object.keys(coverage), EXPECTED_FIELDS);
+const nonNullableFields = new Set([
+  "cost_basis",
+  "mode",
+  "parallelization",
+  "subscription_granted",
+  "subscription_grant_source",
+  "status",
+]);
+for (const field of EXPECTED_FIELDS) {
+  const count = coverage[field];
+  assert.ok(
+    Number.isInteger(count) && count >= 0 && count <= runs.length,
+    `coverage ${field}=${count} must be within 0..runs`
+  );
+  assert.ok(count <= smRuns.length, `coverage ${field} cannot exceed sm runs`);
+  if (nonNullableFields.has(field)) {
+    assert.equal(
+      count,
+      smRuns.length,
+      `non-nullable field ${field} must count every standard_metrics block`
+    );
+  }
+}
+
+const actualCategories = actualReport.category_counts;
+for (const [categorySlug, meta] of taxonomyEntries) {
+  assert.ok(
+    Object.hasOwn(actualCategories, categorySlug),
+    `category_counts must represent taxonomy category ${categorySlug}`
+  );
+  const entry = actualCategories[categorySlug];
+  assert.equal(entry.label, meta?.label ?? categorySlug);
+  assert.ok(Number.isInteger(entry.count) && entry.count >= 0);
+  const variantTotal = Object.values(entry.variants || {}).reduce(
+    (sum, value) => sum + value,
+    0
+  );
+  assert.equal(
+    variantTotal,
+    entry.count,
+    `variant counts must sum to category count for ${categorySlug}`
+  );
+  for (const variantSlug of Object.keys(meta?.variants || {})) {
+    assert.ok(
+      Object.hasOwn(entry.variants || {}, variantSlug),
+      `category_counts must represent ${categorySlug}/${variantSlug}`
+    );
+    assert.ok(
+      Number.isInteger(entry.variants[variantSlug]) &&
+        entry.variants[variantSlug] >= 0
+    );
+  }
+}
+assert.equal(
+  Object.values(actualCategories).reduce((sum, entry) => sum + entry.count, 0),
+  runs.length,
+  "category counts must sum to runs"
+);
+
+const comparability = actualReport.comparability;
+assert.equal(comparability.flat_cross_category_ranking, false);
+assert.ok(
+  typeof comparability.note === "string" &&
+    comparability.note.includes("no flat cross-category ranking"),
+  comparability.note
+);
+for (const [categorySlug, meta] of taxonomyEntries) {
+  assert.ok(
+    Object.hasOwn(comparability.categories, categorySlug),
+    `comparability must represent taxonomy category ${categorySlug}`
+  );
+  const entry = comparability.categories[categorySlug];
+  const expected = actualCategories[categorySlug];
+  assert.equal(entry.label, meta?.label ?? categorySlug);
+  assert.equal(entry.count, expected.count);
+  assert.equal(
+    entry.variants_with_runs,
+    Object.values(entry.variants || {}).filter((count) => count > 0).length
+  );
+  if (entry.count === 0) {
+    assert.equal(
+      entry.note,
+      `No runs yet in ${entry.label}; nothing to compare.`
+    );
+  } else if (entry.variants_with_runs <= 1) {
+    assert.equal(
+      entry.note,
+      `Compare runs only within ${entry.label} (${entry.count} run(s), ${entry.variants_with_runs} variant(s) with runs); do not rank against other categories.`
+    );
+  } else {
+    assert.equal(
+      entry.note,
+      `Compare runs only within ${entry.label} (${entry.count} run(s) across ${entry.variants_with_runs} variants with runs); variants are not interchangeable, and no cross-category ranking is valid.`
+    );
+  }
+}
+
+const actualScore = reportModule.scoreDataset(
+  runs,
+  taxonomy,
+  manifest,
+  reportModule.DEFAULT_WEIGHTS
+);
+assertScoreShape(actualScore, "actual dataset score");
+assert.equal(
+  actualScore.total,
+  expectedTotal(actualScore.axes, reportModule.DEFAULT_WEIGHTS),
+  "total must equal rounded weighted average under default weights"
+);
+assert.deepEqual(
+  reportModule.scoreDataset(runs, taxonomy, manifest),
+  actualScore,
+  "omitted weights default to DEFAULT_WEIGHTS"
+);
+assert.deepEqual(
+  reportModule.scoreDataset(runs, taxonomy, manifest, null),
+  actualScore,
+  "null weights default to DEFAULT_WEIGHTS"
+);
+assert.deepEqual(
+  reportModule.scoreDataset(runs, taxonomy, manifest),
+  reportModule.scoreDataset(runs, taxonomy, manifest),
+  "scoreDataset must be deterministic"
+);
+const scaledWeights = Object.fromEntries(
+  AXIS_NAMES.map((axis) => [axis, reportModule.DEFAULT_WEIGHTS[axis] * 2])
+);
+const scaledScore = reportModule.scoreDataset(
+  runs,
+  taxonomy,
+  manifest,
+  scaledWeights
+);
+assert.equal(scaledScore.total, actualScore.total, "scaling weights must normalize");
+assert.deepEqual(scaledScore.axes, actualScore.axes);
+const customWeights = { honesty: 1, docs: 3 };
+const customScore = reportModule.scoreDataset(
+  runs,
+  taxonomy,
+  manifest,
+  customWeights
+);
+assert.deepEqual(customScore.axes, actualScore.axes);
+assert.equal(
+  customScore.total,
+  expectedTotal(actualScore.axes, customWeights),
+  "custom weights must normalize over positive finite weights"
+);
+const messyWeights = {
+  honesty: 0,
+  completeness: -5,
+  consistency: NaN,
+  compatibility: Infinity,
+  ux: 2,
+  tests: "3",
+};
+const messyScore = reportModule.scoreDataset(
+  runs,
+  taxonomy,
+  manifest,
+  messyWeights
+);
+assert.equal(
+  messyScore.total,
+  expectedTotal(actualScore.axes, { ux: 2 }),
+  "non-positive or non-finite weights must be ignored"
+);
+assert.equal(
+  reportModule.scoreDataset(runs, taxonomy, manifest, {}).total,
+  0,
+  "empty weights must yield total 0"
+);
+assert.equal(
+  reportModule.scoreDataset(runs, taxonomy, manifest, {
+    honesty: 0,
+    completeness: 0,
+    consistency: 0,
+    compatibility: 0,
+    ux: 0,
+    tests: 0,
+    docs: 0,
+  }).total,
+  0,
+  "non-positive weight sum must yield total 0"
+);
+"""
+
+
 class HtmlJsContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1936,6 +3278,10 @@ class HtmlJsContractTests(unittest.TestCase):
             "board-empty",
             "taxonomy",
             "taxonomy-body",
+            "metrics-report",
+            "metrics-report-body",
+            "rubric",
+            "rubric-body",
         }
         missing = required_ids - set(self.parser.ids)
         self.assertFalse(missing, f"missing ids: {sorted(missing)}")
@@ -1945,6 +3291,8 @@ class HtmlJsContractTests(unittest.TestCase):
         self.assertEqual(
             self.parser.ids["board-filter-status"].get("aria-live"), "polite"
         )
+        self.assertRegex(self.html, r"""href=["']#metrics-report["']""")
+        self.assertRegex(self.html, r"""href=["']#rubric["']""")
 
     def test_no_stale_copy_in_index(self):
         self.assertNotIn("Eight runs", self.html)
@@ -1955,15 +3303,31 @@ class HtmlJsContractTests(unittest.TestCase):
             self.main_js,
             r"""from\s+["'][^"']*board\.js["']|import\s*\(\s*["'][^"']*board\.js["']""",
         )
+        self.assertRegex(
+            self.main_js,
+            r"""from\s+["'][^"']*report\.js["']""",
+        )
+        self.assertRegex(
+            self.main_js,
+            r"""from\s+["'][^"']*report-ui\.js["']""",
+        )
         self.assertIn("standard_metrics", self.main_js)
         self.assertIn("category_variant", self.main_js)
         self.assertIn("taxonomy", self.main_js + self.board_js)
         self.assertIn("board-variant", self.main_js + self.board_js)
+        for symbol in (
+            "buildReport",
+            "scoreDataset",
+            "DEFAULT_WEIGHTS",
+            "renderReportPanel",
+            "renderRubricPanel",
+        ):
+            self.assertIn(symbol, self.main_js)
 
     def test_node_syntax_check(self):
         node = find_node()
         self.assertIsNotNone(node, "node executable not found")
-        for path in (MAIN_JS, BOARD_JS):
+        for path in (MAIN_JS, BOARD_JS, REPORT_JS, REPORT_UI_JS):
             proc = subprocess.run(
                 [node, "--check", str(path)],
                 capture_output=True,
@@ -1990,6 +3354,39 @@ class HtmlJsContractTests(unittest.TestCase):
             proc.returncode,
             0,
             f"board.js helper checks failed:\n{proc.stdout}\n{proc.stderr}",
+        )
+
+    def test_report_js_pure_harness(self):
+        node = find_node()
+        self.assertIsNotNone(node, "node executable not found")
+        manifest = load_json(MANIFEST_PATH)
+        runs = [
+            load_json(resolve_dataset_path(DATA, rel))
+            for rel in manifest["runs"]
+        ]
+        run_paths = [
+            str(resolve_dataset_path(DATA, rel)) for rel in manifest["runs"]
+        ]
+        proc = subprocess.run(
+            [node, "--input-type=module", "-e", REPORT_HARNESS],
+            capture_output=True,
+            text=True,
+            check=False,
+            env={
+                **os.environ,
+                "REPORT_JS": str(REPORT_JS),
+                "MANIFEST_PATH": str(MANIFEST_PATH),
+                "TAXONOMY_PATH": str(TAXONOMY_PATH),
+                "RUN_PATHS": json.dumps(run_paths),
+                "PROVIDER_TOKENS": json.dumps(
+                    sorted(provider_lint_tokens(runs))
+                ),
+            },
+        )
+        self.assertEqual(
+            proc.returncode,
+            0,
+            f"report.js harness checks failed:\n{proc.stdout}\n{proc.stderr}",
         )
 
 
@@ -2108,6 +3505,89 @@ class ChromiumDomSmokeTests(unittest.TestCase):
             self.assertIn("aria-pressed", chip)
             self.assertIn(chip.get("aria-pressed"), {"true", "false"})
 
+        self.assertIn("metrics-report", parser.ids)
+        self.assertIn("metrics-report-body", parser.ids)
+        self.assertIn("rubric", parser.ids)
+        self.assertIn("rubric-body", parser.ids)
+
+        report_text = normalize_ws(" ".join(parser.report_text))
+        report_lower = report_text.lower()
+        self.assertIn("standard metrics coverage", report_lower)
+        self.assertIn("comparability", report_lower)
+        self.assertEqual(len(parser.coverage_rows), len(STANDARD_FIELD_ORDER))
+        self.assertEqual(
+            [row.get("data-field") for row in parser.coverage_rows],
+            STANDARD_FIELD_ORDER,
+        )
+        for row in parser.coverage_rows:
+            self.assertIn("data-count", row)
+            count = int(row["data-count"])
+            self.assertGreaterEqual(count, 0)
+            self.assertLessEqual(count, len(self.runs))
+        self.assertEqual(len(parser.qualification_tiers), 6)
+        tier_texts = [
+            normalize_ws(" ".join(item["text"])).lower()
+            for item in parser.qualification_tiers
+        ]
+        tier_patterns = {
+            "platform_granted": r"platform",
+            "legacy_pre_grant": r"legacy",
+            "self_paid": r"self[\s-]?paid",
+            "none": r"\bnone\b",
+            "gifted": r"gifted",
+            "invalid": r"invalid",
+        }
+        expected_tiers = qualification_tier_counts(self.runs)
+        for tier, pattern in tier_patterns.items():
+            matching = [text for text in tier_texts if re.search(pattern, text)]
+            self.assertTrue(matching, f"missing qualification tier {tier}: {tier_texts}")
+            expected_count = expected_tiers[tier]
+            self.assertTrue(
+                any(
+                    str(expected_count) in re.findall(r"\d+", text)
+                    for text in matching
+                ),
+                f"qualification tier {tier} count {expected_count} not found in {matching}",
+            )
+        ceiling = self.manifest.get("limits", {}).get("api_run_ceiling_usd")
+        self.assertTrue(is_number(ceiling))
+        ceiling_label = (
+            f"${int(ceiling)}"
+            if float(ceiling).is_integer()
+            else f"${ceiling}"
+        )
+        self.assertIn(ceiling_label, report_text)
+        self.assertIn("ceiling", report_lower)
+        self.assertIn("legacy", report_lower)
+        self.assertIn("no flat cross-category ranking", report_lower)
+
+        rubric_text = normalize_ws(" ".join(parser.rubric_text))
+        rubric_lower = rubric_text.lower()
+        self.assertEqual(len(parser.rubric_axes), len(AXIS_ORDER))
+        self.assertEqual(
+            [row.get("data-axis") for row in parser.rubric_axes],
+            AXIS_ORDER,
+        )
+        axis_scores: dict[str, float] = {}
+        for row in parser.rubric_axes:
+            self.assertIn("data-score", row)
+            score = float(row["data-score"])
+            self.assertGreaterEqual(score, 0)
+            self.assertLessEqual(score, 100)
+            axis_scores[row["data-axis"]] = score
+        self.assertIsNotNone(parser.rubric_total)
+        total = float(parser.rubric_total)
+        self.assertGreaterEqual(total, 0)
+        self.assertLessEqual(total, 100)
+        self.assertAlmostEqual(
+            total, weighted_total(axis_scores, DEFAULT_WEIGHTS), delta=0.011
+        )
+        self.assertIn("recursive improvement gate", rubric_lower)
+        self.assertIn("39.2", rubric_text)
+        self.assertRegex(rubric_text, r"/\s*100")
+        for label in ("Honesty", "Completeness", "Consistency", "Compatibility", "UX", "Tests", "Docs"):
+            self.assertIn(label, rubric_text)
+
         taxonomy_text = normalize_ws(" ".join(parser.taxonomy_text))
         qualification = normalize_ws(str(self.taxonomy.get("qualification") or ""))
         self.assertTrue(qualification)
@@ -2118,6 +3598,43 @@ class ChromiumDomSmokeTests(unittest.TestCase):
             "reference" in lower_taxonomy or "pre-rule" in lower_taxonomy,
             taxonomy_text,
         )
+        variant_counts = Counter(
+            (run.get("category"), run.get("category_variant"))
+            for run in self.runs
+        )
+        taxonomy_variants_by_slug = {
+            row.get("data-variant"): row for row in parser.taxonomy_variants
+        }
+        self.assertTrue(parser.taxonomy_variants)
+        for category_slug, meta in self.taxonomy["categories"].items():
+            self.assertIn(
+                meta.get("label") or category_slug,
+                taxonomy_text,
+                f"missing category label {category_slug}",
+            )
+            for variant_slug, vmeta in (meta.get("variants") or {}).items():
+                row = taxonomy_variants_by_slug.get(variant_slug)
+                self.assertIsNotNone(
+                    row,
+                    f"missing taxonomy variant row {category_slug}/{variant_slug}",
+                )
+                self.assertEqual(
+                    row.get("data-variant-status"), vmeta.get("status")
+                )
+                expected_count = variant_counts.get(
+                    (category_slug, variant_slug), 0
+                )
+                self.assertEqual(
+                    row.get("data-variant-count"), str(expected_count)
+                )
+                if vmeta.get("status") == "active":
+                    label = vmeta.get("label") or variant_slug
+                    self.assertIn(label, taxonomy_text)
+                    self.assertRegex(
+                        lower_taxonomy,
+                        rf"\b{expected_count}\s+run",
+                        f"missing run count for {category_slug}/{variant_slug}",
+                    )
 
         deep_parser = self._parse_dom(
             self.base_url + "#board?category=fleet&variant=quota-fleet"
@@ -2175,6 +3692,67 @@ class DocsCiTests(unittest.TestCase):
         self.assertIn("invariant", lower)
         self.assertIn("headless", lower)
         self.assertTrue("chromium" in lower or "dom" in lower)
+        self.assertIn("report.js", text)
+        self.assertIn("report-ui.js", text)
+        self.assertIn("metrics-report", text)
+        self.assertIn("#rubric", text)
+        self.assertIn("20/15/15/15/15/12/8", text)
+        self.assertIn("90.75", text)
+        self.assertIn("39.2", text)
+        self.assertIn("buildReport", text)
+        self.assertIn("scoreDataset", text)
+        self.assertIn("gateCandidate", text)
+        self.assertIn("flat cross-category ranking", lower)
+        self.assertIn("recursive-improvement gate", lower)
+
+    def test_metrics_doc_documents_report_rubric_and_gate(self):
+        text = METRICS_DOC.read_text(encoding="utf-8")
+        lower = text.lower()
+        self.assertIn(
+            "## 7. Standard metrics report, comparability & quality rubric (UI)",
+            text,
+        )
+        for token in (
+            "metrics-report",
+            "metrics-report-body",
+            "rubric",
+            "rubric-body",
+            "report.js",
+            "report-ui.js",
+            "buildReport",
+            "scoreDataset",
+            "gateCandidate",
+            "STANDARD_METRIC_FIELDS",
+            "METRIC_FIELD_LABELS",
+            "DEFAULT_WEIGHTS",
+            "AXIS_LABELS",
+            "AXIS_DESCRIPTIONS",
+        ):
+            self.assertIn(token, text)
+        for axis, weight in DEFAULT_WEIGHTS.items():
+            self.assertIn(f"{axis}: {weight}", text)
+        self.assertIn("39.2", text)
+        self.assertIn("90.75", text)
+        self.assertIn("flat_cross_category_ranking", text)
+        self.assertIn("no flat cross-category ranking", lower)
+        self.assertIn("strict", lower)
+        self.assertIn("blocking", lower)
+        self.assertIn("data-variant-count", text)
+        self.assertIn("taxonomy-badge", text)
+        self.assertIn("proposed", lower)
+        self.assertIn("deprecated", lower)
+        self.assertIn("speedrun-reference", text)
+
+    def test_axes_doc_documents_round_2_report_rubric(self):
+        text = AXES_DOC.read_text(encoding="utf-8")
+        lower = text.lower()
+        self.assertIn("Round 2", text)
+        self.assertIn("report.js", text)
+        self.assertIn("rubric", lower)
+        self.assertIn("20/15/15/15/15/12/8", text)
+        self.assertIn("39.2", text)
+        self.assertIn("90.75", text)
+        self.assertIn("gate", lower)
 
     def test_changelog_has_unreleased_entry(self):
         text = CHANGELOG.read_text(encoding="utf-8")
@@ -2199,6 +3777,17 @@ class DocsCiTests(unittest.TestCase):
         self.assertIn("deprecated", lower)
         self.assertIn("invariant", lower)
         self.assertTrue("headless" in lower or "dom" in lower)
+        self.assertIn("report.js", section)
+        self.assertIn("report-ui.js", section)
+        self.assertIn("metrics-report", section)
+        self.assertIn("#rubric", section)
+        self.assertIn("20/15/15/15/15/12/8", section)
+        self.assertIn("39.2", section)
+        self.assertIn("90.75", section)
+        self.assertIn("rubric", lower)
+        self.assertIn("gate", lower)
+        self.assertIn("proposed", lower)
+        self.assertIn("deprecated", lower)
 
     def test_ci_workflows_run_board_tests(self):
         command = "python3 -m unittest -v tests.test_speedrun_board"
