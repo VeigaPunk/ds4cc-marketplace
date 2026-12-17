@@ -47,5 +47,25 @@
   ],
   "paid": false,
   "not_a_grant": true,
-  "category": "debate"
+  "category": "debate",
+  "category_variant": "round-table",
+  "standard_metrics": {
+    "cost_basis": "free-tier",
+    "budget_usd": 0,
+    "wall_clock_hours": null,
+    "clock_basis": null,
+    "mode": "debate",
+    "parallelization": "6 satellites + 1 compiler",
+    "parallel_units": 6,
+    "parallel_unit_label": "satellites",
+    "meter_kind": "free-quota",
+    "meter_used_percent": null,
+    "meter_window_minutes": null,
+    "tokens_total": null,
+    "value_usd": null,
+    "value_kind": null,
+    "subscription_granted": true,
+    "subscription_grant_source": "platform",
+    "status": "announced"
+  }
 }

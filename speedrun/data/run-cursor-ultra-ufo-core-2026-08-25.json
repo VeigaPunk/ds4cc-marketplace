@@ -375,5 +375,25 @@
     },
     "all_terminal": true,
     "final_telemetry": "data/artifacts/final-telemetry-2026-08-26.json"
+  },
+  "category_variant": "goal-swarm",
+  "standard_metrics": {
+    "cost_basis": "prepaid-subscription-fee",
+    "budget_usd": 99,
+    "wall_clock_hours": 26.09,
+    "clock_basis": "measured-at-close",
+    "mode": "agent",
+    "parallelization": "cloud swarm · multi-model fan-out",
+    "parallel_units": 28,
+    "parallel_unit_label": "peers",
+    "meter_kind": "monthly-included",
+    "meter_used_percent": 79.001,
+    "meter_window_minutes": null,
+    "tokens_total": 5600000000,
+    "value_usd": 1515,
+    "value_kind": "measured-savings",
+    "subscription_granted": true,
+    "subscription_grant_source": "platform",
+    "status": "closed"
   }
 }

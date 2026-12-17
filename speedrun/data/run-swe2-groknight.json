@@ -942,5 +942,25 @@
       }
     ],
     "status": "live"
+  },
+  "category_variant": "quota-fleet",
+  "standard_metrics": {
+    "cost_basis": "paid-plan-price-unknown",
+    "budget_usd": null,
+    "wall_clock_hours": 10.94,
+    "clock_basis": "measured-at-close",
+    "mode": "agent",
+    "parallelization": "8 L1 seats · up to 16 L2 per L1",
+    "parallel_units": 8,
+    "parallel_unit_label": "l1-seats",
+    "meter_kind": "weekly-quota",
+    "meter_used_percent": 45,
+    "meter_window_minutes": null,
+    "tokens_total": null,
+    "value_usd": 16183,
+    "value_kind": "expected-claim",
+    "subscription_granted": true,
+    "subscription_grant_source": "platform",
+    "status": "closed"
   }
 }

@@ -95,5 +95,25 @@
     "board": "./",
     "ledger_convention": "data/artifacts/ledger-disclosure-convention-2026-08-27.md",
     "operator": "https://x.com/VeigaPunk"
+  },
+  "category_variant": "staggered-waves",
+  "standard_metrics": {
+    "cost_basis": "paid-plan-price-unknown",
+    "budget_usd": null,
+    "wall_clock_hours": 2,
+    "clock_basis": "declared-window",
+    "mode": "agent",
+    "parallelization": "16 L1 seats in two waves · small-batch L2",
+    "parallel_units": 16,
+    "parallel_unit_label": "l1-seats",
+    "meter_kind": "weekly-quota",
+    "meter_used_percent": 31.4,
+    "meter_window_minutes": null,
+    "tokens_total": null,
+    "value_usd": null,
+    "value_kind": null,
+    "subscription_granted": true,
+    "subscription_grant_source": "platform",
+    "status": "closed"
   }
 }

@@ -1,11 +1,17 @@
 {
     "board_name": "Token Speedrun",
     "thesis": "Fixed-budget public runs let operators and providers claim value and efficiency with receipts — not slogans. Every sub provider has incentive to subsidize fair runs so their tier can win on the board. The ecosystem that shows up here is forced to push boundaries across CLIs and models.",
+    "taxonomy": "data/categories.json",
     "rules": {
         "score_primary": "budget_usd + wall_clock + stated mode (agent / chat / API)",
         "honest_metering": "prefer provider exports; if unavailable, document approximation",
         "no_fraud": "no cracked keys, shared paid seats, or billing bypass",
-        "infinite_mode": "local / self-host / open weights only"
+        "infinite_mode": "local / self-host / open weights only",
+        "qualification": "A run qualifies only when its subscription was granted by the platform itself — not gifted, borrowed, shared, or token-abused."
+    },
+    "limits": {
+        "api_run_ceiling_usd": 200,
+        "api_run_ceiling_basis": "Highest monthly OAuth subscription tier offered by the frontier labs at 2026-12-16: Anthropic Ultra $200/mo; Moonshot Kimi Ultra $199/mo → ceiling $200/mo."
     },
     "featured_run_id": "veigapunk-kimi-200-usd-48h",
     "live_strip_run_id": "veigapunk-swe2-groknight",
