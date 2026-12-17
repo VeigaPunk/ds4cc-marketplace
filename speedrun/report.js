@@ -85,6 +85,9 @@ const STATUS_KEYS = ["closed", "live", "announced"];
 
 const CEILING_USD = 200;
 
+export const CANONICAL_QUALIFICATION_RULE =
+  "A run qualifies only when its subscription was granted by the platform itself — not gifted, borrowed, shared, or token-abused.";
+
 const AXIS_NAMES = [
   "honesty",
   "completeness",
@@ -707,7 +710,7 @@ function honestyScore(runs, manifest) {
   return ratio(passed, total) * 100;
 }
 
-function completenessScore(runs, manifest) {
+function completenessScore(runs, taxonomy, manifest) {
   const smPresent = runs.filter((run) => standardMetricsOf(run) !== null).length;
   const smPresence = ratio(smPresent, runs.length);
 
@@ -724,7 +727,7 @@ function completenessScore(runs, manifest) {
     isNonEmptyString(manifest.schema),
     manifest.provider === "*",
     isObject(manifest.limits),
-    isNonEmptyString(manifest.qualification),
+    qualificationMatches(taxonomy, manifest),
     asArray(manifest.runs).length > 0,
   ];
   const manifestCoverage =
@@ -1014,9 +1017,8 @@ function qualificationMatches(taxonomy, manifest) {
   return normalizeWs(manifest.qualification) === normalizeWs(taxQualification);
 }
 
-function qualificationMentionsRule(text) {
-  const lower = typeof text === "string" ? text.toLowerCase() : "";
-  return lower.includes("platform") && lower.includes("gifted");
+export function qualificationMentionsRule(text) {
+  return normalizeWs(text) === CANONICAL_QUALIFICATION_RULE;
 }
 
 function testsScore(runs, taxonomy, manifest) {
@@ -1119,7 +1121,7 @@ export function scoreDataset(runs, taxonomy, manifest, weights) {
 
   const rawScores = {
     honesty: honestyScore(runList, man),
-    completeness: completenessScore(runList, man),
+    completeness: completenessScore(runList, tax, man),
     consistency: consistencyScore(runList, tax, man),
     compatibility: compatibilityScore(runList, tax, man),
     ux: uxScore(runList, tax),
@@ -1157,6 +1159,25 @@ export function scoreDataset(runs, taxonomy, manifest, weights) {
   return { axes, total };
 }
 
+function hasAxisRegression(before, after) {
+  if (!isObject(before) || !isObject(after)) return false;
+  const beforeAxes = before.axes;
+  const afterAxes = after.axes;
+  if (!isObject(beforeAxes) || !isObject(afterAxes)) return false;
+  for (const key of Object.keys(beforeAxes)) {
+    const beforeValue = beforeAxes[key];
+    if (typeof beforeValue !== "number" || !Number.isFinite(beforeValue)) {
+      continue;
+    }
+    const afterValue = afterAxes[key];
+    if (typeof afterValue !== "number" || !Number.isFinite(afterValue)) {
+      return true;
+    }
+    if (afterValue < beforeValue - 1e-9) return true;
+  }
+  return false;
+}
+
 function hasBlockingErrors(value) {
   if (!isObject(value)) return false;
   const errors = value.errors;
@@ -1176,5 +1197,6 @@ export function gateCandidate(before, after) {
     return false;
   }
   if (afterTotal <= beforeTotal) return false;
+  if (hasAxisRegression(before, after)) return false;
   return !hasBlockingErrors(after);
 }
