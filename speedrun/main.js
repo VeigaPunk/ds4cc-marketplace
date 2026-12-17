@@ -36,7 +36,21 @@ function escapeHtml(s) {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+/** Allow only http(s) URLs or relative paths; reject unsafe schemes. */
+function safeHref(url) {
+  const raw = String(url ?? "").trim();
+  if (!raw) return "#";
+  const compact = raw.replace(/[\u0000-\u0020\u007f]+/g, "");
+  if (/^https?:\/\//i.test(compact)) {
+    return /^https?:\/\//i.test(raw) ? raw : "#";
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(compact)) return "#";
+  if (raw.includes("\\") || raw.startsWith("//")) return "#";
+  return raw;
 }
 
 /** Strip bc-/UUID/git-sha/cron-id noise from human-facing copy. */
@@ -112,16 +126,16 @@ function renderFeatured(run) {
     <dt>provider</dt><dd>${escapeHtml(run.provider)}</dd>
     <dt>product</dt><dd>${escapeHtml(run.product)}</dd>
     <dt>account</dt><dd><code>${escapeHtml(run.account_hint || "—")}</code></dd>
-    <dt>budget</dt><dd>$${m.budget_usd ?? run.budget_usd} USD paid — not a grant</dd>
-    <dt>spent</dt><dd>$${m.spent_usd_approx ?? "?"} USD</dd>
-    <dt>wall clock</dt><dd>${m.wall_clock_hours ?? "?"} hours</dd>
+    <dt>budget</dt><dd>$${escapeHtml(m.budget_usd ?? run.budget_usd ?? "—")} USD paid — not a grant</dd>
+    <dt>spent</dt><dd>$${escapeHtml(m.spent_usd_approx ?? "?")} USD</dd>
+    <dt>wall clock</dt><dd>${escapeHtml(m.wall_clock_hours ?? "?")} hours</dd>
     <dt>mode</dt><dd>${escapeHtml(m.mode || "—")} · parallel: ${escapeHtml(m.parallelization || "—")}</dd>
-    <dt>tokens</dt><dd>${m.tokens_total ?? "—"} <span class="muted">${escapeHtml(m.tokens_note || "")}</span></dd>
+    <dt>tokens</dt><dd>${escapeHtml(m.tokens_total ?? "—")} <span class="muted">${escapeHtml(m.tokens_note || "")}</span></dd>
     <dt>outcome</dt><dd>${escapeHtml(m.outcome || run.status)}</dd>
   `;
   const links = run.links || {};
   el("run-links").innerHTML = Object.entries(links)
-    .map(([k, href]) => `<a href="${escapeHtml(href)}" rel="noopener">${escapeHtml(k)}</a>`)
+    .map(([k, href]) => `<a href="${escapeHtml(safeHref(href))}" rel="noopener">${escapeHtml(k)}</a>`)
     .join(" · ");
 }
 
@@ -191,9 +205,9 @@ function renderCursorPanel(run, curve) {
   }
   el("cursor-metrics").innerHTML = `
     <dt>status</dt><dd class="status-closed">${escapeHtml(run.status)}</dd>
-    <dt>plan</dt><dd>Ultra ${escapeHtml(m.plan_price || "$200/mo")} · included $${((m.included_limit_cents || 40000) / 100).toFixed(0)}</dd>
+    <dt>plan</dt><dd>Ultra ${escapeHtml(m.plan_price || "$200/mo")} · included $${escapeHtml(((m.included_limit_cents || 40000) / 100).toFixed(0))}</dd>
     <dt>meter</dt><dd>included total ${escapeHtml(Number(pct).toFixed(1))}% · auto ${escapeHtml(m.auto_percent_used ?? "—")}% · API ${escapeHtml(m.api_percent_used ?? "—")}%</dd>
-    <dt>spend</dt><dd>total $${((m.total_spend_cents || 0) / 100).toFixed(2)} · included $${((m.included_spend_cents || 0) / 100).toFixed(2)} · bonus $${((m.bonus_spend_cents || 0) / 100).toFixed(2)}</dd>
+    <dt>spend</dt><dd>total $${escapeHtml(((m.total_spend_cents || 0) / 100).toFixed(2))} · included $${escapeHtml(((m.included_spend_cents || 0) / 100).toFixed(2))} · bonus $${escapeHtml(((m.bonus_spend_cents || 0) / 100).toFixed(2))}</dd>
     <dt>total saved</dt><dd>${escapeHtml(fmtUsd(totalSavedDisplay(run)))} projected @ complete burn (${escapeHtml(run.total_saved?.multiple_vs_99_mint_complete_burn ?? "—")}× $99) · ${escapeHtml(fmtUsd(totalSavedLatest(run)))} latest probe (${escapeHtml(totalSavedLatestMult(run) ?? "—")}× $99 · ${escapeHtml(run.total_saved?.probe_ts ?? "—")})</dd>
     <dt>swarm</dt><dd>${escapeHtml(m.swarm_running)} run · ${escapeHtml(m.swarm_finished)} fin · ${escapeHtml(m.swarm_error)} err · n=${escapeHtml(m.swarm_n)}</dd>
     <dt>churn</dt><dd>${escapeHtml(m.swarm_sum_lines_added ?? "—")} lines · ${escapeHtml(m.swarm_sum_files_changed ?? "—")} files (sum peers)</dd>
@@ -211,18 +225,21 @@ function renderCursorPanel(run, curve) {
   `;
   const repoOut = el("cursor-repo-out");
   if (repoOut) {
-    repoOut.href = run.links?.origin_repo || run.links?.agent || "#";
+    repoOut.href = safeHref(run.links?.origin_repo || run.links?.agent || "#");
     repoOut.textContent = "ufo-fsd-alpha · closed run";
   }
   const promptBtn = el("cursor-prompt-btn");
   if (promptBtn) {
-    promptBtn.href =
+    promptBtn.href = safeHref(
       run.links?.oneshot_prompt ||
-      run.artifacts?.oneshot_prompt_html ||
-      "data/artifacts/oneshot-prompt-cursor-ultra-ufo-core-2026-08-25.html";
+        run.artifacts?.oneshot_prompt_html ||
+        "data/artifacts/oneshot-prompt-cursor-ultra-ufo-core-2026-08-25.html"
+    );
   }
   const artBtn = el("cursor-artifacts-btn");
-  if (artBtn && run.artifacts?.final_telemetry) artBtn.href = run.artifacts.final_telemetry;
+  if (artBtn && run.artifacts?.final_telemetry) {
+    artBtn.href = safeHref(run.artifacts.final_telemetry);
+  }
   if (curve) renderCurve(curve, "cursor-curve");
 }
 
@@ -359,7 +376,7 @@ function renderLiveStrip(run, curve) {
     `;
     const repoOut = el("codex-repo-out");
     if (repoOut) {
-      repoOut.href = run.links?.repo || "https://cursor.com/codebase/jo-o-veiga/ufo-fsd-alpha";
+      repoOut.href = safeHref(run.links?.repo || "https://cursor.com/codebase/jo-o-veiga/ufo-fsd-alpha");
       repoOut.textContent = closed ? "ufo-fsd-alpha · closed bounty run" : "ufo-fsd-alpha · live bounty run";
     }
     const repoNote = el("live-repo-note");
@@ -380,15 +397,15 @@ function renderLiveStrip(run, curve) {
     `;
     const repoOut = el("codex-repo-out");
     if (repoOut) {
-      repoOut.href = run.links?.repo || "https://cursor.com/codebase/jo-o-veiga/ufo-fsd-alpha";
+      repoOut.href = safeHref(run.links?.repo || "https://cursor.com/codebase/jo-o-veiga/ufo-fsd-alpha");
       repoOut.textContent = "ufo-fsd-alpha · live groknight";
     }
   } else if (isCursor) {
     el("live-metrics").innerHTML = `
       <dt>status</dt><dd class="${run.status === "live" ? "status-live" : "status-closed"}">${escapeHtml(run.status)}</dd>
-      <dt>plan</dt><dd>Ultra ${escapeHtml(m.plan_price || "$200/mo")} · included $${((m.included_limit_cents || 40000) / 100).toFixed(0)}</dd>
+      <dt>plan</dt><dd>Ultra ${escapeHtml(m.plan_price || "$200/mo")} · included $${escapeHtml(((m.included_limit_cents || 40000) / 100).toFixed(0))}</dd>
       <dt>meter</dt><dd>included total ${escapeHtml(Number(pct).toFixed(1))}% · auto ${escapeHtml(m.auto_percent_used ?? "—")}% · API ${escapeHtml(m.api_percent_used ?? "—")}%</dd>
-      <dt>spend</dt><dd>total $${((m.total_spend_cents || 0) / 100).toFixed(2)} · included $${((m.included_spend_cents || 0) / 100).toFixed(2)} · bonus $${((m.bonus_spend_cents || 0) / 100).toFixed(2)}</dd>
+      <dt>spend</dt><dd>total $${escapeHtml(((m.total_spend_cents || 0) / 100).toFixed(2))} · included $${escapeHtml(((m.included_spend_cents || 0) / 100).toFixed(2))} · bonus $${escapeHtml(((m.bonus_spend_cents || 0) / 100).toFixed(2))}</dd>
       <dt>total saved</dt><dd>${escapeHtml(fmtUsd(totalSavedDisplay(run)))} projected @ complete burn (${escapeHtml(run.total_saved?.multiple_vs_99_mint_complete_burn ?? "—")}× $99) · ${escapeHtml(fmtUsd(totalSavedLatest(run)))} latest probe (${escapeHtml(totalSavedLatestMult(run) ?? "—")}× $99 · ${escapeHtml(run.total_saved?.probe_ts ?? "—")})</dd>
       <dt>swarm</dt><dd>${escapeHtml(m.swarm_running)} run · ${escapeHtml(m.swarm_finished)} fin · ${escapeHtml(m.swarm_error)} err · n=${escapeHtml(m.swarm_n)}</dd>
       <dt>churn</dt><dd>${escapeHtml(m.swarm_sum_lines_added ?? "—")} lines · ${escapeHtml(m.swarm_sum_files_changed ?? "—")} files (sum peers)</dd>
@@ -406,15 +423,16 @@ function renderLiveStrip(run, curve) {
     `;
     const repoOut = el("codex-repo-out");
     if (repoOut) {
-      repoOut.href = run.links?.origin_repo || run.links?.agent || "#";
+      repoOut.href = safeHref(run.links?.origin_repo || run.links?.agent || "#");
       repoOut.textContent = closed ? "ufo-fsd-alpha · closed run" : "ufo-fsd-alpha · live agent";
     }
     const promptBtn = el("oneshot-prompt-btn");
     if (promptBtn) {
-      const href =
+      const href = safeHref(
         run.links?.oneshot_prompt ||
-        run.artifacts?.oneshot_prompt_html ||
-        "data/artifacts/oneshot-prompt-cursor-ultra-ufo-core-2026-08-25.html";
+          run.artifacts?.oneshot_prompt_html ||
+          "data/artifacts/oneshot-prompt-cursor-ultra-ufo-core-2026-08-25.html"
+      );
       promptBtn.href = href;
       promptBtn.textContent = "oneshot prompt + steer";
     }
@@ -437,7 +455,7 @@ function renderLiveStrip(run, curve) {
       <dt>category</dt><dd>oneshot</dd>
       <dt>meter</dt><dd>weekly ${escapeHtml(m.window_minutes)} min · not monthly 100%</dd>
       <dt>plan</dt><dd>${escapeHtml(m.plan_type)}</dd>
-      <dt>tokens</dt><dd>${fmtTokens(m.tokens_total)} <span class="muted">cached ${fmtTokens(m.tokens_cached_input)}</span></dd>
+      <dt>tokens</dt><dd>${escapeHtml(fmtTokens(m.tokens_total))} <span class="muted">cached ${escapeHtml(fmtTokens(m.tokens_cached_input))}</span></dd>
       <dt>rollouts</dt><dd>${escapeHtml(m.n_rollouts)}</dd>
       <dt>host load</dt><dd>~${escapeHtml(m.approx_cores)} cores · ${escapeHtml(m.rss_gb)} GB RSS</dd>
       <dt>venue</dt><dd>${escapeHtml(humanVenue(run))}</dd>
@@ -501,12 +519,31 @@ function isBoardHash(hash) {
   return hash === "#board" || String(hash || "").startsWith("#board?");
 }
 
+function grantSourceOf(run) {
+  const sm = run?.standard_metrics || {};
+  return sm.subscription_grant_source ?? run?.subscription_grant_source;
+}
+
+function qualificationOf(run) {
+  const sm = run?.standard_metrics || {};
+  const granted = sm.subscription_granted ?? run?.subscription_granted;
+  const source = grantSourceOf(run);
+  return granted === true && source === "platform" ? "platform-granted" : "legacy-pre-grant";
+}
+
+function isLegacyEvidenceRun(run) {
+  if (!run) return false;
+  if (run.legacy_pre_grant_rule === true) return true;
+  const source = grantSourceOf(run);
+  return source != null && source !== "" && source !== "platform";
+}
+
 function chipHtml(kind, value, label, count, active) {
   const dataAttr =
     kind === "category"
       ? `data-category="${escapeHtml(value)}"`
       : `data-variant="${escapeHtml(value)}"`;
-  return `<button type="button" class="filter-chip${active ? " active" : ""}" ${dataAttr} aria-pressed="${active ? "true" : "false"}">${escapeHtml(label)} (${count})</button>`;
+  return `<button type="button" class="filter-chip${active ? " active" : ""}" ${dataAttr} aria-pressed="${active ? "true" : "false"}">${escapeHtml(label)} (${escapeHtml(count)})</button>`;
 }
 
 function renderBoardChips() {
@@ -623,9 +660,9 @@ function renderBoard(runs, taxonomy) {
       const variantSlug = run.category_variant || "";
       const categoryText = categorySlug ? categoryLabel(taxonomy, categorySlug) : "—";
       const variantText = variantSlug ? variantLabel(taxonomy, categorySlug, variantSlug) : "";
-      return `<tr data-run-id="${escapeHtml(run.id || "")}" data-category="${escapeHtml(categorySlug)}" data-variant="${escapeHtml(variantSlug)}" data-status="${escapeHtml(run.status || "")}">
-        <td>${i + 1}</td>
-        <td>${run.links?.operator ? `<a href="${escapeHtml(run.links.operator)}" rel="noopener">${escapeHtml(run.runner)}</a>` : escapeHtml(run.runner)}${run.links?.live_stream ? ` <a href="${escapeHtml(run.links.live_stream)}" rel="noopener" title="live stream">🔴</a>` : ""}</td>
+      return `<tr data-run-id="${escapeHtml(run.id || "")}" data-category="${escapeHtml(categorySlug)}" data-variant="${escapeHtml(variantSlug)}" data-status="${escapeHtml(run.status || "")}" data-qualification="${qualificationOf(run)}">
+        <td>${escapeHtml(i + 1)}</td>
+        <td>${run.links?.operator ? `<a href="${escapeHtml(safeHref(run.links.operator))}" rel="noopener">${escapeHtml(run.runner)}</a>` : escapeHtml(run.runner)}${run.links?.live_stream ? ` <a href="${escapeHtml(safeHref(run.links.live_stream))}" rel="noopener" title="live stream">🔴</a>` : ""}</td>
         <td>${escapeHtml(run.provider || "—")}</td>
         <td>${escapeHtml(categoryText)}${variantText ? `<span class="board-variant">${escapeHtml(variantText)}</span>` : ""}</td>
         <td>${escapeHtml(formatBudgetCell(run))}</td>
@@ -640,10 +677,11 @@ function renderBoard(runs, taxonomy) {
     .join("");
 }
 
-function renderTaxonomy(taxonomy, manifest) {
+function renderTaxonomy(taxonomy, manifest, runs = []) {
   const host = el("taxonomy-body");
   if (!host) return;
   const qualification = taxonomy?.qualification || manifest?.rules?.qualification || "";
+  const legacyCount = (Array.isArray(runs) ? runs : []).filter(isLegacyEvidenceRun).length;
   const categories = Object.entries(taxonomy?.categories || {})
     .filter(([, meta]) => meta && (meta.status ?? "active") === "active")
     .sort((a, b) => (Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0)) || a[0].localeCompare(b[0]));
@@ -651,6 +689,9 @@ function renderTaxonomy(taxonomy, manifest) {
   if (qualification) {
     parts.push(`<p class="taxonomy-qualification"><strong>Qualification:</strong> ${escapeHtml(qualification)}</p>`);
   }
+  parts.push(
+    `<p class="taxonomy-legacy-note" data-legacy-count="${escapeHtml(legacyCount)}"><strong>Legacy pre-rule evidence:</strong> ${escapeHtml(legacyCount)} run${legacyCount === 1 ? "" : "s"} with <code>legacy_pre_grant_rule</code> or a non-platform grant source — shown for reference without claiming platform-granted qualification.</p>`
+  );
   if (!categories.length) {
     parts.push(`<p class="muted">No active categories in the taxonomy.</p>`);
   } else {
@@ -691,7 +732,7 @@ async function main() {
       : buildFallbackTaxonomy(runs, manifest);
   renderBoard(runs, taxonomy);
   setupBoardFilters(runs, taxonomy);
-  renderTaxonomy(taxonomy, manifest);
+  renderTaxonomy(taxonomy, manifest, runs);
 
   const byId = Object.fromEntries(runs.map((r) => [r.id, r]));
   const featured = byId[manifest.featured_run_id] || runs[0];
