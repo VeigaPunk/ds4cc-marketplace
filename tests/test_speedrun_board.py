@@ -1229,7 +1229,9 @@ class ValidatorMutationTests(unittest.TestCase):
         no_active_variant = copy.deepcopy(self.taxonomy)
         for vmeta in no_active_variant["categories"][cat]["variants"].values():
             vmeta["status"] = "proposed"
-        errors = VALIDATOR.validate_taxonomy(no_active_variant)
+        self.assertEqual(VALIDATOR.validate_taxonomy(no_active_variant), [])
+        base, taxonomy_path = self._temp_dataset(taxonomy=no_active_variant)
+        errors, _ = VALIDATOR.validate_dataset(base, taxonomy_path)
         self.assertTrue(
             any(
                 "active category" in error and "active variant" in error
@@ -1237,6 +1239,16 @@ class ValidatorMutationTests(unittest.TestCase):
             ),
             errors,
         )
+        empty_new = copy.deepcopy(self.taxonomy)
+        empty_new["categories"]["planned-category"] = {
+            "label": "Planned category",
+            "description": "New category awaiting its first variant.",
+            "order": 999,
+            "status": "proposed",
+            "aliases": [],
+            "variants": {},
+        }
+        self.assertEqual(VALIDATOR.validate_taxonomy(empty_new), [])
 
         proposed_variant_taxonomy = copy.deepcopy(self.taxonomy)
         variants = proposed_variant_taxonomy["categories"][cat]["variants"]

@@ -279,8 +279,8 @@ def validate_taxonomy(taxonomy: Any) -> list[str]:
             errors.append(f"taxonomy: category {cat!r} must be an object")
             continue
         variants = meta.get("variants")
-        if not isinstance(variants, dict) or not variants:
-            errors.append(f"taxonomy: category {cat!r} needs non-empty variants")
+        if not isinstance(variants, dict):
+            errors.append(f"taxonomy: category {cat!r} variants must be an object")
             variants = {}
         sibling_variants = set(variants)
         for variant, vmeta in variants.items():
@@ -314,16 +314,6 @@ def validate_taxonomy(taxonomy: Any) -> list[str]:
                     errors.append(f"taxonomy: duplicate slug/alias {alias!r}")
                 if isinstance(alias, str):
                     namespaces.add(alias)
-        if meta.get("status") == "active":
-            active_variants = [
-                v
-                for v, vmeta in variants.items()
-                if isinstance(vmeta, dict) and vmeta.get("status") == "active"
-            ]
-            if not active_variants:
-                errors.append(
-                    f"taxonomy: active category {cat} needs at least one active variant"
-                )
         _check_entry_meta(
             errors,
             f"taxonomy: category {cat}",
@@ -850,7 +840,17 @@ def validate_dataset(
                 )
             variants = meta.get("variants")
             if not isinstance(variants, dict):
-                continue
+                variants = {}
+            if cat_status == "active":
+                active_variants = [
+                    v
+                    for v, vmeta in variants.items()
+                    if isinstance(vmeta, dict) and vmeta.get("status") == "active"
+                ]
+                if not active_variants:
+                    errors.append(
+                        f"dataset: active category {cat} needs at least one active variant"
+                    )
             for variant, vmeta in variants.items():
                 if not isinstance(vmeta, dict):
                     continue
