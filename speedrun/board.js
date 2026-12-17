@@ -78,15 +78,42 @@ function categoriesMap(taxonomy) {
     : {};
 }
 
+function isActiveEntry(meta) {
+  return !!meta && (meta.status ?? "active") === "active";
+}
+
+function activeCategoryEntries(taxonomy) {
+  return Object.entries(categoriesMap(taxonomy)).filter(([, meta]) => isActiveEntry(meta));
+}
+
+function activeVariantEntries(categoryMeta) {
+  const variants = categoryMeta?.variants;
+  if (!variants || typeof variants !== "object") return [];
+  return Object.entries(variants).filter(([, meta]) => isActiveEntry(meta));
+}
+
 function findCategory(taxonomy, slug) {
   if (!slug) return null;
-  const categories = categoriesMap(taxonomy);
-  if (Object.prototype.hasOwnProperty.call(categories, slug)) {
-    return { slug, meta: categories[slug] };
+  const active = activeCategoryEntries(taxonomy);
+  for (const [cslug, meta] of active) {
+    if (cslug === slug) return { slug: cslug, meta };
   }
-  for (const [cslug, meta] of Object.entries(categories)) {
-    if (Array.isArray(meta?.aliases) && meta.aliases.includes(slug)) {
+  for (const [cslug, meta] of active) {
+    if (Array.isArray(meta.aliases) && meta.aliases.includes(slug)) {
       return { slug: cslug, meta };
+    }
+  }
+  return null;
+}
+
+function lookupVariant(entries, slug) {
+  if (!slug) return null;
+  for (const [vslug, meta] of entries) {
+    if (vslug === slug) return { slug: vslug, meta };
+  }
+  for (const [vslug, meta] of entries) {
+    if (Array.isArray(meta.aliases) && meta.aliases.includes(slug)) {
+      return { slug: vslug, meta };
     }
   }
   return null;
@@ -98,27 +125,13 @@ function findVariant(taxonomy, categorySlug, variantSlug) {
   if (categorySlug) {
     const cat = findCategory(taxonomy, categorySlug);
     if (!cat) return null;
-    const variants = cat.meta?.variants || {};
-    if (Object.prototype.hasOwnProperty.call(variants, variantSlug)) {
-      return { category: cat.slug, slug: variantSlug, meta: variants[variantSlug] };
-    }
-    for (const [vslug, meta] of Object.entries(variants)) {
-      if (Array.isArray(meta?.aliases) && meta.aliases.includes(variantSlug)) {
-        return { category: cat.slug, slug: vslug, meta };
-      }
-    }
-    return null;
+    const found = lookupVariant(activeVariantEntries(cat.meta), variantSlug);
+    return found ? { category: cat.slug, slug: found.slug, meta: found.meta } : null;
   }
   for (const [cslug, cmeta] of Object.entries(categories)) {
-    const variants = cmeta?.variants || {};
-    if (Object.prototype.hasOwnProperty.call(variants, variantSlug)) {
-      return { category: cslug, slug: variantSlug, meta: variants[variantSlug] };
-    }
-    for (const [vslug, meta] of Object.entries(variants)) {
-      if (Array.isArray(meta?.aliases) && meta.aliases.includes(variantSlug)) {
-        return { category: cslug, slug: vslug, meta };
-      }
-    }
+    if (!isActiveEntry(cmeta)) continue;
+    const found = lookupVariant(activeVariantEntries(cmeta), variantSlug);
+    if (found) return { category: cslug, slug: found.slug, meta: found.meta };
   }
   return null;
 }
@@ -166,18 +179,18 @@ export function formatBudgetCell(run) {
   const sm = standardMetricsOf(run);
   const basis = sm.cost_basis;
   const legacy = run?.legacy_over_ceiling === true || sm.legacy_over_ceiling === true;
+  const budget = toNumber(sm.budget_usd);
   if (!basis) return DASH;
   switch (basis) {
     case "free-tier":
-      return "$0 · free tier";
+      return budget === null ? DASH : "$0 · free tier";
     case "prepaid-subscription-fee": {
-      const usd = formatUsd(sm.budget_usd);
-      return usd ? `${usd} · prepaid sub` : DASH;
+      if (budget === null || budget <= 0) return DASH;
+      return `${formatUsd(budget)} · prepaid sub`;
     }
     case "usd-api-cap": {
-      const usd = formatUsd(sm.budget_usd);
-      if (!usd) return DASH;
-      return `${usd} · API cap${legacy ? " · over ceiling (legacy)" : ""}`;
+      if (budget === null || budget <= 0) return DASH;
+      return `${formatUsd(budget)} · API cap${legacy ? " · over ceiling (legacy)" : ""}`;
     }
     case "paid-plan-price-unknown":
       return "paid plan · price n/a";
@@ -197,7 +210,7 @@ export function formatClockCell(run) {
 export function formatParallelCell(run) {
   const sm = standardMetricsOf(run);
   const units = toNumber(sm.parallel_units);
-  if (units === null) return DASH;
+  if (units === null || units <= 0) return DASH;
   const label = PARALLEL_LABELS[sm.parallel_unit_label];
   return label ? `${trimNumber(units)} ${label}` : `${trimNumber(units)}`;
 }
@@ -220,25 +233,25 @@ export function formatValueCell(run) {
 }
 
 export function boardFilters(taxonomy, runs = []) {
-  const categories = categoriesMap(taxonomy);
   const list = Array.isArray(runs) ? runs.filter(Boolean) : [];
   const categoryCounts = new Map();
   const variantCounts = new Map();
   for (const run of list) {
     const cat = resolveCategorySlug(taxonomy, run?.category);
-    const variant = resolveVariantSlug(taxonomy, cat, run?.category_variant);
-    if (cat) categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
+    const rawVariant = run?.category_variant || "";
+    const variant = resolveVariantSlug(taxonomy, cat, rawVariant);
+    if (cat && (!rawVariant || variant)) {
+      categoryCounts.set(cat, (categoryCounts.get(cat) || 0) + 1);
+    }
     if (cat && variant) {
       const key = `${cat}\u0000${variant}`;
       variantCounts.set(key, (variantCounts.get(key) || 0) + 1);
     }
   }
-  const orderedCategories = Object.entries(categories)
-    .filter(([, meta]) => meta && (meta.status ?? "active") === "active")
-    .sort((a, b) => {
-      const orderDiff = Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0);
-      return orderDiff || a[0].localeCompare(b[0]);
-    });
+  const orderedCategories = activeCategoryEntries(taxonomy).sort((a, b) => {
+    const orderDiff = Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0);
+    return orderDiff || a[0].localeCompare(b[0]);
+  });
   const categoryRows = [];
   const variantRows = [];
   for (const [slug, meta] of orderedCategories) {
@@ -247,12 +260,10 @@ export function boardFilters(taxonomy, runs = []) {
       label: meta.label || slug,
       count: categoryCounts.get(slug) || 0,
     });
-    const orderedVariants = Object.entries(meta.variants || {})
-      .filter(([, vmeta]) => vmeta && (vmeta.status ?? "active") === "active")
-      .sort((a, b) => {
-        const orderDiff = Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0);
-        return orderDiff || a[0].localeCompare(b[0]);
-      });
+    const orderedVariants = activeVariantEntries(meta).sort((a, b) => {
+      const orderDiff = Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0);
+      return orderDiff || a[0].localeCompare(b[0]);
+    });
     for (const [vslug, vmeta] of orderedVariants) {
       variantRows.push({
         slug: vslug,

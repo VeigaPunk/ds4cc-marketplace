@@ -245,6 +245,17 @@ main { padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; max-width: 960px; }
   padding: 0.65rem 0.8rem;
 }
 .taxonomy-qualification strong { color: var(--text); }
+.taxonomy-legacy-note {
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--warn);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+}
+.taxonomy-legacy-note strong { color: var(--text); }
+.taxonomy-legacy-note code { color: var(--text); }
 .taxonomy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
 .taxonomy-category {
   background: var(--bg-deep);
