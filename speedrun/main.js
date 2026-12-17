@@ -10,9 +10,10 @@ import {
   matchRun,
   parseBoardHash,
   serializeBoardHash,
+  qualificationOf,
+  isLegacyEvidenceRun,
+  safeHref,
 } from "./board.js";
-import { buildReport, scoreDataset, DEFAULT_WEIGHTS } from "./report.js";
-import { renderReportPanel, renderRubricPanel } from "./report-ui.js";
 
 function el(id) {
   return document.getElementById(id);
@@ -42,17 +43,157 @@ function escapeHtml(s) {
     .replaceAll("'", "&#39;");
 }
 
-/** Allow only http(s) URLs or relative paths; reject unsafe schemes. */
-function safeHref(url) {
-  const raw = String(url ?? "").trim();
-  if (!raw) return "#";
-  const compact = raw.replace(/[\u0000-\u0020\u007f]+/g, "");
-  if (/^https?:\/\//i.test(compact)) {
-    return /^https?:\/\//i.test(raw) ? raw : "#";
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function errorMessage(err) {
+  return err && typeof err.message === "string" && err.message
+    ? err.message
+    : String(err);
+}
+
+function showPanelError(host, message) {
+  if (!host) return;
+  host.innerHTML = "";
+  const p = document.createElement("p");
+  p.className = "panel-error";
+  p.setAttribute("role", "alert");
+  p.textContent = String(message);
+  host.appendChild(p);
+}
+
+function showDataWarning(messages) {
+  const warning = el("data-warning");
+  if (!warning) return;
+  const list = (Array.isArray(messages) ? messages : [messages])
+    .map((item) => String(item ?? "").trim())
+    .filter(Boolean);
+  if (!list.length) {
+    warning.textContent = "";
+    warning.hidden = true;
+    return;
   }
-  if (/^[a-z][a-z0-9+.-]*:/i.test(compact)) return "#";
-  if (raw.includes("\\") || raw.startsWith("//")) return "#";
-  return raw;
+  warning.textContent = list.join(" · ");
+  warning.hidden = false;
+}
+
+function attachSourcePath(run, path) {
+  try {
+    Object.defineProperty(run, "_sourcePath", {
+      value: path,
+      enumerable: false,
+      configurable: true,
+      writable: true,
+    });
+  } catch {
+    run._sourcePath = path;
+  }
+}
+
+async function loadLedgerSoft(path) {
+  try {
+    const res = await fetch(path, { cache: "no-store" });
+    if (!res.ok) return null;
+    const text = await res.text();
+    const entries = [];
+    for (const line of text.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const parsed = JSON.parse(trimmed);
+      if (!isPlainObject(parsed)) return null;
+      entries.push(parsed);
+    }
+    return entries.length ? entries : null;
+  } catch (err) {
+    console.warn("speedrun skip", path, err);
+    return null;
+  }
+}
+
+async function importReportModules() {
+  const reportPromise = (async () => {
+    try {
+      return { mod: await import("./report.js"), error: null };
+    } catch (err) {
+      console.error("speedrun report.js import failed", err);
+      return { mod: null, error: err };
+    }
+  })();
+  const uiPromise = (async () => {
+    try {
+      return { mod: await import("./report-ui.js"), error: null };
+    } catch (err) {
+      console.error("speedrun report-ui.js import failed", err);
+      return { mod: null, error: err };
+    }
+  })();
+  const [reportResult, uiResult] = await Promise.all([reportPromise, uiPromise]);
+  return {
+    reportMod: reportResult.mod,
+    reportError: reportResult.error,
+    reportUi: uiResult.mod,
+    uiError: uiResult.error,
+  };
+}
+
+function mountReportAndRubric({ modules, runs, taxonomy, manifest, ledger }) {
+  const reportHost = el("metrics-report-body");
+  const rubricHost = el("rubric-body");
+  const { reportMod, reportError, reportUi, uiError } = modules || {};
+  const loadError = reportError
+    ? `Report module failed to load: ${errorMessage(reportError)}`
+    : uiError
+      ? `Report UI module failed to load: ${errorMessage(uiError)}`
+      : reportMod && reportUi
+        ? ""
+        : "Report modules unavailable";
+  if (loadError) {
+    showPanelError(reportHost, loadError);
+    showPanelError(rubricHost, loadError);
+    return;
+  }
+  let report = null;
+  try {
+    report = reportMod.buildReport(runs, taxonomy, manifest);
+  } catch (err) {
+    console.error("speedrun buildReport failed", err);
+    showPanelError(reportHost, `Report failed: ${errorMessage(err)}`);
+  }
+  if (report) {
+    try {
+      reportUi.renderReportPanel({
+        host: reportHost,
+        report,
+        taxonomy,
+        runs,
+        manifest,
+      });
+    } catch (err) {
+      console.error("speedrun renderReportPanel failed", err);
+      showPanelError(reportHost, `Report render failed: ${errorMessage(err)}`);
+    }
+  }
+  let rubric = null;
+  try {
+    rubric = reportMod.scoreDataset(runs, taxonomy, manifest, reportMod.DEFAULT_WEIGHTS);
+  } catch (err) {
+    console.error("speedrun scoreDataset failed", err);
+    showPanelError(rubricHost, `Rubric failed: ${errorMessage(err)}`);
+  }
+  if (rubric) {
+    try {
+      reportUi.renderRubricPanel({
+        host: rubricHost,
+        rubric,
+        weights: reportMod.DEFAULT_WEIGHTS,
+        ledger,
+      });
+    } catch (err) {
+      console.error("speedrun renderRubricPanel failed", err);
+      showPanelError(rubricHost, `Rubric render failed: ${errorMessage(err)}`);
+    }
+  }
 }
 
 /** Strip bc-/UUID/git-sha/cron-id noise from human-facing copy. */
@@ -178,7 +319,8 @@ function renderCursorPanel(run, curve) {
   const m = run.metrics || {};
   const bc = run.burn_clock || {};
   const pace = run.pace || {};
-  const pct = m.used_percent ?? curve?.points?.at(-1)?.pct ?? 0;
+  const pts = curve?.points || [];
+  const pct = m.used_percent ?? (pts.length ? pts[pts.length - 1]?.pct : undefined) ?? 0;
   const completeH = completeBurnHours(run);
   el("cursor-title").textContent = `${run.runner} — ${run.title}`;
   el("cursor-summary").textContent = scrubIds(run.summary);
@@ -249,7 +391,8 @@ function renderLiveStrip(run, curve) {
   const m = run.metrics || {};
   const pace = run.pace || {};
   const snap = run.snapshot || {};
-  const pct = m.used_percent ?? m.tp_weekly_pct ?? curve?.points?.at(-1)?.pct ?? 0;
+  const pts = curve?.points || [];
+  const pct = m.used_percent ?? m.tp_weekly_pct ?? (pts.length ? pts[pts.length - 1]?.pct : undefined) ?? 0;
   const bc = run.burn_clock || {};
   const completeH = completeBurnHours(run);
   const mintBurnH = completeH;
@@ -471,7 +614,12 @@ function renderLiveStrip(run, curve) {
 const boardState = {
   runs: [],
   taxonomy: null,
-  filter: { category: "", variant: "" },
+  filter: { category: "", variant: "", status: "", qualification: "" },
+};
+
+const QUALIFICATION_LABELS = {
+  "platform-granted": "platform-granted",
+  "legacy-pre-grant": "legacy pre-grant",
 };
 
 function titleizeSlug(slug) {
@@ -521,62 +669,252 @@ function isBoardHash(hash) {
   return hash === "#board" || String(hash || "").startsWith("#board?");
 }
 
-function grantSourceOf(run) {
-  const sm = run?.standard_metrics || {};
-  return sm.subscription_grant_source ?? run?.subscription_grant_source;
+const CHIP_DATA_ATTRS = [
+  "data-category",
+  "data-variant",
+  "data-status",
+  "data-qualification",
+];
+
+function captureChipFocus(host) {
+  const active = document.activeElement;
+  if (!host || !active || !host.contains(active)) return null;
+  for (const attr of CHIP_DATA_ATTRS) {
+    if (active.hasAttribute(attr)) {
+      return { attr, value: active.getAttribute(attr) ?? "" };
+    }
+  }
+  return null;
 }
 
-function qualificationOf(run) {
-  const sm = run?.standard_metrics || {};
-  const granted = sm.subscription_granted ?? run?.subscription_granted;
-  const source = grantSourceOf(run);
-  return granted === true && source === "platform" ? "platform-granted" : "legacy-pre-grant";
-}
-
-function isLegacyEvidenceRun(run) {
-  if (!run) return false;
-  if (run.legacy_pre_grant_rule === true) return true;
-  const source = grantSourceOf(run);
-  return source != null && source !== "" && source !== "platform";
+function setHostChips(host, html) {
+  if (!host) return;
+  const focusInfo = captureChipFocus(host);
+  host.innerHTML = html;
+  if (!focusInfo) return;
+  for (const button of host.querySelectorAll("button")) {
+    if ((button.getAttribute(focusInfo.attr) ?? "") === focusInfo.value) {
+      button.focus();
+      return;
+    }
+  }
 }
 
 function chipHtml(kind, value, label, count, active) {
-  const dataAttr =
-    kind === "category"
-      ? `data-category="${escapeHtml(value)}"`
-      : `data-variant="${escapeHtml(value)}"`;
-  return `<button type="button" class="filter-chip${active ? " active" : ""}" ${dataAttr} aria-pressed="${active ? "true" : "false"}">${escapeHtml(label)} (${escapeHtml(count)})</button>`;
+  const attrs = {
+    category: "data-category",
+    variant: "data-variant",
+    status: "data-status",
+    qualification: "data-qualification",
+  };
+  const attr = attrs[kind] || "data-value";
+  return `<button type="button" class="filter-chip${active ? " active" : ""}" ${attr}="${escapeHtml(value)}" aria-pressed="${active ? "true" : "false"}">${escapeHtml(label)} (${escapeHtml(count)})</button>`;
 }
 
 function renderBoardChips() {
   const catHost = el("board-category-chips");
   const varHost = el("board-variant-chips");
+  const statusHost = el("board-status-chips");
+  const qualHost = el("board-qualification-chips");
   const filters = boardFilters(boardState.taxonomy, boardState.runs);
-  const { category, variant } = boardState.filter;
+  const { category, variant, status, qualification } = boardState.filter;
   const total = boardState.runs.length;
-  if (catHost) {
-    const chips = [
+  setHostChips(
+    catHost,
+    [
       chipHtml("category", "", "All", total, !category),
       ...filters.categories.map((cat) =>
         chipHtml("category", cat.slug, cat.label, cat.count, category === cat.slug)
       ),
-    ];
-    catHost.innerHTML = chips.join("");
-  }
-  if (varHost) {
-    const scoped = category
-      ? filters.variants.filter((v) => v.category === category)
-      : filters.variants;
-    const baseCount = category
-      ? boardState.runs.filter((run) => matchRun(run, { category, variant: "" })).length
-      : total;
-    const chips = [
+    ].join("")
+  );
+  const scoped = category
+    ? filters.variants.filter((v) => v.category === category)
+    : filters.variants;
+  const baseCount = boardState.runs.filter((run) =>
+    matchRun(run, { category: category || "", variant: "", status, qualification })
+  ).length;
+  setHostChips(
+    varHost,
+    [
       chipHtml("variant", "", "All", baseCount, !variant),
       ...scoped.map((v) =>
         chipHtml("variant", v.slug, v.label, v.count, variant === v.slug)
       ),
-    ];
-    varHost.innerHTML = chips.join("");
+    ].join("")
+  );
+  setHostChips(
+    statusHost,
+    [
+      chipHtml("status", "", "All", total, !status),
+      ...filters.statuses.map((item) =>
+        chipHtml("status", item.slug, item.label, item.count, status === item.slug)
+      ),
+    ].join("")
+  );
+  setHostChips(
+    qualHost,
+    [
+      chipHtml("qualification", "", "All", total, !qualification),
+      ...filters.qualifications.map((item) =>
+        chipHtml(
+          "qualification",
+          item.slug,
+          item.label,
+          item.count,
+          qualification === item.slug
+        )
+      ),
+    ].join("")
+  );
+}
+
+function parseRawBoardParams(hash) {
+  const text = String(hash ?? "");
+  const hashIndex = text.indexOf("#");
+  const raw = hashIndex >= 0 ? text.slice(hashIndex + 1) : text;
+  if (raw !== "board" && !raw.startsWith("board?")) return null;
+  const query = raw.startsWith("board?") ? raw.slice("board?".length) : "";
+  const params = new URLSearchParams(query);
+  return {
+    category: params.get("category") || "",
+    variant: params.get("variant") || "",
+  };
+}
+
+function findInactiveCategory(taxonomy, slug) {
+  if (!slug) return null;
+  const cats = isPlainObject(taxonomy?.categories) ? taxonomy.categories : {};
+  for (const [cslug, meta] of Object.entries(cats)) {
+    if (!isPlainObject(meta)) continue;
+    const status = taxonomyStatus(meta);
+    if (status === "active") continue;
+    const aliases = Array.isArray(meta.aliases) ? meta.aliases : [];
+    if (cslug === slug || aliases.includes(slug)) {
+      return { slug: cslug, meta, status };
+    }
+  }
+  return null;
+}
+
+function findInactiveVariant(taxonomy, categorySlug, variantSlug) {
+  if (!variantSlug) return null;
+  const cats = isPlainObject(taxonomy?.categories) ? taxonomy.categories : {};
+  const search = (entries) => {
+    for (const [cslug, cmeta] of entries) {
+      if (!isPlainObject(cmeta)) continue;
+      const variants = isPlainObject(cmeta.variants) ? cmeta.variants : {};
+      for (const [vslug, vmeta] of Object.entries(variants)) {
+        if (!isPlainObject(vmeta)) continue;
+        const status = taxonomyStatus(vmeta);
+        if (status === "active") continue;
+        const aliases = Array.isArray(vmeta.aliases) ? vmeta.aliases : [];
+        if (vslug === variantSlug || aliases.includes(variantSlug)) {
+          return {
+            slug: vslug,
+            meta: vmeta,
+            status,
+            categorySlug: cslug,
+            categoryMeta: cmeta,
+          };
+        }
+      }
+    }
+    return null;
+  };
+  if (categorySlug && isPlainObject(cats[categorySlug])) {
+    const scoped = search([[categorySlug, cats[categorySlug]]]);
+    if (scoped) return scoped;
+  }
+  return search(Object.entries(cats));
+}
+
+function replacementLabelFor(taxonomy, meta, kind, categorySlug) {
+  const replacedBy = meta?.replaced_by;
+  if (!replacedBy) return "";
+  const slug = String(replacedBy);
+  const cats = isPlainObject(taxonomy?.categories) ? taxonomy.categories : {};
+  if (kind === "variant" && categorySlug && isPlainObject(cats[categorySlug])) {
+    const local = cats[categorySlug]?.variants?.[slug];
+    if (isPlainObject(local) && local.label) return String(local.label);
+  }
+  for (const [cslug, cmeta] of Object.entries(cats)) {
+    if (!isPlainObject(cmeta)) continue;
+    if (cslug === slug && cmeta.label) return String(cmeta.label);
+    const variant = isPlainObject(cmeta.variants) ? cmeta.variants[slug] : null;
+    if (isPlainObject(variant) && variant.label) return String(variant.label);
+  }
+  return slug;
+}
+
+function taxonomyMetaText(taxonomy, meta, kind, categorySlug) {
+  const parts = [];
+  if (taxonomyStatus(meta) === "deprecated") {
+    const date = meta?.deprecated_at != null ? String(meta.deprecated_at) : "";
+    const reason =
+      meta?.deprecation_reason != null ? String(meta.deprecation_reason) : "";
+    const retired = [date, reason].filter(Boolean).join(" — ");
+    parts.push(retired ? `retired ${retired}` : "retired");
+  }
+  if (meta?.replaced_by) {
+    const replacement =
+      replacementLabelFor(taxonomy, meta, kind, categorySlug) ||
+      String(meta.replaced_by);
+    parts.push(`replaced by ${replacement}`);
+  }
+  const aliases = Array.isArray(meta?.aliases)
+    ? meta.aliases.map((alias) => String(alias)).filter(Boolean)
+    : [];
+  if (aliases.length) parts.push(`formerly ${aliases.join(", ")}`);
+  return parts.join(" · ");
+}
+
+function updateBoardArchiveNotice(rawHash, taxonomy = boardState.taxonomy) {
+  const notice = el("board-archive-notice");
+  if (!notice) return;
+  const params = parseRawBoardParams(rawHash);
+  const matches = [];
+  if (params) {
+    const inactiveCategory = findInactiveCategory(taxonomy, params.category);
+    if (inactiveCategory) {
+      const meta = inactiveCategory.meta;
+      const label = meta?.label || inactiveCategory.slug;
+      let text = `Category "${label}" is ${inactiveCategory.status}`;
+      const details = [];
+      const metaText = taxonomyMetaText(taxonomy, meta, "category");
+      if (metaText) details.push(metaText);
+      if (details.length) text += ` — ${details.join(" · ")}`;
+      text += " — not shown in active board filters.";
+      matches.push(text);
+    }
+    const inactiveVariant = findInactiveVariant(
+      taxonomy,
+      params.category,
+      params.variant
+    );
+    if (inactiveVariant) {
+      const meta = inactiveVariant.meta;
+      const label = meta?.label || inactiveVariant.slug;
+      const categoryLabelText =
+        inactiveVariant.categoryMeta?.label || inactiveVariant.categorySlug || "";
+      let text = `Variant "${label}"${categoryLabelText ? ` (${categoryLabelText})` : ""} is ${inactiveVariant.status}`;
+      const metaText = taxonomyMetaText(
+        taxonomy,
+        meta,
+        "variant",
+        inactiveVariant.categorySlug
+      );
+      if (metaText) text += ` — ${metaText}`;
+      text += " — not shown in active board filters.";
+      matches.push(text);
+    }
+  }
+  if (matches.length) {
+    notice.textContent = matches.join(" ");
+    notice.hidden = false;
+  } else {
+    notice.textContent = "";
+    notice.hidden = true;
   }
 }
 
@@ -585,7 +923,12 @@ function applyBoardFilter({ syncHash = true } = {}) {
   let visible = 0;
   for (const row of rows) {
     const show = matchRun(
-      { category: row.dataset.category || "", category_variant: row.dataset.variant || "" },
+      {
+        category: row.dataset.category || "",
+        category_variant: row.dataset.variant || "",
+        status: row.dataset.status || "",
+        qualification: row.dataset.qualification || "",
+      },
       boardState.filter
     );
     row.hidden = !show;
@@ -595,10 +938,19 @@ function applyBoardFilter({ syncHash = true } = {}) {
   const statusEl = el("board-filter-status");
   if (statusEl) statusEl.textContent = `Showing ${visible} of ${boardState.runs.length} runs`;
   const emptyEl = el("board-empty");
-  if (emptyEl) emptyEl.hidden = visible > 0;
+  if (emptyEl) {
+    if (boardState.runs.length === 0) {
+      emptyEl.textContent = "No runs loaded.";
+      emptyEl.hidden = false;
+    } else {
+      emptyEl.textContent = "No runs match these filters.";
+      emptyEl.hidden = visible > 0;
+    }
+  }
   if (syncHash) {
     const nextHash = serializeBoardHash(boardState.filter);
     if (location.hash !== nextHash) history.replaceState(null, "", nextHash);
+    updateBoardArchiveNotice(nextHash, boardState.taxonomy);
   }
 }
 
@@ -608,6 +960,7 @@ function setupBoardFilters(runs, taxonomy) {
   const initialHash = location.hash || "";
   const parsed = parseBoardHash(initialHash, taxonomy);
   boardState.filter = parsed;
+  updateBoardArchiveNotice(initialHash, taxonomy);
   if (isBoardHash(initialHash)) {
     const normalized = serializeBoardHash(parsed);
     if (normalized !== initialHash) history.replaceState(null, "", normalized);
@@ -626,7 +979,7 @@ function setupBoardFilters(runs, taxonomy) {
         );
         if (!valid) nextVariant = "";
       }
-      boardState.filter = { category: nextCategory, variant: nextVariant };
+      boardState.filter = { ...boardState.filter, category: nextCategory, variant: nextVariant };
       applyBoardFilter();
     });
   }
@@ -641,39 +994,86 @@ function setupBoardFilters(runs, taxonomy) {
       applyBoardFilter();
     });
   }
+  const statusHost = el("board-status-chips");
+  if (statusHost) {
+    statusHost.addEventListener("click", (event) => {
+      const button = event.target.closest?.("button[data-status]");
+      if (!button) return;
+      boardState.filter = { ...boardState.filter, status: button.dataset.status || "" };
+      applyBoardFilter();
+    });
+  }
+  const qualHost = el("board-qualification-chips");
+  if (qualHost) {
+    qualHost.addEventListener("click", (event) => {
+      const button = event.target.closest?.("button[data-qualification]");
+      if (!button) return;
+      boardState.filter = {
+        ...boardState.filter,
+        qualification: button.dataset.qualification || "",
+      };
+      applyBoardFilter();
+    });
+  }
   window.addEventListener("hashchange", () => {
-    if (!isBoardHash(location.hash)) return;
-    const next = parseBoardHash(location.hash, boardState.taxonomy);
+    if (!isBoardHash(location.hash)) {
+      updateBoardArchiveNotice(location.hash || "", boardState.taxonomy);
+      return;
+    }
+    const rawHash = location.hash || "";
+    const next = parseBoardHash(rawHash, boardState.taxonomy);
     boardState.filter = next;
+    updateBoardArchiveNotice(rawHash, boardState.taxonomy);
     const normalized = serializeBoardHash(next);
     if (normalized !== location.hash) history.replaceState(null, "", normalized);
     applyBoardFilter({ syncHash: false });
+    el("board")?.scrollIntoView?.();
   });
   applyBoardFilter({ syncHash: false });
+  if (isBoardHash(initialHash)) {
+    el("board")?.scrollIntoView?.();
+  }
 }
 
 function renderBoard(runs, taxonomy) {
-  el("hero-n-runs").textContent = String(runs.length);
+  const heroRuns = el("hero-n-runs");
+  if (heroRuns) heroRuns.textContent = runs.length ? String(runs.length) : "—";
   el("board-body").innerHTML = runs
     .map((run, i) => {
       const sm = run.standard_metrics || {};
-      const st = run.status === "live" ? "status-live" : run.status === "announced" ? "status-announced" : "status-closed";
+      const status = run.status || "";
+      const st =
+        status === "live"
+          ? "status-live"
+          : status === "announced"
+            ? "status-announced"
+            : "status-closed";
+      const qualification = qualificationOf(run);
+      const qualificationText =
+        QUALIFICATION_LABELS[qualification] || qualification;
       const categorySlug = run.category || "";
       const variantSlug = run.category_variant || "";
       const categoryText = categorySlug ? categoryLabel(taxonomy, categorySlug) : "—";
       const variantText = variantSlug ? variantLabel(taxonomy, categorySlug, variantSlug) : "";
-      return `<tr data-run-id="${escapeHtml(run.id || "")}" data-category="${escapeHtml(categorySlug)}" data-variant="${escapeHtml(variantSlug)}" data-status="${escapeHtml(run.status || "")}" data-qualification="${qualificationOf(run)}">
-        <td>${escapeHtml(i + 1)}</td>
-        <td>${run.links?.operator ? `<a href="${escapeHtml(safeHref(run.links.operator))}" rel="noopener">${escapeHtml(run.runner)}</a>` : escapeHtml(run.runner)}${run.links?.live_stream ? ` <a href="${escapeHtml(safeHref(run.links.live_stream))}" rel="noopener" title="live stream">🔴</a>` : ""}</td>
-        <td>${escapeHtml(run.provider || "—")}</td>
-        <td>${escapeHtml(categoryText)}${variantText ? `<span class="board-variant">${escapeHtml(variantText)}</span>` : ""}</td>
-        <td>${escapeHtml(formatBudgetCell(run))}</td>
-        <td>${escapeHtml(formatClockCell(run))}</td>
-        <td>${escapeHtml(sm.mode || "—")}</td>
-        <td>${escapeHtml(formatParallelCell(run))}</td>
-        <td>${escapeHtml(formatMeterCell(run))}</td>
-        <td>${escapeHtml(formatValueCell(run))}</td>
-        <td class="${st}">${escapeHtml(run.status || "—")}</td>
+      const sourceHref = safeHref(run._sourcePath);
+      const runnerHtml = run.links?.operator
+        ? `<a href="${escapeHtml(safeHref(run.links.operator))}" rel="noopener">${escapeHtml(run.runner)}</a>`
+        : escapeHtml(run.runner ?? "");
+      const liveHtml = run.links?.live_stream
+        ? ` <a href="${escapeHtml(safeHref(run.links.live_stream))}" rel="noopener" title="live stream">🔴</a>`
+        : "";
+      return `<tr data-run-id="${escapeHtml(run.id || "")}" data-category="${escapeHtml(categorySlug)}" data-variant="${escapeHtml(variantSlug)}" data-status="${escapeHtml(status)}" data-qualification="${escapeHtml(qualification)}">
+        <td data-label="#">${escapeHtml(i + 1)}</td>
+        <td data-label="Runner">${runnerHtml}${liveHtml} <span class="board-qual" data-qualification="${escapeHtml(qualification)}">${escapeHtml(qualificationText)}</span> <a class="run-source" href="${escapeHtml(sourceHref)}">JSON</a></td>
+        <td data-label="Provider">${escapeHtml(run.provider || "—")}</td>
+        <td data-label="Category">${escapeHtml(categoryText)}${variantText ? `<span class="board-variant">${escapeHtml(variantText)}</span>` : ""}</td>
+        <td data-label="Budget">${escapeHtml(formatBudgetCell(run))}</td>
+        <td data-label="Clock">${escapeHtml(formatClockCell(run))}</td>
+        <td data-label="Mode">${escapeHtml(sm.mode || "—")}</td>
+        <td data-label="Parallel">${escapeHtml(formatParallelCell(run))}</td>
+        <td data-label="Meter">${escapeHtml(formatMeterCell(run))}</td>
+        <td data-label="Value">${escapeHtml(formatValueCell(run))}</td>
+        <td data-label="Status" class="${escapeHtml(st)}">${escapeHtml(status || "—")}</td>
       </tr>`;
     })
     .join("");
@@ -701,15 +1101,16 @@ function renderTaxonomy(taxonomy, manifest, runs = []) {
     const key = `${run.category ?? ""}\u0000${run.category_variant ?? ""}`;
     variantCounts.set(key, (variantCounts.get(key) || 0) + 1);
   }
-  const categories = Object.entries(taxonomy?.categories || {})
-    .filter(([, meta]) => meta && typeof meta === "object")
+  const categoryMap = isPlainObject(taxonomy?.categories) ? taxonomy.categories : {};
+  const categories = Object.entries(categoryMap)
+    .filter(([, meta]) => isPlainObject(meta))
     .sort((a, b) => (Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0)) || a[0].localeCompare(b[0]));
   const parts = [];
   if (qualification) {
     parts.push(`<p class="taxonomy-qualification"><strong>Qualification:</strong> ${escapeHtml(qualification)}</p>`);
   }
   parts.push(
-    `<p class="taxonomy-legacy-note" data-legacy-count="${escapeHtml(legacyCount)}"><strong>Legacy pre-rule evidence:</strong> ${escapeHtml(legacyCount)} run${legacyCount === 1 ? "" : "s"} with <code>legacy_pre_grant_rule</code> or a non-platform grant source — shown for reference without claiming platform-granted qualification.</p>`
+    `<p class="taxonomy-legacy-note" data-legacy-count="${escapeHtml(legacyCount)}"><strong>Legacy pre-rule evidence:</strong> ${escapeHtml(legacyCount)} run${legacyCount === 1 ? "" : "s"} with <code>legacy_pre_grant_rule</code> or a non-platform grant source — shown for reference without claiming platform-granted qualification. See the <a href="#metrics-glossary">metric definitions &amp; reading guide</a>.</p>`
   );
   if (!categories.length) {
     parts.push(`<p class="muted">No categories in the taxonomy.</p>`);
@@ -718,20 +1119,31 @@ function renderTaxonomy(taxonomy, manifest, runs = []) {
       `<div class="taxonomy-grid">${categories
         .map(([slug, meta]) => {
           const status = taxonomyStatus(meta);
-          const variants = Object.entries(meta.variants || {})
-            .filter(([, vmeta]) => vmeta && typeof vmeta === "object")
+          const categoryMetaText = taxonomyMetaText(taxonomy, meta, "category", slug);
+          const variants = Object.entries(
+            isPlainObject(meta.variants) ? meta.variants : {}
+          )
+            .filter(([, vmeta]) => isPlainObject(vmeta))
             .sort((a, b) => (Number(a[1]?.order ?? 0) - Number(b[1]?.order ?? 0)) || a[0].localeCompare(b[0]));
           const variantItems = variants.length
             ? variants
                 .map(([vslug, vmeta]) => {
                   const vstatus = taxonomyStatus(vmeta);
                   const count = variantCounts.get(`${slug}\u0000${vslug}`) || 0;
-                  return `<li data-variant="${escapeHtml(vslug)}" data-variant-status="${escapeHtml(vstatus)}" data-variant-count="${escapeHtml(count)}"><strong>${escapeHtml(vmeta.label || vslug)}${taxonomyBadge(vstatus)}</strong><span class="taxonomy-variant-meta">${escapeHtml(count)} run${count === 1 ? "" : "s"}</span><span class="taxonomy-variant-desc">${escapeHtml(vmeta.description || "")}</span></li>`;
+                  const variantMetaText = taxonomyMetaText(
+                    taxonomy,
+                    vmeta,
+                    "variant",
+                    slug
+                  );
+                  const metaText = `${count} run${count === 1 ? "" : "s"}${vstatus !== "active" ? ` · ${vstatus}` : ""}`;
+                  return `<li data-variant="${escapeHtml(vslug)}" data-variant-status="${escapeHtml(vstatus)}" data-variant-count="${escapeHtml(count)}"><strong>${escapeHtml(vmeta.label || vslug)}${taxonomyBadge(vstatus)}</strong><span class="taxonomy-variant-meta">${escapeHtml(metaText)}</span>${variantMetaText ? `<span class="taxonomy-meta">${escapeHtml(variantMetaText)}</span>` : ""}<span class="taxonomy-variant-desc">${escapeHtml(vmeta.description || "")}</span></li>`;
                 })
                 .join("")
             : `<li class="taxonomy-empty">No variants yet.</li>`;
           return `<article class="taxonomy-category" data-category="${escapeHtml(slug)}" data-category-status="${escapeHtml(status)}">
             <h3>${escapeHtml(meta.label || slug)}${taxonomyBadge(status)}</h3>
+            ${categoryMetaText ? `<p class="taxonomy-meta">${escapeHtml(categoryMetaText)}</p>` : ""}
             <p class="taxonomy-desc">${escapeHtml(meta.description || "")}</p>
             <ul class="taxonomy-variants">${variantItems}</ul>
           </article>`;
@@ -742,36 +1154,204 @@ function renderTaxonomy(taxonomy, manifest, runs = []) {
   host.innerHTML = parts.join("");
 }
 
+const DEFAULT_LIVE_ID = "veigapunk-supergrok-oauth-groknight-2026-09-13";
+const CURSOR_RUN_ID = "veigapunk-cursor-ultra-ufo-core-2026-08-25";
+const LEDGER_PATH = "data/improvement-ledger.jsonl";
+
+function mountFeatured(run) {
+  if (!run) {
+    const title = el("run-title");
+    if (title) title.textContent = "No featured run";
+    const summary = el("run-summary");
+    if (summary) summary.textContent = "";
+    return;
+  }
+  try {
+    renderFeatured(run);
+  } catch (err) {
+    console.error("speedrun featured render failed", err);
+    const title = el("run-title");
+    if (title) title.textContent = "Featured run unavailable";
+    const summary = el("run-summary");
+    if (summary) {
+      summary.textContent = `Featured run unavailable: ${errorMessage(err)}`;
+      summary.setAttribute("role", "alert");
+    }
+  }
+}
+
+function updateHeroFromLive(liveRun) {
+  const isLiveFleet =
+    liveRun.meter === "supergrok_weekly" ||
+    liveRun.meter === "devin_weekly" ||
+    /supergrok|swe2/.test(liveRun.id || "");
+  const heroMintBurn = el("hero-mint-burn");
+  const heroCompleteLabel = el("hero-complete-burn-label");
+  const heroSaved = el("hero-total-saved");
+  const heroSavedLabel = el("hero-total-saved-label");
+  if (isLiveFleet) {
+    if (heroMintBurn) heroMintBurn.textContent = String(liveRun.metrics?.l1_count ?? 8);
+    if (heroCompleteLabel) heroCompleteLabel.textContent = "bounty run L1s";
+    if (heroSaved) heroSaved.textContent = String(liveRun.metrics?.claim_ready_expected_usd ?? 0);
+    if (heroSavedLabel) heroSavedLabel.textContent = "claim-ready expected $";
+  } else {
+    const bc = liveRun.burn_clock;
+    if (heroMintBurn && bc) {
+      const h = bc.complete_burn_hours ?? bc.monthly_included_burn_hours_display;
+      heroMintBurn.textContent = h != null ? String(Math.round(Number(h))) : "—";
+    }
+    if (heroCompleteLabel) heroCompleteLabel.textContent = "Ultra complete burn (h)";
+    if (heroSaved) heroSaved.textContent = fmtUsd(totalSavedDisplay(liveRun)).replace("$", "");
+    if (heroSavedLabel) {
+      const mult = liveRun.total_saved?.multiple_vs_99_mint_complete_burn;
+      heroSavedLabel.textContent = mult ? `total saved @ complete burn (${mult}× $99)` : "total saved @ complete burn";
+    }
+  }
+}
+
+function mountLive(liveRun, liveCurve) {
+  if (!liveRun) {
+    const title = el("live-title");
+    if (title) title.textContent = "No live strip run";
+    const summary = el("live-summary");
+    if (summary) summary.textContent = "";
+    return;
+  }
+  try {
+    renderLiveStrip(liveRun, liveCurve);
+    updateHeroFromLive(liveRun);
+  } catch (err) {
+    console.error("speedrun live strip render failed", err);
+    const title = el("live-title");
+    if (title) title.textContent = "Live strip unavailable";
+    const summary = el("live-summary");
+    if (summary) {
+      summary.textContent = `Live strip unavailable: ${errorMessage(err)}`;
+      summary.setAttribute("role", "alert");
+    }
+  }
+}
+
+function mountCursor(cursorRun, cursorCurve) {
+  if (!cursorRun || !el("cursor-run")) return;
+  try {
+    renderCursorPanel(cursorRun, cursorCurve);
+  } catch (err) {
+    console.error("speedrun cursor render failed", err);
+    const title = el("cursor-title");
+    if (title) title.textContent = "Cursor run unavailable";
+    const summary = el("cursor-summary");
+    if (summary) {
+      summary.textContent = `Cursor run unavailable: ${errorMessage(err)}`;
+      summary.setAttribute("role", "alert");
+    }
+  }
+}
+
+function renderFatalError(err) {
+  const message = errorMessage(err);
+  console.error("speedrun fatal error", err);
+  const warning = el("data-warning");
+  if (warning && (warning.hidden || !warning.textContent)) {
+    showDataWarning([`page data unavailable — ${message}`]);
+  }
+  const runTitle = el("run-title");
+  if (runTitle) runTitle.textContent = "Board unavailable";
+  const runSummary = el("run-summary");
+  if (runSummary) {
+    runSummary.textContent = `Failed to load board: ${message}`;
+    runSummary.setAttribute("role", "alert");
+  }
+  const liveTitle = el("live-title");
+  if (liveTitle) liveTitle.textContent = "Live strip unavailable";
+  const liveSummary = el("live-summary");
+  if (liveSummary) liveSummary.textContent = "";
+  const cursorTitle = el("cursor-title");
+  if (cursorTitle) cursorTitle.textContent = "Cursor run unavailable";
+  const cursorSummary = el("cursor-summary");
+  if (cursorSummary) cursorSummary.textContent = "";
+  const boardStatus = el("board-filter-status");
+  if (boardStatus) boardStatus.textContent = "Board unavailable";
+  const boardEmpty = el("board-empty");
+  if (boardEmpty) {
+    boardEmpty.textContent = `Board unavailable: ${message}`;
+    boardEmpty.hidden = false;
+  }
+  for (const id of ["hero-n-runs", "hero-mint-burn", "hero-total-saved", "hero-live-pct"]) {
+    const node = el(id);
+    if (node) node.textContent = "—";
+  }
+  showPanelError(el("metrics-report-body"), `Report unavailable: ${message}`);
+  showPanelError(el("rubric-body"), `Rubric unavailable: ${message}`);
+  const taxonomyBody = el("taxonomy-body");
+  if (taxonomyBody) showPanelError(taxonomyBody, `Taxonomy unavailable: ${message}`);
+}
+
 async function main() {
-  const manifest = await loadJson("data/manifest.json");
+  let manifest;
+  try {
+    const manifestRaw = await loadJson("data/manifest.json");
+    if (!isPlainObject(manifestRaw) || !Array.isArray(manifestRaw.runs)) {
+      throw new Error("manifest must be an object with a runs array");
+    }
+    manifest = manifestRaw;
+  } catch (err) {
+    showDataWarning([`manifest unavailable — ${errorMessage(err)}`]);
+    throw err;
+  }
   const taxonomyPath = manifest.taxonomy || "data/categories.json";
-  const [taxonomyRaw, loaded] = await Promise.all([
+  const [taxonomyRaw, runResults, ledger] = await Promise.all([
     loadJsonSoft(taxonomyPath),
     Promise.all(
-      (manifest.runs || []).map(async (path) => ({ path, run: await loadJsonSoft(path) }))
+      manifest.runs.map(async (path) => {
+        if (typeof path !== "string" || !path) {
+          return { path, run: null };
+        }
+        return { path, run: await loadJsonSoft(path) };
+      })
     ),
+    loadLedgerSoft(LEDGER_PATH),
   ]);
-  const runs = loaded.map((row) => row.run).filter(Boolean);
-  const taxonomy =
-    taxonomyRaw && taxonomyRaw.categories && typeof taxonomyRaw.categories === "object"
-      ? taxonomyRaw
-      : buildFallbackTaxonomy(runs, manifest);
+  const warnings = [];
+  const runs = [];
+  for (const entry of runResults) {
+    const run = entry.run;
+    if (
+      isPlainObject(run) &&
+      typeof run.id === "string" &&
+      run.id.trim() !== ""
+    ) {
+      attachSourcePath(run, entry.path);
+      runs.push(run);
+    } else {
+      const path = typeof entry.path === "string" ? entry.path : String(entry.path);
+      warnings.push(
+        run == null
+          ? `skipped run ${path} (load failed)`
+          : `skipped run ${path} (invalid shape)`
+      );
+    }
+  }
+  let taxonomy;
+  if (isPlainObject(taxonomyRaw) && isPlainObject(taxonomyRaw.categories)) {
+    taxonomy = taxonomyRaw;
+  } else {
+    taxonomy = buildFallbackTaxonomy(runs, manifest);
+    warnings.push("taxonomy unavailable — derived from runs");
+  }
+  showDataWarning(warnings);
+
   renderBoard(runs, taxonomy);
   setupBoardFilters(runs, taxonomy);
   renderTaxonomy(taxonomy, manifest, runs);
-  const report = buildReport(runs, taxonomy, manifest);
-  renderReportPanel({ host: el("metrics-report-body"), report, taxonomy, runs, manifest });
-  const rubric = scoreDataset(runs, taxonomy, manifest, DEFAULT_WEIGHTS);
-  renderRubricPanel({ host: el("rubric-body"), rubric, weights: DEFAULT_WEIGHTS });
 
-  const byId = Object.fromEntries(runs.map((r) => [r.id, r]));
-  const featured = byId[manifest.featured_run_id] || runs[0];
-  if (featured) renderFeatured(featured);
-
-
-  const liveId = manifest.live_strip_run_id || "veigapunk-supergrok-oauth-groknight-2026-09-13";
-  const liveRun = byId[liveId];
-  const curvePath =
+  const byId = Object.fromEntries(runs.map((run) => [run.id, run]));
+  const featured = manifest.featured_run_id
+    ? byId[manifest.featured_run_id] || null
+    : null;
+  const liveId = manifest.live_strip_run_id || DEFAULT_LIVE_ID;
+  const liveRun = byId[liveId] || null;
+  const liveCurvePath =
     liveRun?.curve ||
     (liveId.includes("supergrok")
       ? "data/supergrok-groknight-curve.json"
@@ -780,41 +1360,22 @@ async function main() {
         : liveId.includes("codex-ultra")
           ? "data/codex-curve.json"
           : null);
-  const curve = curvePath ? await loadJsonSoft(curvePath) : null;
-  if (liveRun) {
-    renderLiveStrip(liveRun, curve);
-    const isLiveFleet = liveRun.meter === "supergrok_weekly" || liveRun.meter === "devin_weekly" || /supergrok|swe2/.test(liveRun.id || "");
-    const heroMintBurn = el("hero-mint-burn");
-    const heroCompleteLabel = el("hero-complete-burn-label");
-    const heroSaved = el("hero-total-saved");
-    const heroSavedLabel = el("hero-total-saved-label");
-    if (isLiveFleet) {
-      if (heroMintBurn) heroMintBurn.textContent = String(liveRun.metrics?.l1_count ?? 8);
-      if (heroCompleteLabel) heroCompleteLabel.textContent = "bounty run L1s";
-      if (heroSaved) heroSaved.textContent = String(liveRun.metrics?.claim_ready_expected_usd ?? 0);
-      if (heroSavedLabel) heroSavedLabel.textContent = "claim-ready expected $";
-    } else {
-      const bc = liveRun.burn_clock;
-      if (heroMintBurn && bc) {
-        const h = bc.complete_burn_hours ?? bc.monthly_included_burn_hours_display;
-        heroMintBurn.textContent = h != null ? String(Math.round(Number(h))) : "—";
-      }
-      if (heroCompleteLabel) heroCompleteLabel.textContent = "Ultra complete burn (h)";
-      if (heroSaved) heroSaved.textContent = fmtUsd(totalSavedDisplay(liveRun)).replace("$", "");
-      if (heroSavedLabel) {
-        const mult = liveRun.total_saved?.multiple_vs_99_mint_complete_burn;
-        heroSavedLabel.textContent = mult ? `total saved @ complete burn (${mult}× $99)` : "total saved @ complete burn";
-      }
-    }
-  }
+  const cursorRun = byId[CURSOR_RUN_ID] || null;
+  const cursorCurvePath = cursorRun
+    ? cursorRun.curve || "data/cursor-ultra-curve.json"
+    : null;
+  const [modules, liveCurve, cursorCurve] = await Promise.all([
+    importReportModules(),
+    liveRun && liveCurvePath ? loadJsonSoft(liveCurvePath) : Promise.resolve(null),
+    cursorRun && cursorCurvePath
+      ? loadJsonSoft(cursorCurvePath)
+      : Promise.resolve(null),
+  ]);
 
-  const cursorRun = byId["veigapunk-cursor-ultra-ufo-core-2026-08-25"];
-  if (cursorRun && el("cursor-run")) {
-    const cursorCurve = await loadJsonSoft(cursorRun.curve || "data/cursor-ultra-curve.json");
-    renderCursorPanel(cursorRun, cursorCurve);
-  }
+  mountReportAndRubric({ modules, runs, taxonomy, manifest, ledger });
+  mountFeatured(featured);
+  mountLive(liveRun, liveCurve);
+  mountCursor(cursorRun, cursorCurve);
 }
 
-main().catch((err) => {
-  if (el("run-summary")) el("run-summary").textContent = `Failed to load board: ${err.message}`;
-});
+main().catch(renderFatalError);
