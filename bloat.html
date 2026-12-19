@@ -370,6 +370,32 @@ footer strong { color: var(--body); }
   .ok-note { border: 1px solid #51ff0033; background: #51ff000a; border-radius: 10px; padding: 12px 14px;
     font-size: 0.88rem; color: var(--muted); margin-top: 28px; }
   .ok-note a { color: var(--green); }
+  .taste-tip { position: relative; display: block; margin: 12px 0 4px; font-size: 0.88rem; }
+  .taste-trigger { color: var(--green); border-bottom: 1px dashed #51ff0066; cursor: help; outline: none; }
+  .taste-trigger:hover, .taste-trigger:focus-visible { color: #a6ff7a; border-bottom-color: var(--green); }
+  .taste-trigger:focus-visible { outline: 1px solid var(--green); outline-offset: 3px; }
+  .taste-pop {
+    display: none; position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 40;
+    width: 100%; max-height: 72vh; overflow-y: auto; padding: 10px;
+    grid-template-columns: repeat(6, 1fr); gap: 6px;
+    background: #060806; border: 1px solid var(--green); border-radius: 10px;
+    box-shadow: 0 18px 60px #000c, 0 0 24px rgba(81,255,0,.12);
+  }
+  .taste-pop::after { content: ""; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px; }
+  .taste-tip:hover .taste-pop, .taste-tip:focus-within .taste-pop { display: grid; }
+  .taste-head { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-size: 0.64rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+  .taste-head b { color: #ff8a8a; }
+  .taste-bad, .taste-good { display: contents; }
+  .taste-good-label { display: none; }
+  .taste-pop figure { margin: 0; background: #000; border: 1px solid var(--border2); border-radius: 6px; overflow: hidden; }
+  .taste-bad figure { border-color: #ff3b3b66; }
+  .taste-pop img { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; background: #0a0d0a; }
+  .taste-pop figcaption { padding: 4px 5px; font-size: 0.57rem; line-height: 1.25; color: var(--muted); }
+  .taste-pop figcaption b { color: var(--fg); }
+  @media (max-width: 720px), (hover: none) {
+    .taste-pop { display: grid; position: static; width: auto; max-height: none; margin-top: 8px; grid-template-columns: repeat(3, 1fr); }
+  }
 </style>
 </head>
 <body>
@@ -565,6 +591,141 @@ footer strong { color: var(--body); }
       <li><strong>Use instead:</strong> the automation itself, unmediated · a 40-second screen capture · a README with working output in it</li>
       <li><strong>Evidence:</strong> operator session — demo request returned an onboarding flow pointing at another onboarding flow</li>
       <li><strong>Reopen:</strong> a public working demo. Not a deck, not a waitlist, not a thread, not a flowchart of the flow</li>
+    </ul>
+  </article>
+
+<article class="roast">
+    <div class="tag">killed · model provider · competent reverse</div>
+    <h2>Mistral — every good thing, reversed in competent fashion</h2>
+    <span class="status">KILLED</span><span class="status">API slop</span><span class="status">retired IDs</span>
+    <p>
+      Mistral had the pitch: open weights, a European lab, small models that actually ran, a chat API that
+      did not need a lore wiki. Then they <strong style="color:var(--fg)">reverse-maxxed every good thing</strong>
+      in competent fashion. Open weights became a halo; the catalog became a graveyard with
+      <strong style="color:var(--fg)">dead ids still listed</strong>; discovery needed a
+      <strong style="color:var(--fg)">chat-capable filter</strong> just to stop serving non-chat SKUs as if
+      they could hold a conversation.
+    </p>
+    <p>
+      Their own deprecated list retires the model; their API discovery still advertises it; the bundled catalog
+      still ships it. The default id is <code>devstral-medium-latest</code> — retired
+      <strong style="color:var(--fg)">2026-07-31</strong>. That is not drift, that is a
+      <strong style="color:var(--fg)">managed demolition</strong> of the one thing a provider has to get right:
+      know what models exist. Then Vibe arrives with quota accounting that needs a <code>call_source</code>
+      marker while a normal API key quietly burns the API budget until the 402. Subscription as vibe, billing
+      as ambush.
+    </p>
+    <ul>
+      <li><strong>Suck factor:</strong> high — open-weights trust spent on retired-ID necromancy and non-chat discovery</li>
+      <li><strong>What was good:</strong> open weights, cheap small models, one clean OpenAI-compatible endpoint</li>
+      <li><strong>What got reversed:</strong> catalog truth, discovery honesty, plan/API-key quota clarity</li>
+      <li><strong>Evidence:</strong> can1357/oh-my-pi#18244 (chat-capable discovery filter); 19 catalog ids past Mistral retirement dates, default <code>devstral-medium-latest</code> retired 2026-07-31; <code>/login mistral</code> bills the API budget while the Vibe client sends <code>call_source</code></li>
+      <li><strong>Use instead:</strong> an open-weights lab that ships the weights and the truth in the same release — Moonshot/Kimi when it has to be open, a provider with authoritative discovery when it has to be an API</li>
+      <li><strong>Reopen:</strong> discovery is authoritative, retired ids are pruned, Vibe quota attribution is documented instead of a hidden metadata dance</li>
+    </ul>
+  </article>
+
+<article class="roast">
+    <div class="tag">killed · model provider · ad empire</div>
+    <h2>Gemini — sundial peedchai's ad placement</h2>
+    <span class="status">KILLED</span><span class="status">not in the list</span><span class="status">AI-lergies</span>
+    <p>
+      Deep in tech twitter and the AI bubble, the only place you see Gemini is on ads — and you know exactly why:
+      an <strong style="color:var(--fg)">empire that is evidently DESPERATE to be useful and used again</strong>.
+      Google had the distribution monopoly, the search box, the Chrome tab, the Android phone; they managed to
+      <strong style="color:var(--fg)">fuck Google search, advance nothing, and become a meme</strong>.
+      Every good thing once said about Gemini got reversed in competent fashion.
+    </p>
+    <p>
+      The tell is taste. The flowcharts look like Gemini; the answers read like asking
+      <strong style="color:var(--fg)">sundial peedchai's opinion</strong> — not even in the game, man.
+      “Gemini doesn't even deserve a place in the list tbh.” “Ewwww gemini user.” If you tested them all,
+      you tested none thoroughly; if you asked Gemini which surface providers are best, you have already
+      disqualified your own opinion. The only nation that uses it is Brazil and they make sure to persist
+      ignorance there. <strong style="color:var(--fg)">GOOD JOB 'SUNDIAL PEECHAI'. clock ticks.</strong>
+    </p>
+    <ul>
+      <li><strong>Suck factor:</strong> max — ad-funded frontier cosplay, zero taste, total defaultness</li>
+      <li><strong>Where you see it:</strong> ads; tech twitter in the AI bubble; the occasional flowchart that looks like a crime scene</li>
+      <li><strong>What was good:</strong> distribution, search integration, cheap context, multimodal demo energy</li>
+      <li><strong>What got reversed:</strong> Google Search itself, product taste, the ability to be useful and used again without a media budget</li>
+      <li><strong>Evidence:</strong> operator profile — x.com/veigapunk: “only place you see gemini, EVER is on ads,” “one of the ugliest flowcharts ive seen,” “managed to fuck google search,” “doesnt even deserve a place in the list tbh”</li>
+      <li><strong>Use instead:</strong> anything with open weights, taste, and a non-ad roster — Kimi/Moonshot, DeepSeek, or whatever the bubble is actually using when the ad budget runs out</li>
+      <li><strong>Reopen:</strong> None. A new model name is not a new model; a Super Bowl ad is not a benchmark</li>
+    </ul>
+  </article>
+
+<article class="roast">
+    <div class="tag">killed · local AI cosplay · frontend crime scene</div>
+    <h2>Atomic Chat — 100% offline, 100% generic</h2>
+    <span class="status">KILLED</span><span class="status">Jan fork</span><span class="status">Webflow slop</span><span class="status">TurboQuant claims</span>
+    <p>
+      Atomic Chat claims it is “the simplest way to run open models on any hardware,” “100% offline,”
+      “no cloud, no account, no rate limits,” “trusted by 50+ partners,” “1000+ Models Available” and that
+      Google TurboQuant is built in for “8× Faster Inference” on H100 GPUs with “zero accuracy loss.”
+      Every one of those is a <strong style="color:var(--fg)">marketing vertical slice</strong> stacked on a
+      hard fork of Jan — their own repo still carries <code>jan*</code> / <code>@janhq/*</code> naming —
+      wearing a Webflow landing page with a six-product “Ecosystem” mega-menu: Sigma Browser, Atomic VPN,
+      Atomic Mail, Atomic Bot, Atomic Agent and a crypto wallet. “Private local AI” with an
+      <strong style="color:var(--fg)">Atomic Wallet upsell in the nav</strong>. XDDDD.
+    </p>
+    <p>
+      The frontend is the confession. Their own hero screenshot is a stock dark rectangle with the
+      generic Jan chat shell: tiny sidebar labels, truncation, a “Choose a Model” phone mockup threatening
+      “Closing the app will cancel the current download,” and a “Web Search / Deep Web Fetching” pitch
+      sitting inside a product advertised as <strong style="color:var(--fg)">100% offline, 0 bytes leave your device</strong>.
+      Then the landing page: dark gradient, 3D ecosystem icons, “Trusted by 50+ partners” logo carousel,
+      “NVIDIA Inception Program” badge, “TurboQuant compressed to just 3 bit,”
+      “Run agents in one click” (Hermes and OpenClaw — both already killed on this page) —
+      a pile of borrowed dropshipping energy with zero design language, zero typography decisions,
+      zero taste. Their wild claims expose the incompetence to the fullest: you cannot say
+      <em>simplest way</em>, <em>100% offline</em>, and <em>crypto wallet</em> in the same breath with a straight face.
+    </p>
+    <p>
+      Now compare that frontend to the actual operator sites in the hover evidence below: xsnap.app,
+      xsnapshot.app, Kami Kage × Fear of God, Plazir-15 (veigapunk.github.io), speedrun, omegaG,
+      omarchy usage, gkeep, rosebutton, xbgst-site and Horizon Halo. Same internet. Same fonts budget.
+      One side has <strong style="color:var(--fg)">systems</strong>; the other has a Webflow template and a
+      phone mockup. Lack of taste is not a detail — it is the whole UI.
+    </p>
+    <div class="taste-tip">
+      <span class="taste-trigger" tabindex="0">hover evidence: atomic.chat vs actual frontends →</span>
+      <div class="taste-pop" role="group" aria-label="Frontend taste comparison: Atomic Chat versus operator frontend sites">
+        <div class="taste-head"><span><b>red</b> · atomic.chat + its Jan-fork app</span><span>rest · frontends with actual taste · webp</span></div>
+        <div class="taste-bad">
+          <figure>
+            <img src="assets/bloat/atomic-site.webp" width="480" height="300" loading="lazy" decoding="async" alt="Atomic Chat landing page: generic dark Webflow hero with Ecosystem menu and TurboQuant badge" />
+            <figcaption><b>atomic.chat</b> — Webflow hero, partner badge, ecosystem nav; no identity</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/bloat/atomic-app.webp" width="480" height="300" loading="lazy" decoding="async" alt="Atomic Chat app screenshot: generic Jan-style dark chat UI with model picker phone mockup" />
+            <figcaption><b>Atomic Chat app</b> — Jan fork with default dark shell; “100% offline” and “Deep Web Fetching” in the same frame</figcaption>
+          </figure>
+        </div>
+        <div class="taste-good-label">meanwhile — frontends with actual taste</div>
+        <div class="taste-good">
+          <figure><img src="assets/bloat/xsnap.webp" width="480" height="300" loading="lazy" decoding="async" alt="xsnap.app landing page: precise editorial typography with a real product screenshot" /><figcaption><b>xsnap.app</b> — editorial type, real product shot</figcaption></figure>
+          <figure><img src="assets/bloat/xsnapshot.webp" width="480" height="300" loading="lazy" decoding="async" alt="xsnapshot.app landing page: dark mono console layout with snapshot metrics" /><figcaption><b>xsnapshot.app</b> — machine record, mono discipline</figcaption></figure>
+          <figure><img src="assets/bloat/plazir.webp" width="480" height="300" loading="lazy" decoding="async" alt="Plazir-15 fan codex landing page with domed planet hero and card grid" /><figcaption><b>veigapunk.github.io</b> — Plazir-15 codex</figcaption></figure>
+          <figure><img src="assets/bloat/kami-kage.webp" width="480" height="300" loading="lazy" decoding="async" alt="adidas Kami Kage x Fear of God editorial collab page with full-bleed hero" /><figcaption><b>adidas Kami Kage × Fear of God</b> — editorial collab</figcaption></figure>
+          <figure><img src="assets/bloat/speedrun.webp" width="480" height="300" loading="lazy" decoding="async" alt="DS4CC Speedrun page: dense mono data tables without visual noise" /><figcaption><b>speedrun</b> — dense mono, clear hierarchy</figcaption></figure>
+          <figure><img src="assets/bloat/omegag.webp" width="480" height="300" loading="lazy" decoding="async" alt="omegaG product page with DualSense controller render and neon Vibe City lettering" /><figcaption><b>omegaG</b> — product render, one identity</figcaption></figure>
+          <figure><img src="assets/bloat/omarchy-usage.webp" width="480" height="300" loading="lazy" decoding="async" alt="Omarchy Usage Tray page with crisp terminal typography and install block" /><figcaption><b>omarchy usage</b> — utility page with rhythm</figcaption></figure>
+          <figure><img src="assets/bloat/gkeep.webp" width="480" height="300" loading="lazy" decoding="async" alt="gkeep local post-it notes page with a single high-contrast accent" /><figcaption><b>gkeep</b> — tiny scope, exact execution</figcaption></figure>
+          <figure><img src="assets/bloat/rosebutton.webp" width="480" height="300" loading="lazy" decoding="async" alt="rosebutton page: dark landing with pink accent and structured layout" /><figcaption><b>rosebutton</b> — accent discipline, clean cards</figcaption></figure>
+          <figure><img src="assets/bloat/xbgst-site.webp" width="480" height="300" loading="lazy" decoding="async" alt="xbgst-site public hub page with large editorial title and structured sections" /><figcaption><b>xbgst-site</b> — public hub, clear voice</figcaption></figure>
+          <figure><img src="assets/bloat/horizon-halo.webp" width="480" height="300" loading="lazy" decoding="async" alt="Horizon Halo design language page with green console typography and terminal canvas" /><figcaption><b>Horizon Halo</b> — the design system itself</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <ul>
+      <li><strong>Suck factor:</strong> max — wild claims + Webflow slop + Jan-fork frontend + crypto-wallet ecosystem</li>
+      <li><strong>Claims:</strong> “simplest way,” “100% offline,” “0 bytes,” “1000+ models,” “50+ partners,” “8× faster / 6× less memory / zero accuracy loss”</li>
+      <li><strong>Reality:</strong> hard fork of Jan still carrying jan names; generic default chat UI; Webflow landing page selling VPN, mail, browser, bot, agent and wallet under a “local AI” headline; TurboQuant H100 copy on a desktop app; “offline” app with web search / deep web fetching</li>
+      <li><strong>Taste check:</strong> hover the evidence above — xsnap.app, xsnapshot.app, adidas Kami Kage × Fear of God, veigapunk.github.io (Plazir-15), speedrun, omegaG, omarchy usage, gkeep, rosebutton, xbgst-site, Horizon Halo. Same web, different species</li>
+      <li><strong>Evidence:</strong> atomic.chat landing copy + hero UI; AtomicBot-ai/Atomic-Chat AGENTS.md: “hard fork of Jan; much of the tree still carries jan* / @janhq/* names”; atomic.chat ecosystem nav (Sigma Browser · Atomic VPN · Atomic Mail · Atomic Bot · Atomic Agent · Atomic Wallet)</li>
+      <li><strong>Use instead:</strong> a local inference engine that shuts up and exposes an OpenAI-compatible port — llama.cpp, vLLM, or an app whose frontend was designed by someone with eyes</li>
+      <li><strong>Reopen:</strong> none — when the app UI has a design system, the claims match the product, and the nav doesn’t sell a crypto wallet</li>
     </ul>
   </article>
 
