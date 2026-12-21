@@ -6,6 +6,16 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+const cliArguments = process.argv.slice(2);
+if (cliArguments.length === 1 && (cliArguments[0] === "--help" || cliArguments[0] === "-h")) {
+  console.log("Usage: node scripts/check-opencode-install.mjs");
+  process.exit(0);
+}
+if (cliArguments.length > 0) {
+  console.error(`Error: unknown argument: ${cliArguments[0]}`);
+  process.exit(2);
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const temporary = await mkdtemp(path.join(os.tmpdir(), "ds4cc-opencode-"));
 const godspeedDirective = await readFile(

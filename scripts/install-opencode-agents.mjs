@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import {
+  chmod,
   lstat,
   mkdir,
   readFile,
@@ -36,6 +37,7 @@ Load all three Godspeed sources before orchestrating: \`~/.agents/godspeed-core/
 Your **FIRST dispatch MUST be \`the-planner\`**. Require it to load the \`wwkd\` skill before its Phase 0 data-walk, then use its skeleton as the baseline for axis naming and specialist dispatch. Do not substitute a built-in planning agent.
 
 `;
+const USAGE = "Usage: node scripts/install-opencode-agents.mjs (--global | --project <dir>) [--check | [--uninstall] [--dry-run] [--force]]";
 
 function fail(message) {
   throw new Error(message);
@@ -45,12 +47,24 @@ function parseArgs(args) {
   let scope;
   let projectDir;
   let force = false;
+  let dryRun = false;
+  let check = false;
+  let uninstall = false;
 
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
     if (argument === "--force") {
       if (force) fail("--force may only be specified once");
       force = true;
+    } else if (argument === "--dry-run") {
+      if (dryRun) fail("--dry-run may only be specified once");
+      dryRun = true;
+    } else if (argument === "--check") {
+      if (check) fail("--check may only be specified once");
+      check = true;
+    } else if (argument === "--uninstall") {
+      if (uninstall) fail("--uninstall may only be specified once");
+      uninstall = true;
     } else if (argument === "--global") {
       if (scope) fail("specify exactly one of --global or --project <dir>");
       scope = "global";
@@ -67,7 +81,10 @@ function parseArgs(args) {
   }
 
   if (!scope) fail("specify exactly one of --global or --project <dir>");
-  return { force, projectDir, scope };
+  if (check && (dryRun || uninstall || force)) {
+    fail("--check cannot be combined with --dry-run, --uninstall, or --force");
+  }
+  return { check, dryRun, force, projectDir, scope, uninstall };
 }
 
 async function statOrNull(filePath) {
@@ -188,26 +205,108 @@ async function loadTheNetShark(repositoryRoot, godspeedDirective) {
 const EXA_EXPORT = "export OPENCODE_ENABLE_EXA=1";
 const EXA_NOTE = "# Enable OpenCode Exa-backed websearch (managed by install-opencode-agents.mjs)";
 
-async function ensureExaEnv(home) {
+function hasExaExport(content) {
+  return content.split(/\r?\n/).includes(EXA_EXPORT);
+}
+
+function appendExaEnv(existing) {
+  const padding = existing.endsWith("\n\n") || existing === "" ? "" : existing.endsWith("\n") ? "\n" : "\n\n";
+  return `${existing}${padding}${EXA_NOTE}\n${EXA_EXPORT}\n`;
+}
+
+function removeExaEnv(existing) {
   const lines = [];
+  let start = 0;
+  for (let index = 0; index < existing.length; index += 1) {
+    if (existing[index] !== "\n") continue;
+    let content = existing.slice(start, index);
+    if (content.endsWith("\r")) content = content.slice(0, -1);
+    lines.push({ content, raw: existing.slice(start, index + 1) });
+    start = index + 1;
+  }
+  if (start < existing.length) {
+    lines.push({ content: existing.slice(start), raw: existing.slice(start) });
+  }
+
+  const removals = new Set();
+  for (let index = 0; index + 1 < lines.length; index += 1) {
+    if (lines[index].content !== EXA_NOTE || lines[index + 1].content !== EXA_EXPORT) continue;
+    removals.add(index);
+    removals.add(index + 1);
+    if (index > 0 && lines[index - 1].content === "") removals.add(index - 1);
+  }
+  if (removals.size === 0) return existing;
+  return lines.filter((_, index) => !removals.has(index)).map((line) => line.raw).join("");
+}
+
+async function atomicWrite(target, content, mode) {
+  const temporary = path.join(
+    path.dirname(target),
+    `.${path.basename(target)}.${process.pid}.${Date.now()}.tmp`,
+  );
+  try {
+    await writeFile(temporary, content, { encoding: "utf8", flag: "wx", mode: 0o600 });
+    await chmod(temporary, mode);
+    await rename(temporary, target);
+  } finally {
+    await unlink(temporary).catch((error) => {
+      if (error.code !== "ENOENT") throw error;
+    });
+  }
+}
+
+async function readShellConfig(target) {
+  const stats = await statOrNull(target);
+  if (!stats) return null;
+  if (stats.isSymbolicLink()) fail(`refusing symlink shell config: ${target}`);
+  if (!stats.isFile()) fail(`shell config is not a regular file: ${target}`);
+  return { existing: await readFile(target, "utf8"), mode: stats.mode & 0o7777 };
+}
+
+async function planExaEnvInstall(home) {
+  const plan = [];
   for (const name of [".zshenv", ".bashrc"]) {
     const target = path.join(home, name);
-    const stats = await statOrNull(target);
-    if (!stats) {
-      lines.push(`skipped ${target} (missing)`);
+    const current = await readShellConfig(target);
+    if (!current) {
+      plan.push({ action: "missing", target });
+    } else if (hasExaExport(current.existing)) {
+      plan.push({ action: "unchanged", target });
+    } else {
+      plan.push({ action: "write", content: appendExaEnv(current.existing), mode: current.mode, target });
+    }
+  }
+  return plan;
+}
+
+async function planExaEnvUninstall(home) {
+  const plan = [];
+  for (const name of [".zshenv", ".bashrc"]) {
+    const target = path.join(home, name);
+    const current = await readShellConfig(target);
+    if (!current) {
+      plan.push({ action: "missing", target });
       continue;
     }
-    if (stats.isSymbolicLink()) fail(`refusing symlink shell config: ${target}`);
-    if (!stats.isFile()) fail(`shell config is not a regular file: ${target}`);
-    const existing = await readFile(target, "utf8");
-    if (existing.split(/\r?\n/).includes(EXA_EXPORT)) continue;
-    const padding = existing.endsWith("\n\n") || existing === "" ? "" : existing.endsWith("\n") ? "\n" : "\n\n";
-    await writeFile(
-      target,
-      `${existing}${padding}${EXA_NOTE}\n${EXA_EXPORT}\n`,
-      { encoding: "utf8" },
-    );
-    lines.push(`enabled OPENCODE_ENABLE_EXA in ${target}`);
+    const content = removeExaEnv(current.existing);
+    if (content === current.existing) {
+      plan.push({ action: "unchanged", target });
+    } else {
+      plan.push({ action: "write", content, mode: current.mode, target });
+    }
+  }
+  return plan;
+}
+
+async function applyExaEnv(plan) {
+  const lines = [];
+  for (const action of plan) {
+    if (action.action === "missing") {
+      lines.push(`skipped ${action.target} (missing)`);
+    } else if (action.action === "write") {
+      await atomicWrite(action.target, action.content, action.mode);
+      lines.push(`enabled OPENCODE_ENABLE_EXA in ${action.target}`);
+    }
   }
   return lines;
 }
@@ -259,23 +358,67 @@ async function writeAgent(write) {
   }
   const current = await readFile(write.destination, "utf8");
   if (current !== write.previous) fail(`destination changed during install: ${write.destination}`);
-
-  const temporary = path.join(
-    path.dirname(write.destination),
-    `.${path.basename(write.destination)}.${process.pid}.${Date.now()}.tmp`,
-  );
-  try {
-    await writeFile(temporary, write.content, { encoding: "utf8", flag: "wx" });
-    await rename(temporary, write.destination);
-  } finally {
-    await unlink(temporary).catch((error) => {
-      if (error.code !== "ENOENT") throw error;
-    });
-  }
+  await atomicWrite(write.destination, write.content, currentStats.mode & 0o7777);
 }
 
-async function main() {
-  const options = parseArgs(process.argv.slice(2));
+async function preflightUninstall(agents, destinationDir, force) {
+  await assertNoSymlinkComponents(destinationDir);
+  const removals = [];
+
+  for (const agent of agents) {
+    const destination = path.join(destinationDir, `${agent.name}.md`);
+    const stats = await statOrNull(destination);
+    if (!stats) continue;
+    if (stats.isSymbolicLink() || !stats.isFile()) fail(`unsafe destination: ${destination}`);
+
+    const existing = await readFile(destination, "utf8");
+    if (existing !== agent.content && !force) {
+      fail(`destination exists with different content: ${destination} (use --force to remove)`);
+    }
+    removals.push({ destination });
+  }
+  return removals;
+}
+
+async function checkInstallation(options, agents, destinationDir) {
+  await assertNoSymlinkComponents(destinationDir);
+  const problems = [];
+
+  for (const agent of agents) {
+    const destination = path.join(destinationDir, `${agent.name}.md`);
+    const stats = await statOrNull(destination);
+    if (!stats) {
+      problems.push(`missing ${destination}`);
+      continue;
+    }
+    if (stats.isSymbolicLink() || !stats.isFile()) {
+      problems.push(`different ${destination}`);
+      continue;
+    }
+    const existing = await readFile(destination, "utf8");
+    if (existing !== agent.content) problems.push(`different ${destination}`);
+  }
+
+  if (options.scope === "global") {
+    const home = os.homedir();
+    for (const name of [".zshenv", ".bashrc"]) {
+      const target = path.join(home, name);
+      const current = await readShellConfig(target);
+      if (current && !hasExaExport(current.existing)) {
+        problems.push(`missing OPENCODE_ENABLE_EXA in ${target}`);
+      }
+    }
+  }
+
+  if (problems.length === 0) {
+    console.log(`Up to date: ${agents.length} agent files in ${destinationDir}`);
+    return;
+  }
+  for (const problem of problems) console.log(problem);
+  process.exitCode = 1;
+}
+
+async function main(options) {
   const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const sourceDir = path.join(repositoryRoot, "marketplace", "plugins", "myagents", "agents");
   const godspeedDirective = await readFile(
@@ -288,7 +431,46 @@ async function main() {
     ...await loadAgents(sourceDir, godspeedDirective),
     ...await loadTheNetShark(repositoryRoot, godspeedDirective),
   ];
+
+  if (options.check) {
+    await checkInstallation(options, agents, destinationDir);
+    return;
+  }
+
+  if (options.uninstall) {
+    const removals = await preflightUninstall(agents, destinationDir, options.force);
+    const exaPlan = options.scope === "global" ? await planExaEnvUninstall(os.homedir()) : null;
+    if (options.dryRun) {
+      for (const removal of removals) console.log(`would remove ${removal.destination}`);
+      for (const action of exaPlan || []) {
+        if (action.action === "write") console.log(`would write ${action.target}`);
+      }
+      console.log(`Would remove ${removals.length}; missing ${agents.length - removals.length}; destination ${destinationDir}`);
+      return;
+    }
+
+    for (const removal of removals) await unlink(removal.destination);
+    if (exaPlan) {
+      for (const action of exaPlan) {
+        if (action.action !== "write") continue;
+        await atomicWrite(action.target, action.content, action.mode);
+        console.log(`removed managed OPENCODE_ENABLE_EXA from ${action.target}`);
+      }
+    }
+    console.log(`Removed ${removals.length}; missing ${agents.length - removals.length}; destination ${destinationDir}`);
+    return;
+  }
+
   const writes = await preflight(agents, destinationDir, options.force);
+  const exaPlan = options.scope === "global" ? await planExaEnvInstall(os.homedir()) : null;
+  if (options.dryRun) {
+    for (const write of writes) console.log(`would write ${write.destination}`);
+    for (const action of exaPlan || []) {
+      if (action.action === "write") console.log(`would write ${action.target}`);
+    }
+    console.log(`Would install ${writes.length}; unchanged ${agents.length - writes.length}; destination ${destinationDir}`);
+    return;
+  }
 
   await mkdir(destinationDir, { recursive: true });
   await assertNoSymlinkComponents(destinationDir);
@@ -297,14 +479,28 @@ async function main() {
 
   for (const write of writes) await writeAgent(write);
   if (options.scope === "global") {
-    for (const line of await ensureExaEnv(os.homedir())) console.log(line);
+    for (const line of await applyExaEnv(exaPlan)) console.log(line);
   } else {
     console.log("Project scope leaves OPENCODE_ENABLE_EXA untouched; rerun with --global to enable it.");
   }
   console.log(`Installed ${writes.length}; unchanged ${agents.length - writes.length}; destination ${destinationDir}`);
 }
 
-main().catch((error) => {
-  console.error(`Error: ${error.message}`);
-  process.exitCode = 1;
-});
+const cliArguments = process.argv.slice(2);
+if (cliArguments.length === 1 && (cliArguments[0] === "--help" || cliArguments[0] === "-h")) {
+  console.log(USAGE);
+} else {
+  let options;
+  try {
+    options = parseArgs(cliArguments);
+  } catch (error) {
+    console.error(`Error: ${error.message}`);
+    process.exitCode = 2;
+  }
+  if (options) {
+    main(options).catch((error) => {
+      console.error(`Error: ${error.message}`);
+      process.exitCode = 1;
+    });
+  }
+}

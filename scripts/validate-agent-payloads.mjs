@@ -4,6 +4,16 @@ import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+const cliArguments = process.argv.slice(2);
+if (cliArguments.length === 1 && (cliArguments[0] === "--help" || cliArguments[0] === "-h")) {
+  console.log("Usage: node scripts/validate-agent-payloads.mjs");
+  process.exit(0);
+}
+if (cliArguments.length > 0) {
+  console.error(`Error: unknown argument: ${cliArguments[0]}`);
+  process.exit(2);
+}
+
 const EXPECTED_AGENTS = [
   "the-architect",
   "the-bootstrapper",
@@ -105,7 +115,10 @@ for (const filename of files) {
 
 const canonicalDir = path.resolve(root, "..", "myagents");
 const canonicalExists = await exists(canonicalDir);
-check(canonicalExists, "mandatory standalone canonical authority ../myagents is missing");
+check(
+  canonicalExists,
+  "mandatory standalone canonical authority ../myagents is missing (run: git clone https://github.com/VeigaPunk/myagents ../myagents)",
+);
 if (canonicalExists) {
   const canonicalFiles = (await readdir(canonicalDir)).filter((name) => /^the-[a-z0-9-]+\.md$/.test(name)).sort();
   const expectedCanonical = EXPECTED_AGENTS.map((name) => `${name}.md`).sort();
