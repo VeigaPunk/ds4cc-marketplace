@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -129,37 +130,92 @@ class KimiMarketplaceTests(unittest.TestCase):
             with self.assertRaisesRegex(BUILDER.ValidationError, "description is empty"):
                 BUILDER.load_plugin(path)
 
-    def test_check_validates_checked_in_catalog_without_artifacts(self):
-        result = subprocess.run(
-            ["python3", str(SCRIPT), "--root", str(ROOT), "--check"],
+    def check(self, output: Path) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            ["python3", str(SCRIPT), "--root", str(ROOT), "--output", str(output), "--check"],
             text=True,
             capture_output=True,
         )
+
+    def snapshot(self, output: Path) -> dict:
+        return {
+            path.relative_to(output): (path.stat().st_ino, path.stat().st_mtime_ns)
+            for path in output.rglob("*")
+            if path.is_file()
+        }
+
+    def built_output(self) -> Path:
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        output = Path(temporary.name)
+        self.build(output)
+        return output
+
+    def test_checked_in_catalog_and_artifacts_are_current(self):
+        result = self.check(ROOT / ".kimi-plugin")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("validated 20", result.stdout)
+
+    def test_check_and_rebuild_leave_current_output_untouched(self):
+        output = self.built_output()
+        before = self.snapshot(output)
+        self.assertEqual(self.check(output).returncode, 0)
+        self.build(output)
+        self.assertEqual(self.snapshot(output), before)
+
+    def test_check_rejects_drift_and_build_repairs_it(self):
+        output = self.built_output()
+        artifacts = output / "artifacts"
+        victim = next(artifacts.glob("the-netsshark-*.zip"))
+        other = next(artifacts.glob("ds4cc-*.zip"))
+        catalog = output / "marketplace.json"
+        original = {path: path.read_bytes() for path in (victim, catalog)}
+        orphan = artifacts / "the-netsshark-0.0.1.zip"
+        cases = {
+            "missing artifact": lambda: victim.unlink(),
+            "stale artifact": lambda: victim.write_bytes(other.read_bytes()),
+            "unreadable artifact": lambda: victim.write_bytes(original[victim][:200]),
+            "not in the catalog": lambda: orphan.write_bytes(original[victim]),
+            "catalog is stale": lambda: catalog.write_bytes(original[catalog] + b"\n"),
+        }
+        for message, damage in cases.items():
+            with self.subTest(message):
+                damage()
+                damaged = self.snapshot(output)
+                result = self.check(output)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(self.snapshot(output), damaged)
+                self.build(output)
+                self.assertEqual(self.check(output).returncode, 0)
+                self.assertFalse(orphan.exists())
+                for path, data in original.items():
+                    self.assertEqual(path.read_bytes(), data)
+
+    def test_archive_from_another_deflate_build_is_current(self):
+        output = self.built_output()
+        artifact = next((output / "artifacts").glob("ds4cc-*.zip"))
+        with zipfile.ZipFile(artifact) as archive:
+            members = [(info, archive.read(info)) for info in archive.infolist()]
+        size = artifact.stat().st_size
+        with zipfile.ZipFile(artifact, "w") as archive:
+            for info, data in members:
+                archive.writestr(info, data, compresslevel=1)
+        self.assertNotEqual(artifact.stat().st_size, size)
+        before = self.snapshot(output)
+        self.assertEqual(self.check(output).returncode, 0)
+        self.build(output)
+        self.assertEqual(self.snapshot(output), before)
+
+    def test_interrupted_write_keeps_the_previous_file(self):
         with tempfile.TemporaryDirectory() as temporary:
-            output = Path(temporary)
-            (output / "marketplace.json").write_bytes(
-                (ROOT / ".kimi-plugin" / "marketplace.json").read_bytes()
-            )
-            before = sorted(path.relative_to(output) for path in output.rglob("*"))
-            result = subprocess.run(
-                [
-                    "python3",
-                    str(SCRIPT),
-                    "--root",
-                    str(ROOT),
-                    "--output",
-                    str(output),
-                    "--check",
-                ],
-                text=True,
-                capture_output=True,
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(
-                sorted(path.relative_to(output) for path in output.rglob("*")), before
-            )
+            target = Path(temporary) / "plugin.zip"
+            target.write_bytes(b"previous")
+            with mock.patch.object(BUILDER.os, "replace", side_effect=OSError("interrupted")):
+                with self.assertRaises(OSError):
+                    BUILDER.write_atomic(target, b"next")
+            self.assertEqual(target.read_bytes(), b"previous")
+            self.assertEqual(list(Path(temporary).iterdir()), [target])
 
 
 if __name__ == "__main__":
