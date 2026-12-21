@@ -169,6 +169,43 @@ class MarketplaceCatalogDriftTests(unittest.TestCase):
             rel_tokens = set(links[url].get("rel", "").split())
             self.assertTrue({"sponsored", "nofollow", "noopener"}.issubset(rel_tokens))
 
+    def test_documents_state_the_current_plugin_count(self):
+        documents = (
+            "README.md",
+            "GROK_PASTE.md",
+            "HIGHLIGHTS.md",
+            "apps-sdk/README.md",
+            "apps-sdk/SUBMISSION.md",
+            "burnerchrome/marketplace.html",
+        )
+        count = re.compile(
+            r"\b(\d+)[ -]plugins?\b"
+            r"|\b[Aa]ll (\d+)\b"
+            r"|\b(?:Plugins|Full catalog) \((\d+)\)"
+        )
+        for name in documents:
+            text = (ROOT / name).read_text(encoding="utf-8")
+            stated = [int(match[match.lastindex]) for match in count.finditer(text)]
+            with self.subTest(document=name):
+                self.assertTrue(stated, "document no longer states a plugin count")
+                self.assertEqual(set(stated), {len(self.canonical)})
+
+    def test_document_plugin_lists_are_complete(self):
+        lists = {
+            "README.md": r"\n## Plugins \(.*?\n## ",
+            "GROK_PASTE.md": r"\n## Full catalog \(.*?\n\n.*?\n",
+            "HIGHLIGHTS.md": r"\*\*SSoT catalog \(.*?\*\*Not marketplace plugins",
+            "HIGHLIGHTS.md install loop": r"\nfor plugin in .*?; do",
+            "burnerchrome/marketplace.html": r"Full catalog \(.*?</ul>",
+        }
+        for label, pattern in lists.items():
+            text = (ROOT / label.split()[0]).read_text(encoding="utf-8")
+            with self.subTest(document=label):
+                section = re.search(pattern, text, re.DOTALL)
+                self.assertIsNotNone(section)
+                listed = set(re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", section.group()))
+                self.assertEqual(set(self.canonical) - listed, set())
+
     def test_grok_plugin_index_names_and_versions(self):
         catalog = read_json(ROOT / ".grok-plugin" / "plugin-index.json")
         self.assert_names(
