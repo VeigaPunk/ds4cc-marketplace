@@ -45,12 +45,13 @@ jobs:
         working-directory: ds4cc-marketplace
         run: node scripts/check-opencode-install.mjs
 
-      # Build Kimi plugin archives before Pages upload so the catalog is installable.
-      - name: Test and build Kimi marketplace
+      # Build Kimi plugin archives before Pages upload so the catalog is installable,
+      # then test the archives that will be uploaded.
+      - name: Build and test Kimi marketplace
         working-directory: ds4cc-marketplace
         run: |
-          python3 -m unittest -v tests.test_build_kimi_marketplace
           python3 scripts/build-kimi-marketplace.py
+          python3 -m unittest -v tests.test_build_kimi_marketplace
 
       - name: Test marketplace validator
         env:
