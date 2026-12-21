@@ -4,7 +4,7 @@
 
 Static plugin payloads for **Grok Build**, **Codex**, **Kimi Code CLI**, and **OpenCode**, plus **cursor-agent** (Cursor CLI / cloud Agents) as a Few Good CLIs™ host. OpenCode agents ship through a dependency-free bootstrap script (OpenCode has no marketplace protocol).
 
-Nineteen curated plugins, Rust-validated and curation-gated. Register one repo, install what you need, ship.
+Twenty curated plugins, Rust-validated and curation-gated. Register one repo, install what you need, ship.
 
 | Host | Catalog |
 | --- | --- |
@@ -221,7 +221,7 @@ OpenCode installer injects Godspeed + orch (XBGST posture) automatically. DS4CC'
 
 ## OpenAI Apps SDK
 
-The read-only Apps SDK wrapper in `apps-sdk/` exposes only an explicitly reviewed subset through a production MCP endpoint and embedded catalog widget. It is not the public 19-plugin marketplace. It is configured for `https://app.ds4cc.com/mcp`, includes required tool annotations and widget CSP/domain metadata, and provides public privacy, terms, support, health, and domain-verification routes.
+The read-only Apps SDK wrapper in `apps-sdk/` exposes only an explicitly reviewed subset through a production MCP endpoint and embedded catalog widget. It is not the public 20-plugin marketplace. It is configured for `https://app.ds4cc.com/mcp`, includes required tool annotations and widget CSP/domain metadata, and provides public privacy, terms, support, health, and domain-verification routes.
 
 ```bash
 cd apps-sdk
@@ -232,9 +232,9 @@ npm test
 
 Deploy with the root `render.yaml` blueprint or `apps-sdk/Dockerfile`, attach `app.ds4cc.com`, and follow `apps-sdk/SUBMISSION.md` for the OpenAI plugin portal fields and tests.
 
-## Plugins (19)
+## Plugins (20)
 
-SSoT: `marketplace/plugins/<name>/` and `marketplace/marketplace.json` (19 entries). Drafts under `drafts/` are **not** catalog plugins.
+SSoT: `marketplace/plugins/<name>/` and `marketplace/marketplace.json` (20 entries). Drafts under `drafts/` are **not** catalog plugins.
 
 | Plugin | Category | Description |
 |---|---|---|
@@ -249,6 +249,7 @@ SSoT: `marketplace/plugins/<name>/` and `marketplace/marketplace.json` (19 entri
 | `myskills` | Developer | Curated skill inventory & workflow helpers |
 | `punk-records-brain` | Developer | Vegapunk multi-personality round table (Stella + six satellites; conversation is the product) |
 | `sekhmet` | Developer | Always-available swarm substrate (xbreed L3; Rust `xbrd-spark`, up to 64 runners) |
+| `shokunin` | Developer | Craft posture: one axis-move per round, per-axis judge verdicts, strict Pareto admission |
 | `spoderman` | Developer | Attack harness & hook safety research |
 | `the-almanacker` | Developer | Gemini Notebook / NotebookLM adapter (0.2.1) |
 | `the-kimiraikoner` | Developer | Kimi web UI adapter (agent-browser / CDP) |
@@ -352,7 +353,7 @@ A `SKILL.md` is **actionable** if its body (after frontmatter) contains at least
 
 ## Official OpenAI submission bundle
 
-The OpenAI submission is the isolated source tree at `official/ds4cc/`, not the public plugin at `marketplace/plugins/ds4cc/` and not the public 19-plugin marketplace. Its skill uses only the read-only `browse_ds4cc_marketplace` MCP tool and reviewed results. Build the deterministic, path-safe archive locally:
+The OpenAI submission is the isolated source tree at `official/ds4cc/`, not the public plugin at `marketplace/plugins/ds4cc/` and not the public 20-plugin marketplace. Its skill uses only the read-only `browse_ds4cc_marketplace` MCP tool and reviewed results. Build the deterministic, path-safe archive locally:
 
 ```bash
 python3 scripts/build-ds4cc-submission.py
