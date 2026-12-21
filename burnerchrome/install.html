@@ -4,9 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Install — Musketeer family</title>
-  <meta name="description" content="Four CDP adapters. One permanent burner Chrome. Persistent OAuth for web-GUI-only features." />
+  <meta name="description" content="Marketplace plugins give Grok and Codex the skills. The four public repos install the host CLIs and musketeer-chrome. Plugins alone do not launch Chrome." />
   <meta name="theme-color" content="#0c0c0b" />
   <link rel="canonical" href="https://ds4cc.com/burnerchrome/install.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Install — Musketeer family" />
+  <meta property="og:description" content="Marketplace plugins give Grok and Codex the skills. The four public repos install the host CLIs and musketeer-chrome. Plugins alone do not launch Chrome." />
+  <meta property="og:url" content="https://ds4cc.com/burnerchrome/install.html" />
+  <meta property="og:image" content="https://ds4cc.com/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preload" href="fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/JetBrainsMonoNLNerdFontMono-Medium.woff2" as="font" type="font/woff2" crossorigin />
@@ -51,7 +59,7 @@
         </div>
         <div data-pane="one"><div class="copy">
   <div class="copyhead"><span>one-paste.sh</span><button type="button" data-copy="inst-one">Copy</button></div>
-  <pre><code id="inst-one">#!/usr/bin/env bash
+  <pre tabindex="0" role="region" aria-label="one-paste.sh"><code id="inst-one">#!/usr/bin/env bash
 # Musketeer family — one paste. Review before running.
 set -euo pipefail
 export PATH=&quot;${HOME}/.local/bin:${PATH}&quot;

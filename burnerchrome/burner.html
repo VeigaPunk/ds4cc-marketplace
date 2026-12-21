@@ -4,9 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Burner Chrome — Musketeer family</title>
-  <meta name="description" content="Four CDP adapters. One permanent burner Chrome. Persistent OAuth for web-GUI-only features." />
+  <meta name="description" content="musketeer-chrome (also installed as ds4cc-chrome) launches stable Chrome for Testing into a dedicated profile." />
   <meta name="theme-color" content="#0c0c0b" />
   <link rel="canonical" href="https://ds4cc.com/burnerchrome/burner.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Burner Chrome — Musketeer family" />
+  <meta property="og:description" content="musketeer-chrome (also installed as ds4cc-chrome) launches stable Chrome for Testing into a dedicated profile." />
+  <meta property="og:url" content="https://ds4cc.com/burnerchrome/burner.html" />
+  <meta property="og:image" content="https://ds4cc.com/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preload" href="fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/JetBrainsMonoNLNerdFontMono-Medium.woff2" as="font" type="font/woff2" crossorigin />
@@ -64,7 +72,7 @@
       <section style="margin-top:3.5rem">
         <h2 class="sec">Where the profile lives</h2>
         <p class="muted" style="margin-top:0.75rem;max-width:36rem">The launcher prefers an explicit MUSKETEER_CHROME_BIN. Otherwise it reuses a legacy DS4CC pair only if both the executable and a real (non-symlink) profile exist. Partial leftovers fall back to the canonical the-musketeer paths.</p>
-        <div class="tablewrap hair" style="margin-top:1.5rem">
+        <div class="tablewrap hair" tabindex="0" role="region" aria-label="Comparison with Playwright and others" style="margin-top:1.5rem">
           <table>
             <thead><tr><th>Role</th><th>Path</th></tr></thead>
             <tbody>
