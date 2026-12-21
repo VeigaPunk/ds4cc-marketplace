@@ -9,9 +9,19 @@
 <meta property="og:description" content="Raw local installs first. Curated marketplace packages, visual tools, and operator notes when they are ready to ship." />
 <meta property="og:url" content="https://ds4cc.com/" />
 <meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://ds4cc.com/assets/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="DS4CC — ship-ready artifacts, one distribution home" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#050605" />
+<link rel="canonical" href="https://ds4cc.com/" />
 <link rel="icon" type="image/svg+xml" href="burnerchrome/favicon.svg" />
+<link rel="preload" href="assets/fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fonts/JetBrainsMonoNLNerdFontMono-SemiBold.woff2" as="font" type="font/woff2" crossorigin />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"DS4CC","url":"https://ds4cc.com/","inLanguage":["en","zh-CN"],"sameAs":["https://github.com/VeigaPunk/ds4cc-marketplace"]}
+</script>
 <script>
 document.documentElement.classList.add('js');
 // rinnegan reading mode is always off on load; it is never persisted.
@@ -85,6 +95,12 @@ body { overflow-x: hidden; }
 ::selection { background: var(--green); color: #000; }
 a { color: var(--green); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* links inside running text are underlined, so colour is not the only cue */
+:is(p, li, .callout, footer) a:not(.btn, .plug-src) {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+:is(p, li, .callout, footer) a:not(.btn, .plug-src):hover { text-decoration-color: currentColor; }
 code { color: var(--code); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .skip {
@@ -129,7 +145,28 @@ nav {
 .brand:hover { text-decoration: none; }
 .brand b { color: var(--green); text-shadow: 0 0 12px rgba(81,255,0,0.35); }
 .brand span { color: var(--muted); font-weight: 400; }
-.nav-links { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; align-items: center; }
+.nav-links, .nav-main { display: flex; gap: 18px; align-items: center; }
+.nav-links { margin-left: auto; }
+.nav-more { position: relative; }
+.nav-more summary {
+  color: var(--muted); font-size: 0.8rem; line-height: 1.33; letter-spacing: 0.04em;
+  cursor: pointer; list-style: none; white-space: nowrap;
+}
+.nav-more summary::-webkit-details-marker { display: none; }
+.nav-more summary::after { content: "+"; margin-left: 6px; }
+.nav-more[open] summary::after { content: "−"; }
+.nav-more summary:hover, .nav-more[open] summary { color: var(--green); }
+.nav-menu { display: grid; }
+@media (min-width: 1081px) {
+  .nav-menu {
+    position: absolute; right: -12px; top: calc(100% + 14px);
+    grid-template-columns: repeat(2, max-content); gap: 2px 10px; padding: 10px;
+    background: var(--panel); border: 1px solid var(--border2); border-radius: 8px;
+    box-shadow: 0 18px 44px rgba(0,0,0,.6);
+  }
+  .nav-menu a { padding: 6px 10px; border-radius: 4px; }
+  .nav-menu a:hover { background: var(--panel2); }
+}
 .nav-links a { color: var(--muted); font-size: 0.8rem; line-height: 1.33; letter-spacing: 0.04em; }
 .nav-links a:hover { color: var(--green); text-decoration: none; }
 .nav-cta {
@@ -178,7 +215,7 @@ html:not(.js) .lang-switch { display: none; }
 .lang-switch button:hover { color: var(--green); }
 .lang-switch button[aria-pressed="true"] { color: var(--green); background: #51ff001a; font-weight: 700; }
 .lang-switch button:focus-visible { outline-offset: -2px; }
-@media (max-width: 720px) {
+@media (max-width: 1080px) {
   .nav-tools { margin-left: auto; }
   .nav-toggle { margin-left: 8px; }
 }
@@ -198,14 +235,17 @@ html[lang="zh-CN"] h1, html[lang="zh-CN"] h2 { text-wrap: balance; }
   border-radius: 4px; padding: 6px 10px; font-family: inherit; font-size: 0.78rem; line-height: 1.36;
 }
 .nav-toggle:hover { color: var(--green); border-color: var(--green); }
-@media (max-width: 720px) {
+@media (max-width: 1080px) {
   .nav-toggle { display: block; }
   .nav-links {
     display: none; width: 100%; flex-direction: column; align-items: flex-start;
     gap: 8px; padding: 8px 0 4px; border-top: 1px solid var(--rule); margin-top: 6px;
   }
-  .nav-links.open { display: flex; }
-  .nav-links a { font-size: 0.9rem; padding: 4px 0; }
+  .nav-links.open { display: flex; max-height: calc(100vh - 110px); overflow-y: auto; }
+  .nav-main { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .nav-links a, .nav-more summary { font-size: 0.9rem; padding: 4px 0; }
+  .nav-links .nav-cta { padding: 5px 10px; }
+  .nav-menu { gap: 8px; padding: 8px 0 4px 14px; }
   .nav-inner { flex-wrap: wrap; }
 }
 
@@ -223,6 +263,8 @@ section {
   margin: 34px 0; border-top: 1px solid var(--rule);
   padding-top: 22px; scroll-margin-top: 70px;
 }
+/* the nav is two rows here */
+@media (max-width: 620px) { section { scroll-margin-top: 110px; } }
 h2 {
   font-size: 1.05rem; margin: 0 0 6px; color: var(--green);
   letter-spacing: 0.03em; text-shadow: 0 0 18px rgba(81,255,0,0.18);
@@ -285,6 +327,10 @@ table.spec th { color: var(--muted); font-weight: 500; width: 30%; }
   padding: 6px 10px; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase;
   color: var(--body);
 }
+@media (max-width: 620px) {
+  .hero-chips { gap: 8px; }
+  .hero-chips .chip { font-size: 0.66rem; letter-spacing: 0.02em; padding: 5px 8px; gap: 6px; }
+}
 .chip .dot {
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--green); box-shadow: 0 0 8px var(--green);
@@ -294,7 +340,7 @@ table.spec th { color: var(--muted); font-weight: 500; width: 30%; }
 /* ---------- hero ---------- */
 header.hero { padding: 34px 0 8px; }
 .ascii {
-  font-size: clamp(6px, 1.55vw, 13px);
+  font-size: clamp(8px, 3vw, 13px);
   line-height: 1.15;
   color: var(--green);
   text-shadow: 0 0 14px rgba(81,255,0,0.35);
@@ -315,6 +361,7 @@ header.hero { padding: 34px 0 8px; }
   background: #080a08;
 }
 .oneliner code {
+  flex: 1 1 auto; min-width: 0;
   padding: 10px 14px; font-size: 0.82rem; color: var(--code);
   overflow-x: auto; white-space: nowrap; font-family: var(--font);
 }
@@ -428,6 +475,7 @@ header.hero { padding: 34px 0 8px; }
   margin-left: auto; color: var(--muted); font-size: 0.68rem;
   text-transform: uppercase; letter-spacing: 0.08em;
 }
+.plug-empty { grid-column: 1 / -1; margin: 0; padding: 28px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--border2); border-radius: 6px; }
 .plug-desc { font-size: 0.82rem; color: var(--body); line-height: 1.5; margin: 0; flex: 1; }
 .plug-cmd {
   font-size: 0.72rem; color: var(--code); background: #080a08;
@@ -448,7 +496,7 @@ header.hero { padding: 34px 0 8px; }
   margin: 0 0 4px; font-size: 0.95rem; color: var(--fg);
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
 }
-.host h3 .tag {
+h3 .tag {
   font-size: 0.66rem; color: var(--cyan); border: 1px solid var(--cyan);
   padding: 1px 6px; border-radius: 3px; letter-spacing: 0.06em;
 }
@@ -608,7 +656,6 @@ html.rinnegan ::selection {
   .cursor { animation: none; }
 }
 </style>
-  <link rel="canonical" href="https://ds4cc.com/" />
 </head>
 <body>
 <a class="skip" href="#top">Skip to content</a>
@@ -625,31 +672,38 @@ html.rinnegan ::selection {
         <button type="button" data-lang="zh-CN" lang="zh-CN" translate="no" aria-pressed="false">中文</button>
       </div>
     </div>
-    <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" data-i18n="script">menu</button>
+    <button type="button" class="nav-toggle" id="navToggle" aria-controls="navLinks" aria-expanded="false" data-i18n="script">menu</button>
     <div class="nav-links" id="navLinks">
-      <a href="./xbgst.html">xbgst</a>
-      <a href="#demo">demo</a>
-      <a href="#plugins">plugins</a>
-      <a href="#ufo-sighting">ufo sighting</a>
-      <a href="#os-tuning">os tuning</a>
-      <a href="#install">install</a>
-      <a href="#app">optional app</a>
-      <a href="#validator">validator</a>
-      <a href="#curation">curation</a>
-      <a href="#modelstudio">model studio</a>
-      <a href="#referrals">referrals</a>
-      <a href="#providers" data-rinnegan-only>providers</a>
-      <a href="./exa.html">exa</a>
-      <a href="./bloat.html">bloat</a>
-      <a href="./speedrun/">speedrun</a>
-      <a href="./omegag/">omegaG</a>
-      <a href="./omarchy-usage/">omarchy usage</a>
-      <a href="./gkeep/">gkeep</a>
-      <a href="./rosebutton/">rosebutton</a>
-      <a href="#lanes">lanes</a>
-      <a href="https://xsnap.app" target="_blank" rel="noopener" data-rinnegan-only>xsnap</a>
-      <a href="https://xsnapshot.app" target="_blank" rel="noopener" data-rinnegan-only>xsnapshot</a>
-      <a href="https://veigapunk.github.io/" target="_blank" rel="noopener" data-rinnegan-only>plazir</a>
+      <div class="nav-main">
+        <a href="#plugins">plugins</a>
+        <a href="#install">install</a>
+        <a href="./xbgst.html">xbgst</a>
+        <a href="./speedrun/">speedrun</a>
+        <a href="./omegag/">omegaG</a>
+      </div>
+      <details class="nav-more" id="navMore">
+        <summary>more</summary>
+        <div class="nav-menu">
+          <a href="#demo">demo</a>
+          <a href="#ufo-sighting">ufo sighting</a>
+          <a href="#os-tuning">os tuning</a>
+          <a href="#app">optional app</a>
+          <a href="#validator">validator</a>
+          <a href="#curation">curation</a>
+          <a href="#modelstudio">model studio</a>
+          <a href="#referrals">referrals</a>
+          <a href="#providers" data-rinnegan-only>providers</a>
+          <a href="./exa.html">exa</a>
+          <a href="./bloat.html">bloat</a>
+          <a href="./omarchy-usage/">omarchy usage</a>
+          <a href="./gkeep/">gkeep</a>
+          <a href="./rosebutton/">rosebutton</a>
+          <a href="#lanes">lanes</a>
+          <a href="https://xsnap.app" target="_blank" rel="noopener" data-rinnegan-only>xsnap</a>
+          <a href="https://xsnapshot.app" target="_blank" rel="noopener" data-rinnegan-only>xsnapshot</a>
+          <a href="https://veigapunk.github.io/" target="_blank" rel="noopener" data-rinnegan-only>plazir</a>
+        </div>
+      </details>
       <a class="nav-cta" href="https://github.com/VeigaPunk/ds4cc-marketplace" target="_blank" rel="noopener">GITHUB ↗</a>
     </div>
   </div>
@@ -728,7 +782,7 @@ html.rinnegan ::selection {
         <button type="button" class="host-tab" data-host="opencode" role="tab" id="tab-opencode" aria-selected="false" aria-controls="termPanel" tabindex="-1">opencode</button>
         <button type="button" class="host-tab" data-host="cursor" role="tab" id="tab-cursor" aria-selected="false" aria-controls="termPanel" tabindex="-1">cursor-agent</button>
       </div>
-      <div class="term" id="termPanel" role="tabpanel" aria-labelledby="tab-grok" tabindex="0" aria-live="polite">
+      <div class="term" id="termPanel" role="tabpanel" aria-labelledby="tab-grok" tabindex="0">
         <div class="term-bar" data-i18n="script">
           <span class="sq r"></span><span class="sq a"></span><span class="sq g"></span>
           <span class="title" id="termTitle">ds4cc — grok build</span>
@@ -763,26 +817,27 @@ html.rinnegan ::selection {
     <p class="sub" data-rinnegan-only>Every plugin ships an actionable <code>SKILL.md</code> (fenced commands, no boilerplate). Filter by name, category chips, or capability.</p>
     <div class="grid-tools">
       <input class="filter" id="plugFilter" type="search" placeholder="filter plugins… (try: agents, grok, papers, godspeed)" aria-label="filter plugins" data-i18n="script" />
-      <span class="count" id="plugCount">20 / 20</span>
+      <span class="count" id="plugCount" role="status">20 / 20</span>
     </div>
     <div class="cat-chips" id="catChips" role="group" aria-label="filter by category">
-      <button type="button" class="cat-chip active" data-cat="all">all</button>
-      <button type="button" class="cat-chip" data-cat="agents">agents</button>
-      <button type="button" class="cat-chip" data-cat="skills">skills</button>
-      <button type="button" class="cat-chip" data-cat="commands">commands</button>
-      <button type="button" class="cat-chip" data-cat="orchestration">orchestration</button>
-      <button type="button" class="cat-chip" data-cat="swarm">swarm</button>
-      <button type="button" class="cat-chip" data-cat="adapters">adapters</button>
-      <button type="button" class="cat-chip" data-cat="research">research</button>
-      <button type="button" class="cat-chip" data-cat="network">network</button>
-      <button type="button" class="cat-chip" data-cat="security">security</button>
-      <button type="button" class="cat-chip" data-cat="viz">viz</button>
-      <button type="button" class="cat-chip" data-cat="meta">meta</button>
-      <button type="button" class="cat-chip" data-cat="posture">posture</button>
-      <button type="button" class="cat-chip" data-cat="os-tuning">os tuning</button>
-      <button type="button" class="cat-chip" data-cat="android" data-rinnegan-only>android</button>
+      <button type="button" class="cat-chip active" data-cat="all" aria-pressed="true">all</button>
+      <button type="button" class="cat-chip" data-cat="agents" aria-pressed="false">agents</button>
+      <button type="button" class="cat-chip" data-cat="skills" aria-pressed="false">skills</button>
+      <button type="button" class="cat-chip" data-cat="commands" aria-pressed="false">commands</button>
+      <button type="button" class="cat-chip" data-cat="orchestration" aria-pressed="false">orchestration</button>
+      <button type="button" class="cat-chip" data-cat="swarm" aria-pressed="false">swarm</button>
+      <button type="button" class="cat-chip" data-cat="adapters" aria-pressed="false">adapters</button>
+      <button type="button" class="cat-chip" data-cat="research" aria-pressed="false">research</button>
+      <button type="button" class="cat-chip" data-cat="network" aria-pressed="false">network</button>
+      <button type="button" class="cat-chip" data-cat="security" aria-pressed="false">security</button>
+      <button type="button" class="cat-chip" data-cat="viz" aria-pressed="false">viz</button>
+      <button type="button" class="cat-chip" data-cat="meta" aria-pressed="false">meta</button>
+      <button type="button" class="cat-chip" data-cat="posture" aria-pressed="false">posture</button>
+      <button type="button" class="cat-chip" data-cat="os-tuning" aria-pressed="false">os tuning</button>
+      <button type="button" class="cat-chip" data-cat="android" aria-pressed="false" data-rinnegan-only>android</button>
     </div>
     <div class="plugins" id="plugGrid"></div>
+    <noscript data-i18n="script"><p class="sub">The catalog needs JavaScript. The same list is in the <a href="https://github.com/VeigaPunk/ds4cc-marketplace#readme">README</a>.</p></noscript>
   </section>
 
   <section id="ufo-sighting" class="reveal">
@@ -860,8 +915,7 @@ html.rinnegan ::selection {
         <code><span class="p">$</span> git clone https://github.com/VeigaPunk/allience-frontier-transcription.git &amp;&amp; cd allience-frontier-transcription &amp;&amp; ./install.sh</code>
         <button type="button" class="copy-btn" data-copy="git clone https://github.com/VeigaPunk/allience-frontier-transcription.git &amp;&amp; cd allience-frontier-transcription &amp;&amp; ./install.sh">COPY</button>
       </div>
-      <a class="btn solid" href="https://github.com/VeigaPunk/allience-frontier-transcription" target="_blank" rel="noopener">OPEN PAGE →</a>
-      <a class="btn" href="https://github.com/VeigaPunk/allience-frontier-transcription" target="_blank" rel="noopener">github ↗</a>
+      <a class="btn solid" href="https://github.com/VeigaPunk/allience-frontier-transcription" target="_blank" rel="noopener">github ↗</a>
     </div>
     <div class="panel" style="padding:14px 16px;margin-top:12px">
       <h3 style="margin-top:0;font-size:0.95rem">allience-frontier-free-tts</h3>
@@ -873,8 +927,7 @@ html.rinnegan ::selection {
         <code><span class="p">$</span> git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git</code>
         <button type="button" class="copy-btn" data-copy="git clone https://github.com/VeigaPunk/allience-frontier-free-tts.git">COPY</button>
       </div>
-      <a class="btn solid" href="https://github.com/VeigaPunk/allience-frontier-free-tts" target="_blank" rel="noopener">OPEN PAGE →</a>
-      <a class="btn" href="https://github.com/VeigaPunk/allience-frontier-free-tts" target="_blank" rel="noopener">github ↗</a>
+      <a class="btn solid" href="https://github.com/VeigaPunk/allience-frontier-free-tts" target="_blank" rel="noopener">github ↗</a>
     </div>
     <div class="panel" style="padding:14px 16px;margin-top:12px">
       <h3 style="margin-top:0;font-size:0.95rem">allience-frontier-dlp <span class="tag">afd</span></h3>
@@ -886,8 +939,7 @@ html.rinnegan ::selection {
         <code><span class="p">$</span> git clone https://github.com/VeigaPunk/allience-frontier-dlp.git &amp;&amp; cd allience-frontier-dlp &amp;&amp; ./install.sh</code>
         <button type="button" class="copy-btn" data-copy="git clone https://github.com/VeigaPunk/allience-frontier-dlp.git &amp;&amp; cd allience-frontier-dlp &amp;&amp; ./install.sh">COPY</button>
       </div>
-      <a class="btn solid" href="https://github.com/VeigaPunk/allience-frontier-dlp" target="_blank" rel="noopener">OPEN PAGE →</a>
-      <a class="btn" href="https://github.com/VeigaPunk/allience-frontier-dlp" target="_blank" rel="noopener">github ↗</a>
+      <a class="btn solid" href="https://github.com/VeigaPunk/allience-frontier-dlp" target="_blank" rel="noopener">github ↗</a>
     </div>
     <div class="panel" style="padding:14px 16px;margin-top:12px">
       <h3 style="margin-top:0;font-size:0.95rem">omarchy-postits <span class="tag">waybar</span></h3>
@@ -899,8 +951,7 @@ html.rinnegan ::selection {
         <code><span class="p">$</span> git clone https://github.com/VeigaPunk/omarchy-postits.git ~/.local/share/omarchy-postits &amp;&amp; ~/.local/share/omarchy-postits/install.sh</code>
         <button type="button" class="copy-btn" data-copy="git clone https://github.com/VeigaPunk/omarchy-postits.git ~/.local/share/omarchy-postits &amp;&amp; ~/.local/share/omarchy-postits/install.sh">COPY</button>
       </div>
-      <a class="btn solid" href="https://github.com/VeigaPunk/omarchy-postits" target="_blank" rel="noopener">OPEN PAGE →</a>
-      <a class="btn" href="https://github.com/VeigaPunk/omarchy-postits" target="_blank" rel="noopener">github ↗</a>
+      <a class="btn solid" href="https://github.com/VeigaPunk/omarchy-postits" target="_blank" rel="noopener">github ↗</a>
     </div>
   </section>
 
@@ -953,9 +1004,9 @@ done</pre>
 <span class="g">/reload</span></pre>
 <pre><span class="c"># or register the full packaged catalog in the Kimi TUI</span>
 <span class="g">/plugins marketplace https://ds4cc.com/.kimi-plugin/marketplace.json</span>
-<span class="g">/plugins install <artifact-url-or-local-path></span>
+<span class="g">/plugins install &lt;artifact-url-or-local-path&gt;</span>
 <span class="g">/reload</span></pre>
-        <p class="note">Invoke as <code>/skill:<skill-name></code> and <code>/<plugin>:<command></code>. Third-party installs ask for trust first — review before approving.</p>
+        <p class="note">Invoke as <code>/skill:&lt;skill-name&gt;</code> and <code>/&lt;plugin&gt;:&lt;command&gt;</code>. Third-party installs ask for trust first — review before approving.</p>
       </div>
 
       <div class="host">
@@ -1035,7 +1086,7 @@ done</pre>
       <div>
         <h3 style="font-size:0.95rem;margin-top:0">What every plugin must prove</h3>
         <ol class="gate">
-          <li><b>Local source integrity</b> — path pinned to <code>./plugins/<name></code></li>
+          <li><b>Local source integrity</b> — path pinned to <code>./plugins/&lt;name&gt;</code></li>
           <li><b>Manifest parses</b> — <code>.codex-plugin/plugin.json</code>, name matches entry</li>
           <li><b>Semver</b> — strict <code>X.Y.Z</code></li>
           <li><b>Full interface block</b> — display, descriptions, developer, category, capabilities</li>
@@ -1242,12 +1293,13 @@ done</pre>
     "Toggle reading mode": "切换阅读模式",
     "menu": "菜单",
     "close": "关闭",
-    "Toggle navigation": "切换导航",
     "Language": "语言",
     "filter plugins": "筛选插件",
     "filter plugins… (try: agents, papers, godspeed, android)": "筛选插件…（试试：agents、papers、godspeed、android）",
     "filter plugins… (try: agents, grok, papers, godspeed)": "筛选插件…（试试：agents、grok、papers、godspeed）",
     "COPIED": "已复制",
+    "FAILED": "复制失败",
+    "No plugins match this filter.": "没有符合筛选条件的插件。",
   };
   const LANG_QUERY = /^zh(-cn)?$/i;
   let lang = "en";
@@ -1353,7 +1405,6 @@ done</pre>
   function syncNav() {
     if (!navToggle || !navLinks) return;
     navToggle.textContent = t(navLinks.classList.contains("open") ? "close" : "menu");
-    navToggle.setAttribute("aria-label", t("Toggle navigation"));
   }
   if (navToggle && navLinks) {
     navToggle.addEventListener("click", () => {
@@ -1367,6 +1418,20 @@ done</pre>
       navLinks.classList.remove("open");
       navToggle.setAttribute("aria-expanded", "false");
       syncNav();
+    });
+  }
+
+  // "more" menu: closes on Escape, on an outside click and after a link is followed
+  const navMore = document.getElementById("navMore");
+  if (navMore) {
+    document.addEventListener("click", (e) => {
+      if (navMore.open && (!navMore.contains(e.target) || e.target.closest("a"))) navMore.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !navMore.open) return;
+      const inside = navMore.contains(document.activeElement);
+      navMore.open = false;
+      if (inside) navMore.querySelector("summary").focus();
     });
   }
 
@@ -1486,10 +1551,14 @@ done</pre>
           ${provenance}
         </div>
       </div>`;
-    }).join("");
+    }).join("") || `<p class="plug-empty" data-i18n="script">${esc(t("No plugins match this filter."))}</p>`;
     const total = rinneganOn ? catalogForMode().length : PLUGINS.filter(p => p.kind !== "page").length;
     const visible = rinneganOn ? list.length : list.filter(p => p.kind !== "page").length;
-    count.textContent = visible + " / " + total;
+    // companion pages are not plugins: a view that holds only pages counts pages
+    const pagesOnly = visible === 0 && list.length > 0;
+    count.textContent = pagesOnly
+      ? list.length + " / " + catalogForMode().filter(p => p.kind === "page").length
+      : visible + " / " + total;
     localize(grid);
   }
   render(filtered());
@@ -1501,7 +1570,10 @@ done</pre>
       const btn = e.target.closest(".cat-chip");
       if (!btn) return;
       activeCat = btn.getAttribute("data-cat") || "all";
-      catChips.querySelectorAll(".cat-chip").forEach(b => b.classList.toggle("active", b === btn));
+      catChips.querySelectorAll(".cat-chip").forEach(b => {
+        b.classList.toggle("active", b === btn);
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
       render(filtered());
     });
   }
@@ -1510,10 +1582,10 @@ done</pre>
     const btn = e.target.closest("[data-copy]");
     if (!btn) return;
     const text = btn.getAttribute("data-copy");
-    const done = () => {
+    const done = (ok) => {
       if (btn.classList.contains("done")) return;
       const old = btn.textContent;
-      const label = t("COPIED");
+      const label = t(ok ? "COPIED" : "FAILED");
       btn.textContent = label;
       btn.classList.add("done");
       setTimeout(() => {
@@ -1523,14 +1595,18 @@ done</pre>
         localize(btn);
       }, 1400);
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(done);
-    } else {
+    const legacyCopy = () => {
       const ta = document.createElement("textarea");
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); } catch (_) {}
-      document.body.removeChild(ta); done();
-    }
+      ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      ta.remove(); btn.focus({ preventScroll: true });
+      done(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true), legacyCopy);
+    } else legacyCopy();
   });
 
   const SCRIPTS = {
@@ -1620,6 +1696,15 @@ done</pre>
     const my = ++playToken;
     const script = SCRIPTS[host];
     termTitle.textContent = script.title;
+    // reserve the finished height first, so typing never pushes the page down
+    termBody.replaceChildren(...script.lines.map(([, text]) => {
+      const line = document.createElement("div");
+      line.textContent = "  " + text;
+      return line;
+    }), document.createElement("div"));
+    termBody.lastChild.textContent = "$";
+    termBody.style.minHeight = "";
+    termBody.style.minHeight = termBody.offsetHeight + "px";
     termBody.innerHTML = "";
 
     for (const [type, text] of script.lines) {
@@ -1687,7 +1772,21 @@ done</pre>
       if (next) { e.preventDefault(); next.focus(); selectTab(next); }
     });
   }
-  play("grok");
+  // the first replay waits until the terminal is on screen
+  if (reduced || !termPanel) play("grok");
+  else {
+    const termIo = new IntersectionObserver((entries) => {
+      if (!entries.some(en => en.isIntersecting)) return;
+      termIo.disconnect();
+      if (playToken === 0) play("grok");
+    }, { threshold: 0.1 });
+    termIo.observe(termPanel);
+  }
+
+  // commands that scroll sideways are reachable by keyboard
+  document.querySelectorAll(".oneliner code, main pre:not(.ascii)").forEach((el) => {
+    if (el.scrollWidth > el.clientWidth) el.tabIndex = 0;
+  });
 
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
@@ -1696,7 +1795,7 @@ done</pre>
         io.unobserve(en.target);
       }
     });
-  }, { threshold: 0.08 });
+  }, { rootMargin: "0px 0px -8% 0px" }); // not a ratio: a tall section may never show 8% of itself on a short screen
   document.querySelectorAll(".reveal").forEach((el) => {
     io.observe(el);
   });
