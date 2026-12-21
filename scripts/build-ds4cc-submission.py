@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Build and verify the deterministic, single-plugin OpenAI submission archive."""
 
+import argparse
+import os
 from pathlib import Path, PurePosixPath, PureWindowsPath
 import stat
+import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,22 +77,35 @@ def verify_archive(output: Path, expected_names: tuple[str, ...]) -> None:
 def build_archive(source: Path = SOURCE, output: Path = OUTPUT) -> None:
     files = source_files(source)
     output.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for path, name in files:
-            info = zipfile.ZipInfo(name, FIXED_TIME)
-            info.create_system = 3
-            info.external_attr = (stat.S_IFREG | 0o644) << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
-    verify_archive(output, REQUIRED)
+    temporary = output.with_name(f".{output.name}.{os.getpid()}.tmp")
+    try:
+        with zipfile.ZipFile(temporary, "x", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+            for path, name in files:
+                info = zipfile.ZipInfo(name, FIXED_TIME)
+                info.create_system = 3
+                info.external_attr = (stat.S_IFREG | 0o644) << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+        verify_archive(temporary, REQUIRED)
+        os.replace(temporary, output)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--check", action="store_true", help="build and verify in a temporary directory without writing artifacts")
+    args = parser.parse_args()
     try:
-        build_archive()
+        if args.check:
+            with tempfile.TemporaryDirectory() as temporary_directory:
+                build_archive(output=Path(temporary_directory) / OUTPUT.name)
+            print(f"verified {len(REQUIRED)} files (check only)")
+        else:
+            build_archive()
+            print(f"verified {len(REQUIRED)} files in {OUTPUT.relative_to(ROOT)}")
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         raise SystemExit(str(error)) from error
-    print(f"verified {len(REQUIRED)} files in {OUTPUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

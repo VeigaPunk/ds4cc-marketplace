@@ -4,8 +4,11 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +30,47 @@ class SubmissionBundleTests(unittest.TestCase):
         output = self.root / name
         builder.build_archive(self.source, output)
         return output
+
+    def run_cli(self, *args):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "build-ds4cc-submission.py"), *args],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def output_bytes(self):
+        return builder.OUTPUT.read_bytes() if builder.OUTPUT.exists() else None
+
+    def test_unknown_argument_exits_2_without_writing(self):
+        before = self.output_bytes()
+        result = self.run_cli("--bogus")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unrecognized arguments", result.stderr)
+        self.assertEqual(self.output_bytes(), before)
+
+    def test_check_mode_builds_without_touching_output(self):
+        before = self.output_bytes()
+        result = self.run_cli("--check")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), f"verified {len(builder.REQUIRED)} files (check only)")
+        self.assertEqual(self.output_bytes(), before)
+
+    def test_failed_verification_preserves_output_and_removes_temp(self):
+        output = self.build()
+        previous = output.read_bytes()
+        before_entries = sorted(path.name for path in self.root.iterdir())
+        with mock.patch.object(builder, "verify_archive", side_effect=ValueError("verification failed")):
+            with self.assertRaisesRegex(ValueError, "verification failed"):
+                builder.build_archive(self.source, output)
+        self.assertEqual(output.read_bytes(), previous)
+        self.assertEqual(sorted(path.name for path in self.root.iterdir()), before_entries)
+
+    def test_new_output_mode_matches_normal_open(self):
+        previous_umask = os.umask(0o022)
+        self.addCleanup(os.umask, previous_umask)
+        output = self.build()
+        self.assertEqual(stat.S_IMODE(output.stat().st_mode), 0o644)
 
     def test_two_builds_have_identical_sha256_and_exact_names(self):
         first, second = self.build("first.zip"), self.build("second.zip")

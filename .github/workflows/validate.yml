@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -34,6 +37,14 @@ jobs:
         working-directory: ds4cc-marketplace
         run: node scripts/validate-agent-payloads.mjs
 
+      - name: Check isolated OpenCode install
+        working-directory: ds4cc-marketplace
+        run: node scripts/check-opencode-install.mjs
+
+      - name: Check committed Kimi catalog and archives
+        working-directory: ds4cc-marketplace
+        run: python3 scripts/build-kimi-marketplace.py --check
+
       - name: Validate speedrun board data
         working-directory: ds4cc-marketplace
         run: python3 speedrun/scripts/validate_board.py --base speedrun/data --taxonomy speedrun/data/categories.json
@@ -57,3 +68,16 @@ jobs:
       - name: Test speedrun contract suite
         working-directory: ds4cc-marketplace
         run: python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v
+
+      # tests/test_ci_coverage.py fails when a test file is missing here.
+      - name: Test catalogs, builders and installers
+        working-directory: ds4cc-marketplace
+        run: >-
+          python3 -m unittest -v
+          tests.test_build_ds4cc_submission
+          tests.test_build_kimi_marketplace
+          tests.test_ci_coverage
+          tests.test_locale_zh_cn
+          tests.test_marketplace_catalog_drift
+          tests.test_opencode_scripts_cli
+          tests.test_rinnegan_catalog

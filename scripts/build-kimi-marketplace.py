@@ -4,12 +4,14 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import re
 import stat
 import sys
 import zipfile
+import zlib
 from pathlib import Path, PurePosixPath
 
 
@@ -260,65 +262,116 @@ def catalog_bytes(catalog: dict) -> bytes:
     return (json.dumps(catalog, indent=2, ensure_ascii=True) + "\n").encode("ascii")
 
 
-def write_zip(destination: Path, files: dict[str, Path]) -> None:
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(
-        destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
-    ) as archive:
-        for name in sorted(files):
-            source = files[name]
-            mode = source.lstat().st_mode
-            if not stat.S_ISREG(mode) or stat.S_ISLNK(mode):
-                fail(f"archive input is not a regular file: {source}")
+def write_atomic(destination: Path, data: bytes) -> None:
+    temporary = destination.with_name(f".{destination.name}.{os.getpid()}.tmp")
+    try:
+        with temporary.open("xb") as handle:
+            handle.write(data)
+        os.replace(temporary, destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def archive_contents(files: dict[str, Path]) -> list[tuple[str, bytes]]:
+    contents = []
+    for name in sorted(files):
+        source = files[name]
+        if not stat.S_ISREG(source.lstat().st_mode):
+            fail(f"archive input is not a regular file: {source}")
+        contents.append((name, source.read_bytes()))
+    return contents
+
+
+def zip_bytes(contents: list[tuple[str, bytes]]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name, data in contents:
             info = zipfile.ZipInfo(name, FIXED_TIME)
             info.create_system = 3
             info.external_attr = (stat.S_IFREG | 0o644) << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            archive.writestr(info, source.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+            archive.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+    return buffer.getvalue()
 
 
-def check_catalog(path: Path, expected: dict) -> None:
-    actual = read_json(path)
-    if actual != expected:
-        fail(f"checked-in Kimi catalog is stale: {path}")
+def artifact_problem(path: Path, contents: list[tuple[str, bytes]]) -> str | None:
+    """Compare members, not raw bytes: deflate output varies between zlib builds."""
+    if path.is_symlink() or not path.is_file():
+        return "missing"
+    try:
+        with zipfile.ZipFile(path) as archive:
+            infos = archive.infolist()
+            if [(info.filename, archive.read(info)) for info in infos] != contents:
+                return "stale"
+    except (OSError, EOFError, ValueError, NotImplementedError, zipfile.BadZipFile, zlib.error):
+        return "unreadable"
+    envelope = (FIXED_TIME, 3, (stat.S_IFREG | 0o644) << 16, zipfile.ZIP_DEFLATED)
+    if any(
+        (info.date_time, info.create_system, info.external_attr, info.compress_type) != envelope
+        for info in infos
+    ):
+        return "stale"
+    return None
 
 
 def run(root: Path, output: Path, check: bool) -> None:
     plugins = discover(root)
-    catalog = catalog_for(plugins)
+    catalog = catalog_bytes(catalog_for(plugins))
     catalog_path = output / "marketplace.json"
-    if check:
-        check_catalog(catalog_path, catalog)
-        return
     artifacts = output / "artifacts"
+    expected = {
+        f"{manifest['name']}-{manifest['version']}.zip": archive_contents(files)
+        for manifest, files in plugins
+    }
+    problems = {
+        name: problem
+        for name, contents in expected.items()
+        if (problem := artifact_problem(artifacts / name, contents))
+    }
+    orphans = sorted(
+        path for path in artifacts.glob("*.zip") if path.name not in expected
+    )
+    catalog_stale = (
+        catalog_path.is_symlink()
+        or not catalog_path.is_file()
+        or catalog_path.read_bytes() != catalog
+    )
+
+    if check:
+        found = [f"{problem} artifact: {artifacts / name}" for name, problem in problems.items()]
+        found += [f"artifact is not in the catalog: {path}" for path in orphans]
+        if catalog_stale:
+            found.append(f"checked-in Kimi catalog is stale: {catalog_path}")
+        if found:
+            fail("; ".join(found) + " (run scripts/build-kimi-marketplace.py)")
+        return
+
+    # The catalog moves only once its archives exist, and old archives go last,
+    # so an interrupted build never leaves the catalog pointing at nothing.
     artifacts.mkdir(parents=True, exist_ok=True)
-    expected_names = set()
-    for manifest, files in plugins:
-        filename = f"{manifest['name']}-{manifest['version']}.zip"
-        expected_names.add(filename)
-        write_zip(artifacts / filename, files)
-    for existing in artifacts.glob("*.zip"):
-        if existing.name not in expected_names:
-            existing.unlink()
-    catalog_path.write_bytes(catalog_bytes(catalog))
-    for entry in catalog["plugins"]:
-        source = output / entry["source"][2:]
-        if not source.is_file():
-            fail(f"catalog source was not produced: {source}")
+    for name in problems:
+        write_atomic(artifacts / name, zip_bytes(expected[name]))
+    if catalog_stale:
+        write_atomic(catalog_path, catalog)
+    for path in orphans:
+        path.unlink()
 
 
 def main() -> int:
     default_root = Path(__file__).resolve().parents[1]
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", type=Path, default=default_root)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing; fail unless the catalog and every archive are current",
+    )
     args = parser.parse_args()
     root = args.root.resolve()
     output = (args.output or root / ".kimi-plugin").resolve()
     try:
         run(root, output, args.check)
-    except ValidationError as error:
+    except (OSError, ValidationError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     action = "validated" if args.check else "built"
