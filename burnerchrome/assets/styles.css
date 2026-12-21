@@ -76,6 +76,7 @@ body {
   min-height: 100dvh;
   overflow-x: clip;
   line-height: 1.55;
+  overflow-wrap: break-word;
   text-wrap: pretty;
   display: flex;
   flex-direction: column;
@@ -192,6 +193,7 @@ h2.md { font-size: 1.375rem; }
 .grid2 { display: grid; gap: 1rem; }
 .grid3 { display: grid; gap: 1rem; }
 .grid4 { display: grid; gap: 1rem; }
+:is(.grid2, .grid3, .grid4, .split, .split-rev, .steps) > * { min-width: 0; }
 @media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } .grid4 { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 768px) { .grid3 { grid-template-columns: 1fr 1fr 1fr; } }
 @media (min-width: 1024px) {

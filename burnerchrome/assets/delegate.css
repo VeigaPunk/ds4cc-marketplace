@@ -108,6 +108,11 @@
   .provider-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+/* Hold the space the six provider cards take, so the page does not jump when the catalog arrives. */
+.provider-grid:has([data-catalog-loading]) { min-height: 65.25rem; align-items: start; }
+@media (min-width: 640px) { .provider-grid:has([data-catalog-loading]) { min-height: 32.25rem; } }
+@media (min-width: 1024px) { .provider-grid:has([data-catalog-loading]) { min-height: 21.25rem; } }
+
 .provider-option { position: relative; min-width: 0; }
 .provider-option > input {
   position: absolute;
