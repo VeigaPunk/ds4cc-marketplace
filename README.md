@@ -120,7 +120,7 @@ node ds4cc-marketplace/scripts/install-opencode-agents.mjs --global
 node ds4cc-marketplace/scripts/install-opencode-agents.mjs --project /path/to/project
 ```
 
-The commands are alternatives, not sequential steps. The installer writes native agent files to `${XDG_CONFIG_HOME:-~/.config}/opencode/agents` or `<project>/.opencode/agents`. It installs 16 `the-*` subagents plus `the-netsshark` (17 subagents total), and a separate `orch` primary mode aligned to `the-judge`. `orch` runs XBGST by default, loads all three Godspeed sources at the judge level, and injects the core directive into every delegation. The installer refuses differing existing files unless `--force` is supplied and does not edit `opencode.json`. A `--global` install also appends an idempotent `export OPENCODE_ENABLE_EXA=1` to existing `~/.zshenv` / `~/.bashrc` files so OpenCode's Exa-backed `websearch` tool is always enabled; `--project` leaves the shell untouched.
+The commands are alternatives, not sequential steps. The installer writes native agent files to `${XDG_CONFIG_HOME:-~/.config}/opencode/agents` or `<project>/.opencode/agents`. It installs 16 `the-*` subagents plus `the-netsshark` (17 subagents total), and a separate `orch` primary mode aligned to `the-judge`. `orch` runs XBGST by default, loads all three Godspeed sources at the judge level, and injects the core directive into every delegation. The installer refuses differing existing files unless `--force` is supplied and does not edit `opencode.json`. Add `--dry-run` to see what would change, `--check` to test whether an install is current, or `--uninstall` to remove the installed agents and the export below. A `--global` install also appends an idempotent `export OPENCODE_ENABLE_EXA=1` to existing `~/.zshenv` / `~/.bashrc` files so OpenCode's Exa-backed `websearch` tool is always enabled; `--project` leaves the shell untouched.
 
 Profiles use `xask --spark --gs codex` for cross-model delegation. `xask` is an external prerequisite, is not bundled by `myagents`, and must be installed separately on `PATH`; profiles that do not invoke cross-model delegation remain usable without it.
 
@@ -274,7 +274,11 @@ codex plugin list --json
 
 ## Validate the marketplace locally
 
+The agent payload checks compare this repository with the canonical agents in [`VeigaPunk/myagents`](https://github.com/VeigaPunk/myagents), which must sit next to it as `../myagents`. Run everything from the repository root:
+
 ```bash
+# Once: the canonical agents, checked out beside this repository
+git clone https://github.com/VeigaPunk/myagents ../myagents
 # Rust validator
 cargo run --manifest-path marketplace/validator/Cargo.toml -- marketplace
 
@@ -290,9 +294,8 @@ python3 scripts/build-kimi-marketplace.py --check
 python3 -m unittest -v tests.test_build_kimi_marketplace
 python3 scripts/build-kimi-marketplace.py
 
-# Rust validator and agent payload checks
-cargo test --manifest-path marketplace/validator/Cargo.toml
-node scripts/validate-agent-payloads.mjs
+# Every Python test (the speedrun page tests need Chromium)
+python3 -m unittest discover -s tests
 
 # Optional focused isolated Codex check
 cargo test --manifest-path marketplace/validator/Cargo.toml test_codex_cli_isolated_process
@@ -323,7 +326,7 @@ Each plugin lives at `marketplace/plugins/<name>/` and must contain:
       SKILL.md                # required: must be actionable (has runnable commands)
 ```
 
-The Kimi builder includes only `kimi.plugin.json` and regular files under the manifest's declared `./skills/` and `./commands/` roots. It rejects links, traversal, unsupported fields (including `agents`), invalid skill frontmatter, and absent roots. Generated root-flat ZIPs live under `.kimi-plugin/artifacts/` (tracked so GitHub Pages can serve them); `.kimi-plugin/marketplace.json` is retained as the published catalog.
+The Kimi builder includes only `kimi.plugin.json` and regular files under the manifest's declared `./skills/` and `./commands/` roots. It rejects links, traversal, unsupported fields (including `agents`), invalid skill frontmatter, and absent roots. Generated root-flat ZIPs live under `.kimi-plugin/artifacts/` (tracked so GitHub Pages can serve them); `.kimi-plugin/marketplace.json` is retained as the published catalog. The builder rewrites only what changed, and `--check` fails when the catalog or any archive is missing, stale or left over: after bumping a plugin, run the builder and commit `.kimi-plugin/`.
 
 ## Schema requirements
 
