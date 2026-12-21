@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>404 — not on the shelf · DS4CC</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#050605" />
+<link rel="icon" type="image/svg+xml" href="/burnerchrome/favicon.svg" />
+<style>
+/* Served for any missing path, so every URL here is absolute. */
+@font-face {
+  font-family: "JetBrainsMonoNL";
+  src: url("/assets/fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2") format("woff2");
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrainsMonoNL";
+  src: url("/assets/fonts/JetBrainsMonoNLNerdFontMono-SemiBold.woff2") format("woff2");
+  font-weight: 600; font-display: swap;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-content: center; padding: 24px 16px;
+  background: #050605; color: #c5d0c3; line-height: 1.55;
+  font-family: "JetBrainsMonoNL", ui-monospace, Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+main { width: min(36rem, calc(100vw - 32px)); }
+.code { margin: 0; color: #7a8a78; font-size: 0.85rem; }
+h1 { margin: 8px 0 12px; color: #e8f0e6; font-size: clamp(1.5rem, 6vw, 2.2rem); font-weight: 600; line-height: 1.2; }
+h1 em { color: #51ff00; font-style: normal; }
+nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+nav a {
+  color: #51ff00; border: 1px solid #2a332a; border-radius: 4px;
+  padding: 8px 14px; font-size: 0.82rem; text-decoration: none;
+}
+nav a:hover { border-color: #51ff00; }
+nav a:first-child { background: #51ff00; border-color: #51ff00; color: #000; font-weight: 600; }
+:focus-visible { outline: 2px solid #51ff00; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="code">DS4CC // 404</p>
+  <h1>That page is <em>not on the shelf.</em></h1>
+  <p>The link may be old, or the page may have moved.</p>
+  <nav aria-label="Useful pages">
+    <a href="/">Marketplace</a>
+    <a href="/#plugins">Plugins</a>
+    <a href="/#install">Install</a>
+    <a href="/speedrun/">Speedrun</a>
+  </nav>
+</main>
+</body>
+</html>

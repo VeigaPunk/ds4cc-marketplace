@@ -10,8 +10,14 @@
   <meta property="og:description" content="14 AI usage meters on the Omarchy bar, metered from omp usage. Quattro plugin or Waybar." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ds4cc.com/omarchy-usage/" />
+  <meta property="og:image" content="https://ds4cc.com/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="DS4CC — ship-ready artifacts, one distribution home" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href="https://ds4cc.com/omarchy-usage/" />
   <link rel="icon" type="image/svg+xml" href="../burnerchrome/favicon.svg" />
+  <link rel="preload" href="../assets/fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -67,7 +73,7 @@
 
       <h3>Waybar</h3>
       <div class="oneliner">
-        <code>git clone https://github.com/VeigaPunk/omarchy-usage-tray.git && cd omarchy-usage-tray && ./install.sh</code>
+        <code tabindex="0">git clone https://github.com/VeigaPunk/omarchy-usage-tray.git && cd omarchy-usage-tray && ./install.sh</code>
         <button type="button" class="copy" data-copy="git clone https://github.com/VeigaPunk/omarchy-usage-tray.git && cd omarchy-usage-tray && ./install.sh">COPY</button>
       </div>
       <p class="note">
@@ -95,7 +101,7 @@
     <section class="panel" id="providers">
       <p class="eyebrow">meters</p>
       <h2>Providers</h2>
-      <div class="table-wrap">
+      <div class="table-wrap" tabindex="0">
         <table class="gestures meters">
           <thead><tr><th>Logo</th><th>Provider</th><th>What the chip shows</th><th>omp provider</th></tr></thead>
           <tbody>

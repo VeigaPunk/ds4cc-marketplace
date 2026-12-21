@@ -15,8 +15,16 @@
    "text": "<b>DS4CC</b> <span>// 市场</span>"
   },
   {
-   "original": "<a href=\"./xbgst.html\">xbgst</a> <a href=\"#demo\">demo</a> <a href=\"#plugins\">plugins</a> <a href=\"#ufo-sighting\">ufo sighting</a> <a href=\"#os-tuning\">os tuning</a> <a href=\"#install\">install</a> <a href=\"#app\">optional app</a> <a href=\"#validator\">validator</a> <a href=\"#curation\">curation</a> <a href=\"#modelstudio\">model studio</a> <a href=\"#referrals\">referrals</a> <a href=\"#providers\" data-rinnegan-only=\"\">providers</a> <a href=\"./exa.html\">exa</a> <a href=\"./bloat.html\">bloat</a> <a href=\"./speedrun/\">speedrun</a> <a href=\"./omegag/\">omegaG</a> <a href=\"./omarchy-usage/\">omarchy usage</a> <a href=\"./gkeep/\">gkeep</a> <a href=\"./rosebutton/\">rosebutton</a> <a href=\"#lanes\">lanes</a> <a href=\"https://xsnap.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnap</a> <a href=\"https://xsnapshot.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnapshot</a> <a href=\"https://veigapunk.github.io/\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">plazir</a> <a class=\"nav-cta\" href=\"https://github.com/VeigaPunk/ds4cc-marketplace\" target=\"_blank\" rel=\"noopener\">GITHUB ↗</a>",
-   "text": "<a href=\"./xbgst.html\">xbgst</a> <a href=\"#demo\">演示</a> <a href=\"#plugins\">插件</a> <a href=\"#ufo-sighting\">UFO Sighting</a> <a href=\"#os-tuning\">OS 调优</a> <a href=\"#install\">安装</a> <a href=\"#app\">可选应用</a> <a href=\"#validator\">校验器</a> <a href=\"#curation\">审核精选</a> <a href=\"#modelstudio\">模型工作室</a> <a href=\"#referrals\">推荐</a> <a href=\"#providers\" data-rinnegan-only=\"\">提供商</a> <a href=\"./exa.html\">exa</a> <a href=\"./bloat.html\">bloat</a> <a href=\"./speedrun/\">speedrun</a> <a href=\"./omegag/\">omegaG</a> <a href=\"./omarchy-usage/\">omarchy 用量</a> <a href=\"./gkeep/\">gkeep</a> <a href=\"./rosebutton/\">rosebutton</a> <a href=\"#lanes\">通道</a> <a href=\"https://xsnap.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnap</a> <a href=\"https://xsnapshot.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnapshot</a> <a href=\"https://veigapunk.github.io/\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">plazir</a> <a class=\"nav-cta\" href=\"https://github.com/VeigaPunk/ds4cc-marketplace\" target=\"_blank\" rel=\"noopener\">GITHUB ↗</a>"
+   "original": "<a href=\"#plugins\">plugins</a> <a href=\"#install\">install</a> <a href=\"./xbgst.html\">xbgst</a> <a href=\"./speedrun/\">speedrun</a> <a href=\"./omegag/\">omegaG</a>",
+   "text": "<a href=\"#plugins\">插件</a> <a href=\"#install\">安装</a> <a href=\"./xbgst.html\">xbgst</a> <a href=\"./speedrun/\">speedrun</a> <a href=\"./omegag/\">omegaG</a>"
+  },
+  {
+   "original": "more",
+   "text": "更多"
+  },
+  {
+   "original": "<a href=\"#demo\">demo</a> <a href=\"#ufo-sighting\">ufo sighting</a> <a href=\"#os-tuning\">os tuning</a> <a href=\"#app\">optional app</a> <a href=\"#validator\">validator</a> <a href=\"#curation\">curation</a> <a href=\"#modelstudio\">model studio</a> <a href=\"#referrals\">referrals</a> <a href=\"#providers\" data-rinnegan-only=\"\">providers</a> <a href=\"./exa.html\">exa</a> <a href=\"./bloat.html\">bloat</a> <a href=\"./omarchy-usage/\">omarchy usage</a> <a href=\"./gkeep/\">gkeep</a> <a href=\"./rosebutton/\">rosebutton</a> <a href=\"#lanes\">lanes</a> <a href=\"https://xsnap.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnap</a> <a href=\"https://xsnapshot.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnapshot</a> <a href=\"https://veigapunk.github.io/\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">plazir</a>",
+   "text": "<a href=\"#demo\">演示</a> <a href=\"#ufo-sighting\">UFO Sighting</a> <a href=\"#os-tuning\">OS 调优</a> <a href=\"#app\">可选应用</a> <a href=\"#validator\">校验器</a> <a href=\"#curation\">审核精选</a> <a href=\"#modelstudio\">模型工作室</a> <a href=\"#referrals\">推荐</a> <a href=\"#providers\" data-rinnegan-only=\"\">提供商</a> <a href=\"./exa.html\">exa</a> <a href=\"./bloat.html\">bloat</a> <a href=\"./omarchy-usage/\">omarchy 用量</a> <a href=\"./gkeep/\">gkeep</a> <a href=\"./rosebutton/\">rosebutton</a> <a href=\"#lanes\">通道</a> <a href=\"https://xsnap.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnap</a> <a href=\"https://xsnapshot.app\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">xsnapshot</a> <a href=\"https://veigapunk.github.io/\" target=\"_blank\" rel=\"noopener\" data-rinnegan-only=\"\">plazir</a>"
   },
   {
    "original": "<span class=\"badge\">ship-ready distribution</span> <span class=\"badge badge-count\">20 plugins</span> <span class=\"badge dark badge-count\">5 agent CLIs</span> <span class=\"badge dark rust-ref\">rust-validated</span> <span class=\"badge cyan\">MIT</span> <span class=\"badge\" data-rinnegan-only=\"\">SS+ CLI — omp</span>",
@@ -383,8 +391,8 @@
    "text": "每个插件必须证明什么"
   },
   {
-   "original": "Local source integrity",
-   "text": "本地源码完整性"
+   "original": "<b>Local source integrity</b> — path pinned to <code>./plugins/&lt;name&gt;</code>",
+   "text": "<b>本地源码完整性</b> — 路径固定为 <code>./plugins/&lt;name&gt;</code>"
   },
   {
    "original": "<b>Manifest parses</b> — <code>.codex-plugin/plugin.json</code>, name matches entry",
@@ -677,6 +685,10 @@
   {
    "original": "COPY",
    "text": "复制"
+  },
+  {
+   "original": "Invoke as <code>/skill:&lt;skill-name&gt;</code> and <code>/&lt;plugin&gt;:&lt;command&gt;</code>. Third-party installs ask for trust first — review before approving.",
+   "text": "以 <code>/skill:&lt;skill-name&gt;</code> 和 <code>/&lt;plugin&gt;:&lt;command&gt;</code> 调用。安装第三方插件时会先请求信任 — 批准前请先审查。"
   }
  ],
  "attr": [
@@ -709,6 +721,11 @@
    "attr": "aria-label",
    "original": "Open Design referral perk",
    "text": "Open Design 推荐福利"
+  },
+  {
+   "attr": "content",
+   "original": "DS4CC — ship-ready artifacts, one distribution home",
+   "text": "DS4CC — 可交付的制品，统一的分发之家"
   }
  ],
  "keep": [
@@ -751,6 +768,7 @@
   "<span class=\"plug-name\">xbrd-gdsp-fknpft</span> <span class=\"plug-ver\">v8.16.137</span> <span class=\"plug-cat\">orchestration</span>",
   "<span class=\"plug-name\">xbrd-selector</span> <span class=\"plug-ver\">v0.1.1</span> <span class=\"plug-cat\">orchestration</span>",
   "Codex <span class=\"tag\">OpenAI CLI</span>",
+  "GITHUB ↗",
   "Kimi",
   "Model Studio / Alibaba Cloud",
   "Open Design",

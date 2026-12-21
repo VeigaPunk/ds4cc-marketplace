@@ -9,10 +9,15 @@
 <meta property="og:description" content="Anti-patterns: Honcho, Hermes agent slime, mise, MCP zoos. Operator kills." />
 <meta property="og:url" content="https://ds4cc.com/bloat.html" />
 <meta property="og:type" content="website" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://ds4cc.com/assets/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="DS4CC — ship-ready artifacts, one distribution home" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#050605" />
 <link rel="canonical" href="https://ds4cc.com/bloat.html" />
 <link rel="icon" type="image/svg+xml" href="burnerchrome/favicon.svg" />
+<link rel="preload" href="assets/fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
 <style>
 @font-face {
   font-family: "JetBrainsMonoNL";
@@ -67,6 +72,10 @@ html, body {
 ::selection { background: var(--green); color: #000; }
 a { color: var(--green); text-decoration: none; }
 a:hover { text-decoration: underline; }
+:is(p, li, .ok-note) a:not(.btn) {
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
 code { color: var(--code); }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .skip {

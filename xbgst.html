@@ -9,10 +9,15 @@
   <meta property="og:description" content="One-paste local install, WWKD planning, shared XBGST invariants, xask routing, and an optional visual planner." />
   <meta property="og:url" content="https://ds4cc.com/xbgst.html" />
   <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://ds4cc.com/assets/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="DS4CC — ship-ready artifacts, one distribution home" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#050605" />
   <link rel="canonical" href="https://ds4cc.com/xbgst.html" />
   <link rel="icon" type="image/svg+xml" href="burnerchrome/favicon.svg" />
+  <link rel="preload" href="assets/fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
   <style>
     @font-face {
       font-family: "JetBrainsMonoNL";
@@ -236,7 +241,7 @@
           <span>reviewable source</span>
         </div>
         <div class="install-row">
-          <pre><span class="prompt">$</span> curl -fsSL https://raw.githubusercontent.com/VeigaPunk/grok-marketplace/main/scripts/install-xbgst-codex.sh | bash</pre>
+          <pre tabindex="0"><span class="prompt">$</span> curl -fsSL https://raw.githubusercontent.com/VeigaPunk/grok-marketplace/main/scripts/install-xbgst-codex.sh | bash</pre>
           <button class="copy" type="button" data-copy aria-label="Copy the XBGST for Codex install command">COPY</button>
         </div>
       </div>
@@ -293,7 +298,7 @@
       <div class="grid">
         <div class="terminal" aria-label="Representative local install flow">
           <div class="terminal-bar">xbgst-codex · local package install</div>
-          <pre><span class="prompt">$</span> install-xbgst-codex.sh
+          <pre tabindex="0"><span class="prompt">$</span> install-xbgst-codex.sh
 <span class="muted">→</span> register or refresh VeigaPunk/grok-marketplace
 <span class="muted">→</span> install xbgst-codex from that marketplace
 <span class="muted">→</span> verify the package is installed and enabled
@@ -405,7 +410,7 @@
       </div>
       <div class="terminal" aria-label="DS4CC release lifecycle">
         <div class="terminal-bar">release lifecycle · simple on purpose</div>
-        <pre><span class="muted">source repo</span>  →  refine + validate  →  <span class="ok">ship-ready</span>  →  publish on ds4cc.com
+        <pre tabindex="0"><span class="muted">source repo</span>  →  refine + validate  →  <span class="ok">ship-ready</span>  →  publish on ds4cc.com
      │                                             │
      └── implementation history                    ├── one-paste install
                                                    ├── source + boundaries
