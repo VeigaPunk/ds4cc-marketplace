@@ -4381,16 +4381,16 @@ class DocsCiTests(unittest.TestCase):
         command = "python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v"
         pages = PAGES_WORKFLOW.read_text(encoding="utf-8")
         validate = VALIDATE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn(command, pages)
         self.assertIn(command, validate)
-        self.assertNotIn(
-            "python3 -m unittest -v tests.test_speedrun_board", pages
-        )
         self.assertNotIn(
             "python3 -m unittest -v tests.test_speedrun_board", validate
         )
         self.assertLess(
-            pages.index(command),
+            pages.index("uses: ./.github/workflows/validate.yml"),
+            pages.index("needs: validate"),
+        )
+        self.assertLess(
+            pages.index("needs: validate"),
             pages.index("upload-pages-artifact"),
             "pages workflow must run speedrun tests before upload artifact",
         )

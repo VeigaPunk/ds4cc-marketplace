@@ -280,11 +280,11 @@ Lifecycle & validation rules:
   and CI environment guards (`tests/test_speedrun_ci_env.py`).
 - `speedrun/scripts/speedrun_dev.py` provides the local authoring workflow (`check`,
   `preview`, `new-run`, `new-category`, `new-variant`; section 8.3).
-- CI: Pages deploy and validate workflows both use Node 22, run an explicit
+- CI: the validate workflow uses Node 22, runs an explicit
   node/Chromium preflight that fails when no browser is available (no silent skip of DOM
-  smoke), and run test discovery
-  `python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v`. Pages runs the suite
-  before `upload-pages-artifact`. Under `CI`, missing Chromium fails rather than skipping.
+  smoke), and runs test discovery
+  `python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v`. The Pages workflow
+  calls it and deploys only when it passes. Under `CI`, missing Chromium fails rather than skipping.
 
 ## 7. Standard metrics report, comparability & quality rubric (UI)
 
@@ -650,10 +650,10 @@ python3 speedrun/scripts/speedrun_dev.py new-variant --category --slug --label -
 - **Print:** `@media print` uses light tokens, static header, no nav/filter chrome,
   full-width 8pt table with repeating `thead`, unbroken cards/rows/blocks, exact bar
   colors, and readable contrast in background-off PDF output.
-- **CI wiring:** both `.github/workflows/pages.yml` and `.github/workflows/validate.yml`
-  use Node 22, run a preflight that fails if `node` or Chromium/Chrome is missing, and run
-  `python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v`; Pages runs the suite
-  before `upload-pages-artifact`. `tests/test_speedrun_ci_env.py` asserts the workflow
+- **CI wiring:** `.github/workflows/validate.yml` uses Node 22, runs a preflight that
+  fails if `node` or Chromium/Chrome is missing, and runs
+  `python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v`;
+  `.github/workflows/pages.yml` calls it before it deploys. `tests/test_speedrun_ci_env.py` asserts the workflow
   guards/command and, under `CI`, that a browser binary and Node are present so DOM smoke
   cannot silently skip. `validate_board.py` and `validate_ledger.py` remain standalone
   gates.
