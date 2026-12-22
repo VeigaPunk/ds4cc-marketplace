@@ -10,7 +10,7 @@ Twenty curated plugins, Rust-validated and curation-gated. Register one repo, in
 | --- | --- |
 | Grok Build | `.grok-plugin/marketplace.json` (+ generated `plugin-index.json`) |
 | Codex | `.agents/plugins/marketplace.json` and `marketplace/marketplace.json` |
-| Claude Code | `.claude-plugin/marketplace.json` (standalone repositories, separate from the twenty) |
+| Claude Code | `.claude-plugin/marketplace.json` (standalone tools and skills, separate from the twenty) |
 | Kimi Code 0.28.1 | `.kimi-plugin/marketplace.json` + minimal ZIP packages (`marketplace/plugins/<name>/kimi.plugin.json`) |
 
 - Plugin assets: `marketplace/plugins/<name>/`
@@ -41,12 +41,13 @@ Twenty curated plugins, Rust-validated and curation-gated. Register one repo, in
 
 | Plugin | What it adds |
 | --- | --- |
+| `allience-frontier-vault` | the `afv` skill: use 1Password credentials without printing them (install `afv` separately) |
 | `allience-frontier-dlp` | the `afd` command and skill: record what a Linux application plays |
 | `allience-frontier-transcription` | the `aft` command and skill: play media into a virtual microphone on Linux |
 | `tower-mode` | the `tower` and `swarm` skills: parallel work in separate Git worktrees |
 | `godspeed-directive` | the `godspeed` skill: a short working posture |
 
-Each plugin lives in its own repository, which holds its manifest and version. The catalog only points there.
+`allience-frontier-vault` lives in [this repository](allience-frontier-vault/). Each of the others lives in its own, which holds its manifest and version.
 
 ## Titanium host resolve
 
