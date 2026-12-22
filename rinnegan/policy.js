@@ -64,10 +64,10 @@
       c: "git clone https://github.com/VeigaPunk/allience-frontier-dlp.git && cd allience-frontier-dlp && ./install.sh",
     }),
     "allience-frontier-vault": Object.freeze({
-      provenance: "https://github.com/VeigaPunk/allience-frontier-vault",
+      provenance: "https://github.com/VeigaPunk/ds4cc-marketplace/tree/main/allience-frontier-vault",
       bootstrap: "git-clone-installer",
       localCommand: "afv login",
-      c: "git clone https://github.com/VeigaPunk/allience-frontier-vault.git && cd allience-frontier-vault && ./install.sh",
+      c: "git clone --depth 1 https://github.com/VeigaPunk/ds4cc-marketplace.git && cd ds4cc-marketplace/allience-frontier-vault && ./install.sh",
     }),
     "the-netsshark": Object.freeze({
       provenance: "https://github.com/VeigaPunk/netsshark",
