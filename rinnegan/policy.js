@@ -9,6 +9,7 @@
     "allience-frontier-transcription": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "allience-frontier-free-tts": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "allience-frontier-dlp": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
+    "allience-frontier-vault": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "the-netsshark": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "eurekabutwwkd": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
     "omarchy-postits": Object.freeze({ kind: "repo", action: "COPY INSTALL" }),
@@ -61,6 +62,12 @@
       bootstrap: "git-clone-installer",
       localCommand: "afd toggle",
       c: "git clone https://github.com/VeigaPunk/allience-frontier-dlp.git && cd allience-frontier-dlp && ./install.sh",
+    }),
+    "allience-frontier-vault": Object.freeze({
+      provenance: "https://github.com/VeigaPunk/allience-frontier-vault",
+      bootstrap: "git-clone-installer",
+      localCommand: "afv login",
+      c: "git clone https://github.com/VeigaPunk/allience-frontier-vault.git && cd allience-frontier-vault && ./install.sh",
     }),
     "the-netsshark": Object.freeze({
       provenance: "https://github.com/VeigaPunk/netsshark",

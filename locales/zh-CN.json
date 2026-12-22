@@ -291,6 +291,10 @@
    "text": "与 <code>aft</code> 相反：无损录制任意应用在 PipeWire 或 PulseAudio 上播放的内容，保留其真实声道 — 立体声仍是立体声，5.1 仍是 5.1，7.1 仍是 7.1 — 只截取目标程序的声音，并附带记录每个声道电平与占比的 JSON 清单。<code>afd toggle</code> 启动和停止后台采集；停止时撤销所有路由变更，崩溃后亦然。不解密，不绕过输出保护。"
   },
   {
+   "original": "1Password from the command line with one login and nothing of theirs installed. Vaults sync into an encrypted local store, so every read is local; <code>afv pull</code> fetches only what changed. <code>afv run</code> hands secrets to a command and hides them in its output, so an agent can use a credential without seeing it. Needs a 1Password service account and Go to build. Independent project, not affiliated with 1Password.",
+   "text": "一次登录，即可在命令行使用 1Password，无需安装其任何软件。保险库同步到加密的本地存储，因此每次读取都在本地完成；<code>afv pull</code> 只获取有变化的内容。<code>afv run</code> 把密钥交给命令使用，并在其输出中隐藏，让智能体可以使用凭据而看不到内容。需要 1Password 服务账户，构建需要 Go。独立项目，与 1Password 无关联。"
+  },
+  {
    "original": "Three local post-it widgets for the Omarchy bar: <strong>gkeep</strong> keeps notes; <strong>eureka</strong> turns a new note into an idea that runs headless in OMP after the next reboot; <strong>eurekabutwwkd</strong>, in Klein Blue, receives each finished run's exported session link. No sign-in — notes stay on the machine. Tested on pre-Quattro Omarchy only (3.8.3, Waybar). A Waybar install, not a Quattro bar package — the gkeep card above is the standalone plugin; eureka also needs <code>omp</code>, the <code>eurekabutwwkd</code> skill and cronie.",
    "text": "Omarchy 状态栏上的三枚本地便签小组件：<strong>gkeep</strong> 保存便签；<strong>eureka</strong> 把新便签变成一个在下一次重启后于 OMP 中无头运行的想法；克莱因蓝的 <strong>eurekabutwwkd</strong> 接收每次已完成运行导出的会话链接。无需登录 — 便签留在本机。仅在 Quattro 之前的 Omarchy（3.8.3、Waybar）上测试过。这是 Waybar 安装，而非 Quattro 状态栏包 — 上方的 gkeep 卡片是独立插件；eureka 还需要 <code>omp</code>、<code>eurekabutwwkd</code> 技能和 cronie。"
   },
@@ -671,6 +675,10 @@
    "text": "AFD — AFT 的反向流程：无损录制任意应用在 PipeWire/PulseAudio 上的播放内容，保留真实声道布局（立体声、5.1、7.1），裁剪静音并生成逐声道 JSON 清单；停止后恢复路由，崩溃后同样恢复。"
   },
   {
+   "original": "AFV — 1Password from the command line with one login: vaults sync into an encrypted local store, every read is local, and afv run hands secrets to a command and hides them in its output. No app, no prompts.",
+   "text": "AFV — 一次登录，即可在命令行使用 1Password：保险库同步到加密的本地存储，每次读取都在本地完成；afv run 把密钥交给命令使用，并在其输出中隐藏。无需应用，没有弹窗。"
+  },
+  {
    "original": "Empirical DNS, routing, proxy, firewall, MTU, and connectivity audits — the plugin drives the netsshark-toolkit: baseline snapshot, one hypothesis per probe, path tracing, and a rollback-ready report.",
    "text": "实证式 DNS、路由、代理、防火墙、MTU 与连通性审计 — 该插件驱动 netsshark-toolkit：基线快照、每个探测一个假设、路径追踪，以及可回滚的报告。"
   },
@@ -738,6 +746,7 @@
   "<span class=\"plug-name\">allience-frontier-dlp</span> <span class=\"plug-ver\">0.1.0</span> <span class=\"plug-cat\">os-tuning</span>",
   "<span class=\"plug-name\">allience-frontier-free-tts</span> <span class=\"plug-ver\">0.1.0</span> <span class=\"plug-cat\">os-tuning</span>",
   "<span class=\"plug-name\">allience-frontier-transcription</span> <span class=\"plug-ver\">0.1.0</span> <span class=\"plug-cat\">os-tuning</span>",
+  "<span class=\"plug-name\">allience-frontier-vault</span> <span class=\"plug-ver\">0.1.0</span> <span class=\"plug-cat\">os-tuning</span>",
   "<span class=\"plug-name\">ds4cc</span> <span class=\"plug-ver\">v0.3.0</span> <span class=\"plug-cat\">meta</span>",
   "<span class=\"plug-name\">eurekabutwwkd</span> <span class=\"plug-ver\">latest</span> <span class=\"plug-cat\">skills</span>",
   "<span class=\"plug-name\">gkeep</span> <span class=\"plug-ver\">1.0.0</span> <span class=\"plug-cat\">os-tuning</span>",
@@ -779,6 +788,7 @@
   "allience-frontier-dlp <span class=\"tag\">afd</span>",
   "allience-frontier-free-tts",
   "allience-frontier-transcription <span class=\"tag\">aft</span>",
+  "allience-frontier-vault <span class=\"tag\">afv</span>",
   "android",
   "codex",
   "commands",

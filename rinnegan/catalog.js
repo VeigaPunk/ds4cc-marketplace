@@ -135,6 +135,21 @@ globalThis.DS4CC_RINNEGAN_CATALOG = Object.freeze([
     "bootstrap": "git-clone-installer"
   },
   {
+    "n": "allience-frontier-vault",
+    "v": "0.1.0",
+    "cat": "os-tuning",
+    "d": "AFV — 1Password from the command line with one login: vaults sync into an encrypted local store, every read is local, and afv run hands secrets to a command and hides them in its output. No app, no prompts.",
+    "c": "git clone https://github.com/VeigaPunk/allience-frontier-vault.git && cd allience-frontier-vault && ./install.sh",
+    "localCommand": "afv login",
+    "kind": "repo",
+    "action": "COPY INSTALL",
+    "admitted": true,
+    "rinnegan": true,
+    "shipped": true,
+    "provenance": "https://github.com/VeigaPunk/allience-frontier-vault",
+    "bootstrap": "git-clone-installer"
+  },
+  {
     "n": "the-netsshark",
     "v": "0.3.0",
     "cat": "network",
