@@ -83,3 +83,19 @@ jobs:
           tests.test_marketplace_catalog_drift
           tests.test_opencode_scripts_cli
           tests.test_rinnegan_catalog
+
+  afv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: allience-frontier-vault
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: allience-frontier-vault/go.mod
+          cache-dependency-path: allience-frontier-vault/go.sum
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: ./install_test.sh
