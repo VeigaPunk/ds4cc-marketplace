@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Benxshitter · GPT-5.6 Frontier</title>
 <style>
+@font-face{font-family:"JetBrainsMonoNL NFM";src:url("../assets/fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+.mermaid{font-family:"JetBrainsMonoNL NFM",ui-monospace,monospace}
 html,body{margin:0;min-height:100%;background:#06101c;color:#dffef3}body{display:grid;place-items:center;padding:2vw;box-sizing:border-box}.mermaid{width:min(1800px,96vw);min-height:94vh;display:grid;place-items:center}.mermaid:not([data-processed]){white-space:pre-wrap;overflow-wrap:anywhere}.mermaid svg{max-width:100%!important;height:auto!important;filter:drop-shadow(0 24px 55px #0009)}
 </style>
 </head>
@@ -62,7 +64,8 @@ flowchart TB
 </pre>
 <script type="module">
 import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-mermaid.initialize({startOnLoad:true,theme:'dark',securityLevel:'strict',flowchart:{curve:'basis',htmlLabels:true},themeVariables:{fontFamily:'Inter,Arial,sans-serif',primaryColor:'#10243b',primaryTextColor:'#eafff8',primaryBorderColor:'#39e6bd',lineColor:'#79a8c9',clusterBkg:'#0a1726',clusterBorder:'#2c657d'}});
+await document.fonts.load('16px "JetBrainsMonoNL NFM"').catch(()=>{});
+mermaid.initialize({startOnLoad:true,theme:'dark',securityLevel:'strict',flowchart:{curve:'basis',htmlLabels:true},themeVariables:{fontFamily:'"JetBrainsMonoNL NFM",ui-monospace,monospace',primaryColor:'#10243b',primaryTextColor:'#eafff8',primaryBorderColor:'#39e6bd',lineColor:'#79a8c9',clusterBkg:'#0a1726',clusterBorder:'#2c657d'}});
 </script>
 </body>
 </html>
