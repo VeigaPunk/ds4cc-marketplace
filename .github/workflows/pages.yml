@@ -15,80 +15,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The checks pull requests run; nothing is published unless they pass.
+  validate:
+    uses: ./.github/workflows/validate.yml
+
   deploy:
+    needs: validate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: https://ds4cc.com/
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-        with:
-          path: ds4cc-marketplace
 
-      - name: Checkout standalone authority
-        uses: actions/checkout@v5
-        with:
-          repository: VeigaPunk/myagents
-          path: myagents
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Validate agent payloads
-        working-directory: ds4cc-marketplace
-        run: node scripts/validate-agent-payloads.mjs
-
-      - name: Check isolated OpenCode install
-        working-directory: ds4cc-marketplace
-        run: node scripts/check-opencode-install.mjs
-
-      # Build Kimi plugin archives before Pages upload so the catalog is installable,
-      # then test the archives that will be uploaded.
-      - name: Build and test Kimi marketplace
-        working-directory: ds4cc-marketplace
-        run: |
-          python3 scripts/build-kimi-marketplace.py
-          python3 -m unittest -v tests.test_build_kimi_marketplace
-
-      - name: Test marketplace validator
-        env:
-          CARGO_TARGET_DIR: ${{ runner.temp }}/ds4cc-cargo-target
-        run: cargo test --manifest-path ds4cc-marketplace/marketplace/validator/Cargo.toml
-
-      - name: Validate speedrun board data
-        working-directory: ds4cc-marketplace
-        run: python3 speedrun/scripts/validate_board.py --base speedrun/data --taxonomy speedrun/data/categories.json
-
-      - name: Verify Node and headless browser availability
-        working-directory: ds4cc-marketplace
-        run: |
-          if ! command -v node >/dev/null 2>&1; then
-            echo "::error::node executable not found" >&2
-            exit 1
-          fi
-          node --version
-          browser="$(command -v chromium || command -v chromium-browser || command -v google-chrome || command -v google-chrome-stable || command -v chrome || true)"
-          if [ -z "$browser" ]; then
-            echo "::error::No Chromium or Google Chrome binary found; headless DOM smoke tests must not be skipped." >&2
-            exit 1
-          fi
-          echo "Using headless browser: $browser"
-          "$browser" --version
-
-      - name: Test speedrun contract suite
-        working-directory: ds4cc-marketplace
-        run: python3 -m unittest discover -s tests -p 'test_speedrun*.py' -v
+      # The site is the committed tree, minus what no page, manifest or install command names.
+      - name: Leave out tests and drafts
+        run: rm -r tests drafts
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      # v4 and later drop dotfiles by default; /.kimi-plugin/marketplace.json must stay served.
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./ds4cc-marketplace
+          path: .
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4

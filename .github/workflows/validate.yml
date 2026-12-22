@@ -2,22 +2,27 @@ name: Validate Plugin Manifests
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  # pages.yml calls this on every push to main, before it deploys.
+  workflow_call:
 
 permissions:
   contents: read
 
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           path: ds4cc-marketplace
 
       - name: Checkout standalone authority
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: VeigaPunk/myagents
           path: myagents
@@ -26,9 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Set up Rust
-        uses: dtolnay/rust-toolchain@stable
 
       - name: Validate marketplace manifest with Rust
         run: cargo test --manifest-path ds4cc-marketplace/marketplace/validator/Cargo.toml

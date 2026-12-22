@@ -3,8 +3,9 @@
 The Chromium DOM smoke tests skip when no browser binary is available so local
 contributors without a browser can still run the pure Python tests. CI must not
 silently take that path: these tests fail when CI lacks Node or a headless
-browser, and assert both workflows carry a browser availability guard plus the
-speedrun test-discovery command.
+browser, and assert that the validate workflow carries a browser availability
+guard plus the speedrun test-discovery command, and that the Pages workflow
+deploys only after that same workflow has passed.
 """
 
 from __future__ import annotations
@@ -122,10 +123,8 @@ class CiEnvironmentTests(unittest.TestCase):
 class WorkflowContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.workflows = {
-            "validate.yml": VALIDATE_WORKFLOW.read_text(encoding="utf-8"),
-            "pages.yml": PAGES_WORKFLOW.read_text(encoding="utf-8"),
-        }
+        cls.workflows = {"validate.yml": VALIDATE_WORKFLOW.read_text(encoding="utf-8")}
+        cls.pages = PAGES_WORKFLOW.read_text(encoding="utf-8")
 
     def test_workflows_unify_node_22(self):
         for name, text in self.workflows.items():
@@ -183,20 +182,25 @@ class WorkflowContractTests(unittest.TestCase):
                     f"{name}: browser guard must precede tests",
                 )
 
+    def test_pages_deploys_only_after_the_validate_workflow(self):
+        self.assertRegex(self.workflows["validate.yml"], r"(?m)^  workflow_call:$")
+        jobs = dict(re.findall(r"(?ms)^  (\w+):\n(.*?)(?=^  \w|\Z)", self.pages.split("\njobs:\n", 1)[1]))
+        self.assertEqual(set(jobs), {"validate", "deploy"})
+        self.assertRegex(jobs["validate"], r"(?m)^    uses: \./\.github/workflows/validate\.yml$")
+        self.assertRegex(jobs["deploy"], r"(?m)^    needs: validate$")
+        # A condition or a tolerated failure would let an unchecked tree through.
+        self.assertNotRegex(self.pages, r"(?m)^\s*(?:- )?(?:if|continue-on-error):")
+        self.assertNotRegex(self.workflows["validate.yml"], r"(?m)^\s*(?:- )?(?:if|continue-on-error):")
+
     def test_pages_workflow_keeps_upload_order(self):
-        pages = self.workflows["pages.yml"]
+        deploy = self.pages[self.pages.index("needs: validate"):]
         self.assertLess(
-            pages.index(TEST_COMMAND),
-            pages.index("upload-pages-artifact"),
-            "pages workflow must run speedrun tests before upload artifact",
+            deploy.index("configure-pages@v5"),
+            deploy.index("upload-pages-artifact@v3"),
         )
         self.assertLess(
-            pages.index("configure-pages@v5"),
-            pages.index("upload-pages-artifact@v3"),
-        )
-        self.assertLess(
-            pages.index("upload-pages-artifact@v3"),
-            pages.index("deploy-pages@v4"),
+            deploy.index("upload-pages-artifact@v3"),
+            deploy.index("deploy-pages@v4"),
         )
 
 
