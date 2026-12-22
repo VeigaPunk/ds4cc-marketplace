@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "ds4cc",
+  "description": "Tools and skills for Claude Code by VeigaPunk",
+  "owner": {
+    "name": "VeigaPunk",
+    "url": "https://github.com/VeigaPunk"
+  },
+  "plugins": [
+    {
+      "name": "allience-frontier-dlp",
+      "source": {
+        "source": "github",
+        "repo": "VeigaPunk/allience-frontier-dlp"
+      },
+      "description": "Record what any Linux application plays on PipeWire or PulseAudio, losslessly and with its real channel layout. Includes the afd command and a skill that teaches Claude to use it.",
+      "author": {
+        "name": "VeigaPunk",
+        "url": "https://github.com/VeigaPunk"
+      },
+      "homepage": "https://github.com/VeigaPunk/allience-frontier-dlp",
+      "license": "MIT",
+      "category": "media"
+    },
+    {
+      "name": "allience-frontier-transcription",
+      "source": {
+        "source": "github",
+        "repo": "VeigaPunk/allience-frontier-transcription"
+      },
+      "description": "Play any media into a virtual microphone on Linux, for speech-to-text tools and calls that only accept live input. Includes the aft command and a skill that teaches Claude to use it.",
+      "author": {
+        "name": "VeigaPunk",
+        "url": "https://github.com/VeigaPunk"
+      },
+      "homepage": "https://github.com/VeigaPunk/allience-frontier-transcription",
+      "license": "MIT",
+      "category": "media"
+    },
+    {
+      "name": "tower-mode",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/VeigaPunk/tower-mode.git",
+        "path": "plugin"
+      },
+      "description": "One coordinator splits a goal into disjoint assignments, gives each writer its own Git worktree, then integrates and verifies. Includes swarm, for waves of independent, same-shaped tasks.",
+      "author": {
+        "name": "VeigaPunk",
+        "url": "https://github.com/VeigaPunk"
+      },
+      "homepage": "https://github.com/VeigaPunk/tower-mode",
+      "license": "MIT",
+      "category": "workflow"
+    },
+    {
+      "name": "godspeed-directive",
+      "source": {
+        "source": "github",
+        "repo": "VeigaPunk/godspeed-directive"
+      },
+      "description": "A short working posture for Claude and its subagents: name the axes, iterate cheap in parallel, and keep only moves that improve something and harm nothing.",
+      "author": {
+        "name": "VeigaPunk",
+        "url": "https://github.com/VeigaPunk"
+      },
+      "homepage": "https://github.com/VeigaPunk/godspeed-directive",
+      "license": "MIT",
+      "category": "workflow"
+    }
+  ]
+}
