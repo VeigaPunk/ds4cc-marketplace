@@ -10,7 +10,7 @@
     {
       "name": "allience-frontier-vault",
       "source": "./allience-frontier-vault",
-      "description": "Lets Claude find and use 1Password credentials through the afv command line tool without printing them. Independent project, not affiliated with 1Password.",
+      "description": "Lets Claude find and use 1Password credentials through the afv command line tool without printing them. Includes a guided setup and a guard that asks before a command would print a secret. Independent project, not affiliated with 1Password.",
       "author": {
         "name": "VeigaPunk",
         "url": "https://github.com/VeigaPunk"
