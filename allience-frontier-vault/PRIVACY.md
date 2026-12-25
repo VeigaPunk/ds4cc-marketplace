@@ -11,8 +11,9 @@ receives no data: there is no telemetry, analytics or crash reporting.
   AES-256-GCM, in `~/.local/share/afv/store`, and the key in `~/.config/afv/key`. They stay until
   you run `afv logout`, which deletes both.
 - **What Claude sees.** The output of the commands it runs: titles, field names, usernames,
-  websites and other values that are not secret. The skill tells Claude not to print secrets, and
-  `afv run` masks them in output. A secret that is printed anyway becomes part of the conversation,
+  websites and other values that are not secret. The skill tells Claude not to print secrets, a
+  hook asks you before a command that would, and `afv run` masks them in output. The hook runs on
+  your machine and sends nothing. A secret that is printed anyway becomes part of the conversation,
   which Anthropic handles under its own privacy policy.
 
 Questions: <https://github.com/VeigaPunk/ds4cc-marketplace/issues>

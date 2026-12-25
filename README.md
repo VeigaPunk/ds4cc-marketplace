@@ -41,7 +41,7 @@ Twenty curated plugins, Rust-validated and curation-gated. Register one repo, in
 
 | Plugin | What it adds |
 | --- | --- |
-| `allience-frontier-vault` | the `afv` skill: use 1Password credentials without printing them (install `afv` separately) |
+| `allience-frontier-vault` | the `afv` skill: use 1Password credentials without printing them; the `setup` skill installs `afv`, and a guard asks before a secret would be printed |
 | `allience-frontier-dlp` | the `afd` command and skill: record what a Linux application plays |
 | `allience-frontier-transcription` | the `aft` command and skill: play media into a virtual microphone on Linux |
 | `tower-mode` | the `tower` and `swarm` skills: parallel work in separate Git worktrees |
