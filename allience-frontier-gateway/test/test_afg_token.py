@@ -68,6 +68,7 @@ class AfgTokenTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.server.shutdown()
+        cls.server.server_close()
 
     def tool(self, *args, key=KEY, url=None, config=None):
         env = {"PATH": os.environ["PATH"], "XDG_CONFIG_HOME": config or tempfile.mkdtemp(), "HOME": tempfile.mkdtemp()}
@@ -118,6 +119,7 @@ class AfgTokenTests(unittest.TestCase):
         Elsewhere.target = self.url
         moved = ThreadingHTTPServer(("127.0.0.1", 0), Elsewhere)
         threading.Thread(target=moved.serve_forever, daemon=True).start()
+        self.addCleanup(moved.server_close)
         self.addCleanup(moved.shutdown)
         result = self.tool("YOUTUBE_ACCESS_TOKEN", url=f"http://127.0.0.1:{moved.server_address[1]}")
         self.assertEqual((result.returncode, result.stdout), (1, ""))
