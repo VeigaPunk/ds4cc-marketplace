@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "xsnapshot",
+  "displayName": "xsnapshot",
+  "version": "1.0.0",
+  "description": "Ask about your PC as xsnapshot.app recorded it: hardware, packages, services and config paths, and what changed between two dates, after signing in to your account. Also reads published snapshots without one.",
+  "author": {
+    "name": "VeigaPunk",
+    "url": "https://github.com/VeigaPunk"
+  },
+  "homepage": "https://xsnapshot.app",
+  "repository": "https://github.com/VeigaPunk/ds4cc-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "linux",
+    "hardware",
+    "packages",
+    "system-info",
+    "snapshot"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/VeigaPunk/ds4cc-marketplace/tree/main/xsnapshot#readme",
+  "supportUrl": "https://github.com/VeigaPunk/ds4cc-marketplace/issues",
+  "privacyPolicyUrl": "https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/xsnapshot/PRIVACY.md",
+  "mcpServers": {
+    "xsnapshot": {
+      "type": "http",
+      "url": "https://xsnapshot.app/api/mcp"
+    }
+  }
+}
