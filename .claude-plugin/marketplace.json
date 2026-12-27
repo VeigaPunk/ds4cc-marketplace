@@ -32,6 +32,18 @@
       "category": "social"
     },
     {
+      "name": "xsnapshot",
+      "source": "./xsnapshot",
+      "description": "Ask about your PC as xsnapshot.app recorded it: hardware, packages, services and config paths, and what changed between two dates, after signing in to your account. Also reads published snapshots without one.",
+      "author": {
+        "name": "VeigaPunk",
+        "url": "https://github.com/VeigaPunk"
+      },
+      "homepage": "https://xsnapshot.app",
+      "license": "MIT",
+      "category": "productivity"
+    },
+    {
       "name": "allience-frontier-gateway",
       "source": "./allience-frontier-gateway/plugin",
       "description": "Connects Claude to the Allience Frontier Gateway that you run on your own Cloudflare account: your Gmail, Drive, YouTube, X, Instagram, TikTok and other services at one address. Includes a guided setup.",
