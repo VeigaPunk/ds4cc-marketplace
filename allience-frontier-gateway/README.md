@@ -70,6 +70,9 @@ Add `https://<your gateway>/mcp` as a custom connector (Claude) or as a remote M
 agent sends you to the gateway, you sign in and allow it, and that is all. The gateway speaks the
 2026-07-28 MCP revision and still answers older clients.
 
+In Claude Code, the plugin does the same: `/plugin marketplace add VeigaPunk/ds4cc-marketplace`, then
+`/plugin install allience-frontier-gateway@ds4cc`. It asks for your gateway's address.
+
 ### Add any other service
 
 In the panel, search integrations.sh for the company and pick its MCP server, its API or its

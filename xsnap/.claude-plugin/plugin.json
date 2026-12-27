@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "xsnap",
+  "displayName": "xsnap",
+  "version": "1.0.0",
+  "description": "Search and edit your own xsnap, a frozen, searchable copy of your X posts, after signing in with X. Also reads any published snapshot without an account. Never posts to X. Not affiliated with X.",
+  "author": {
+    "name": "VeigaPunk",
+    "url": "https://github.com/VeigaPunk"
+  },
+  "homepage": "https://xsnap.app",
+  "repository": "https://github.com/VeigaPunk/ds4cc-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "x",
+    "twitter",
+    "archive",
+    "search",
+    "snapshot"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/VeigaPunk/ds4cc-marketplace/tree/main/xsnap#readme",
+  "supportUrl": "https://github.com/VeigaPunk/ds4cc-marketplace/issues",
+  "privacyPolicyUrl": "https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/xsnap/PRIVACY.md",
+  "mcpServers": {
+    "xsnap": {
+      "type": "http",
+      "url": "https://xsnap.app/api/mcp"
+    }
+  }
+}

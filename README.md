@@ -42,14 +42,16 @@ Twenty curated plugins, Rust-validated and curation-gated. Register one repo, in
 | Plugin | What it adds |
 | --- | --- |
 | `allience-frontier-vault` | the `afv` skill: use 1Password credentials without printing them; the `setup` skill installs `afv`, and a guard asks before a secret would be printed |
+| `xsnap` | search and edit your own [xsnap](https://xsnap.app), a frozen copy of your X posts, after signing in with X |
+| `allience-frontier-gateway` | connects Claude to the gateway that you deploy yourself; the `setup` skill walks you through it |
 | `allience-frontier-dlp` | the `afd` command and skill: record what a Linux application plays |
 | `allience-frontier-transcription` | the `aft` command and skill: play media into a virtual microphone on Linux |
 | `tower-mode` | the `tower` and `swarm` skills: parallel work in separate Git worktrees |
 | `godspeed-directive` | the `godspeed` skill: a short working posture |
 
-`allience-frontier-vault` lives in [this repository](allience-frontier-vault/). Each of the others lives in its own, which holds its manifest and version.
+[`allience-frontier-vault`](allience-frontier-vault/), [`xsnap`](xsnap/) and [`allience-frontier-gateway`](allience-frontier-gateway/plugin/) live in this repository. Each of the others lives in its own, which holds its manifest and version.
 
-[`allience-frontier-gateway`](allience-frontier-gateway/) is not a plugin but a service that you deploy: one address for your own accounts and services, for agents and for command-line tools.
+[`allience-frontier-gateway`](allience-frontier-gateway/) is a service that you deploy on your own Cloudflare account: one address for your own accounts and services, for agents and for command-line tools. Its plugin only connects Claude to it.
 
 ## Titanium host resolve
 

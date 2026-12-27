@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "allience-frontier-gateway",
+  "displayName": "Allience Frontier Gateway",
+  "version": "0.1.0",
+  "description": "Connects Claude to the Allience Frontier Gateway that you run on your own Cloudflare account: your Gmail, Drive, YouTube, X, Instagram, TikTok and other services at one address. Includes a guided setup.",
+  "author": {
+    "name": "VeigaPunk",
+    "url": "https://github.com/VeigaPunk"
+  },
+  "homepage": "https://github.com/VeigaPunk/ds4cc-marketplace/tree/main/allience-frontier-gateway/plugin",
+  "repository": "https://github.com/VeigaPunk/ds4cc-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "gateway",
+    "mcp",
+    "gmail",
+    "google-drive",
+    "social-media"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/VeigaPunk/ds4cc-marketplace/tree/main/allience-frontier-gateway/plugin#readme",
+  "supportUrl": "https://github.com/VeigaPunk/ds4cc-marketplace/issues",
+  "privacyPolicyUrl": "https://github.com/VeigaPunk/ds4cc-marketplace/blob/main/allience-frontier-gateway/plugin/PRIVACY.md",
+  "userConfig": {
+    "gateway_url": {
+      "type": "string",
+      "title": "Gateway MCP address",
+      "description": "The /mcp address of the gateway you deployed, for example https://afg.example.workers.dev/mcp. No gateway yet? Leave it empty and run /allience-frontier-gateway:setup.",
+      "required": false
+    }
+  },
+  "mcpServers": {
+    "gateway": {
+      "type": "http",
+      "url": "${user_config.gateway_url}"
+    }
+  }
+}

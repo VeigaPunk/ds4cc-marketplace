@@ -20,6 +20,30 @@
       "category": "security"
     },
     {
+      "name": "xsnap",
+      "source": "./xsnap",
+      "description": "Search and edit your own xsnap, a frozen, searchable copy of your X posts, after signing in with X. Also reads any published snapshot without an account. Never posts to X. Not affiliated with X.",
+      "author": {
+        "name": "VeigaPunk",
+        "url": "https://github.com/VeigaPunk"
+      },
+      "homepage": "https://xsnap.app",
+      "license": "MIT",
+      "category": "social"
+    },
+    {
+      "name": "allience-frontier-gateway",
+      "source": "./allience-frontier-gateway/plugin",
+      "description": "Connects Claude to the Allience Frontier Gateway that you run on your own Cloudflare account: your Gmail, Drive, YouTube, X, Instagram, TikTok and other services at one address. Includes a guided setup.",
+      "author": {
+        "name": "VeigaPunk",
+        "url": "https://github.com/VeigaPunk"
+      },
+      "homepage": "https://github.com/VeigaPunk/ds4cc-marketplace/tree/main/allience-frontier-gateway",
+      "license": "MIT",
+      "category": "productivity"
+    },
+    {
       "name": "allience-frontier-dlp",
       "source": {
         "source": "github",
