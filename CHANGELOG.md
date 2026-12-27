@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- **xsnap and allience-frontier-gateway plugins (2026-12-27):** the Claude Code catalog now lists `xsnap` (the MCP endpoint of xsnap.app, with a skill for reading any published snapshot) and `allience-frontier-gateway` (connects to the gateway you deployed, whose address you enter, with a guided setup).
 - **allience-frontier-gateway (2026-12-27):** `afg`, a gateway that you run on your own Cloudflare account. It connects straight to Gmail, Drive, YouTube, X, Instagram, TikTok and any service found through integrations.sh, with your own developer apps and keys, and maps each service's full API. Agents reach it at one MCP address; command-line tools such as the ytchan pipeline fetch fresh tokens over plain HTTPS with `afg-token`. xsnap has a built-in read-only slot.
 - **allience-frontier-vault plugin 0.2.0 (2026-12-25):** the Claude Code plugin now sets up `afv` itself (`/allience-frontier-vault:setup`, which builds it from the source in the plugin; `install.sh --fetch-go` covers machines without Go), and a hook asks the user before a command would print a secret.
 - **Claude Code catalog (2026-12-22):** `.claude-plugin/marketplace.json` lists `allience-frontier-vault` from this repository, and `allience-frontier-dlp`, `allience-frontier-transcription`, `tower-mode` and `godspeed-directive`, each fetched from its own. Add it with `/plugin marketplace add VeigaPunk/ds4cc-marketplace`.
