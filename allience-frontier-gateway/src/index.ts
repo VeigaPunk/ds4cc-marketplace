@@ -89,7 +89,7 @@ async function authorize(request: Request, env: Bound): Promise<Response> {
 /** What the panel can do. The body is the list of arguments. */
 const ACTIONS = [
   "accounts", "saveApp", "disconnect", "post", "posts", "cancelPost", "driveSearch",
-  "services", "inspect", "addService", "refreshService", "removeService",
+  "services", "inspect", "addService", "refreshService", "removeService", "keys", "addKey", "removeKey",
 ] as const;
 
 async function api(name: string, request: Request, env: Env, origin: string): Promise<Response> {
@@ -105,6 +105,28 @@ async function api(name: string, request: Request, env: Env, origin: string): Pr
   }
 }
 
+/**
+ * For command-line tools on the owner's computer, which hold a key from the panel. Plain HTTPS and
+ * JSON, because tools such as the ytchan pipeline take a token from their environment and speak no MCP.
+ */
+async function tools(path: string, request: Request, env: Env): Promise<Response> {
+  const headers = { "cache-control": "no-store" };
+  const key = /^Bearer (afg_[\w-]+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
+  if (!key) return Response.json({ error: "Send the key as: Authorization: Bearer afg_…" }, { status: 401, headers });
+  const run = hub(env);
+  try {
+    if (path === "/v1/tokens") {
+      const names = (new URL(request.url).searchParams.get("names") ?? "").split(",").filter(Boolean);
+      return Response.json(await run("tokens", key, names), { headers });
+    }
+    if (path === "/v1/ledger") return Response.json(await run("ledger", key), { headers });
+    return Response.json({ error: "There is nothing here" }, { status: 404, headers });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return Response.json({ error: message }, { status: message === "Unknown key" ? 401 : 400, headers });
+  }
+}
+
 async function site(request: Request, env: Bound): Promise<Response> {
   const url = new URL(request.url);
   const { pathname: path, origin } = url;
@@ -115,6 +137,8 @@ async function site(request: Request, env: Bound): Promise<Response> {
     const token = await verify<{ ref: string }>(env.SEAL_KEY, "media", path.slice(7)).catch(() => null);
     return token ? (env.HUB.getByName("owner") as any).media(token, request) : new Response(null, { status: 404 });
   }
+
+  if (path.startsWith("/v1/")) return read ? tools(path, request, env) : new Response(null, { status: 405 });
 
   // Everything below acts for the owner. A form or script on another site must not.
   if (!read && request.headers.get("origin") !== origin) return html(messagePage("This request came from another site."), 403);

@@ -10,7 +10,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "check": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && python3 -m unittest discover -s test -p 'test_*.py'",
+    "e2e": "node test/run-e2e.mjs",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
@@ -26,5 +27,6 @@
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
-  }
+  },
+  "description": "One owner-run address for your accounts and services, for agents (MCP) and command-line tools (HTTPS)."
 }

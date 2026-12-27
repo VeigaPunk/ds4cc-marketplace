@@ -56,11 +56,17 @@ function build(env: Env, origin: string): McpServer {
     "post",
     "Post to social media",
     "Posts to X, Instagram, TikTok and YouTube, now or at a set time. Everything is checked first; if one platform would refuse, nothing is posted. " +
+      "Without execute it only checks and describes: show that to the owner, then call again with execute: true. " +
       "Returns at once: follow up with posts. TikTok gets a draft that the owner finishes in the app. Instagram takes JPEG images and videos.",
     OUTWARD,
     {
       text: z.string().default("").describe("Post text, caption or description"),
       media: z.array(z.string()).max(10).default([]).describe("drive:<file id>, a Drive link, or an https address"),
+      made_with_ai: z
+        .boolean()
+        .optional()
+        .describe("Required with media: is it AI-made and realistic? Sets each platform's own label. Ask the owner; do not guess."),
+      execute: z.boolean().default(false).describe("false checks and describes only. true posts."),
       x: z.object({ text }).optional(),
       instagram: z.object({ text, story: z.boolean().optional() }).optional(),
       tiktok: z.object({ text }).optional(),
@@ -76,11 +82,11 @@ function build(env: Env, origin: string): McpServer {
       publish_at: z.string().optional().describe("ISO 8601 time with offset. Leave out to post now."),
       request_key: z.string().max(100).optional().describe("Any unique text. The same key never posts twice, so a retry is safe."),
     },
-    ({ text: common, media, publish_at, request_key, x, instagram, tiktok, youtube }) => {
+    ({ text: common, media, made_with_ai, execute, publish_at, request_key, x, instagram, tiktok, youtube }) => {
       const targets = Object.entries({ x, instagram, tiktok, youtube }).flatMap(([platform, options]) =>
-        options ? [{ ...options, platform, text: options.text ?? common } as Target] : [],
+        options ? [{ ...options, platform, made_with_ai, text: options.text ?? common } as Target] : [],
       );
-      return run("post", { targets, media, publish_at, request_key }, origin);
+      return run("post", { targets, media, publish_at, request_key, execute }, origin);
     },
   );
   tool("posts", "Posts and their state", "Lists recent and planned posts with their state and link, or one post.", READ, { id: z.string().optional() }, ({ id }) =>

@@ -49,6 +49,8 @@ Twenty curated plugins, Rust-validated and curation-gated. Register one repo, in
 
 `allience-frontier-vault` lives in [this repository](allience-frontier-vault/). Each of the others lives in its own, which holds its manifest and version.
 
+[`allience-frontier-gateway`](allience-frontier-gateway/) is not a plugin but a service that you deploy: one address for your own accounts and services, for agents and for command-line tools.
+
 ## Titanium host resolve
 
 Codex Titanium is a **host binary**, not a plugin twin. Marketplace plugins do **not** ship `codex-titanium` / `codex` binaries — only skills and docs (e.g. `sekhmet`).

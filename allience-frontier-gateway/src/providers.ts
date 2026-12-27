@@ -218,7 +218,7 @@ export function provider(id: string): Provider {
 export const challenge = async (verifier: string): Promise<string> => base64url(await sha256(verifier));
 
 /** Instagram has no refresh token: a token renews itself, once it is a day old and before it expires. */
-export function needsRefresh(id: ProviderId, token: Tokens, now = Date.now()): boolean {
+export function needsRefresh(id: ProviderId, token: Tokens, now = Date.now(), margin = 5 * 60_000): boolean {
   if (id === "instagram") return token.expires - now < 45 * 86_400_000 && now - token.obtained > 86_400_000;
-  return token.expires - now < 5 * 60_000;
+  return token.expires - now < margin;
 }

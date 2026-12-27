@@ -6,6 +6,8 @@ export interface Media {
   name: string;
   mime: string;
   size: number;
+  /** Known for Drive files. It ties a post to the exact bytes, as the ytchan ledger does. */
+  sha256?: string;
 }
 
 /** Fetches with the token of a connected account. */
@@ -28,9 +30,9 @@ async function open(ref: string, google: Authed, headers: Record<string, string>
 export async function describe(ref: string, google: Authed): Promise<Media> {
   const id = driveId(ref);
   if (id) {
-    const file: any = await (await google(`${driveFile(id)}?fields=id,name,mimeType,size&supportsAllDrives=true`)).json();
+    const file: any = await (await google(`${driveFile(id)}?fields=id,name,mimeType,size,sha256Checksum&supportsAllDrives=true`)).json();
     if (!file.size) throw new UserError(`${file.name} is not a file that can be posted (${file.mimeType})`);
-    return { ref: `drive:${file.id}`, name: file.name, mime: file.mimeType, size: Number(file.size) };
+    return { ref: `drive:${file.id}`, name: file.name, mime: file.mimeType, size: Number(file.size), ...(file.sha256Checksum ? { sha256: file.sha256Checksum } : {}) };
   }
   if (!ref.startsWith("https://")) throw new UserError(`Media must be drive:<file id>, a Drive link or an https address: ${ref}`);
   const response = await open(ref, google, { range: "bytes=0-0" });

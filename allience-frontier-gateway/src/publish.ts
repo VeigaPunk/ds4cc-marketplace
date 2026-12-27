@@ -7,6 +7,8 @@ export type Platform = (typeof platforms)[number];
 export interface Target {
   platform: Platform;
   text: string;
+  /** The platforms' own label for media that is AI-made and looks real. The owner answers; nothing is guessed. */
+  made_with_ai?: boolean;
   story?: boolean; // instagram
   title?: string; // youtube
   privacy?: "public" | "unlisted" | "private"; // youtube
@@ -43,6 +45,10 @@ export function problems(target: Target, media: Media[]): string[] {
   need(
     media.every((m) => isVideo(m) || isImage(m)),
     `only images and videos can be posted, not ${media.find((m) => !isVideo(m) && !isImage(m))?.mime || "this file type"}`,
+  );
+  need(
+    media.length === 0 || target.platform === "tiktok" || typeof target.made_with_ai === "boolean",
+    "say whether the media is AI-made (made_with_ai: true or false)",
   );
   switch (target.platform) {
     case "x":
@@ -87,7 +93,9 @@ export function notes(target: Target): string[] {
   if (target.platform === "x" && /https?:\/\/|\b[\w-]+\.(com|net|org|io|dev|app|ai|co|br)\b/i.test(target.text)) {
     return ["X charges $0.20 for a post with a link, against $0.015 without one."];
   }
-  if (target.platform === "tiktok") return ["TikTok receives a draft. Finish it from the notification in the TikTok app; the caption is not sent."];
+  if (target.platform === "tiktok") {
+    return [`TikTok receives a draft. Finish it from the notification in the TikTok app; the caption is not sent.${target.made_with_ai ? " Turn on the AI-generated label there." : ""}`];
+  }
   return [];
 }
 
@@ -141,7 +149,10 @@ async function x(c: Context, target: Target, media: Media[]): Promise<Published>
   const { data } = await json(
     c.authed(
       "https://api.x.com/2/tweets",
-      jsonBody({ ...(target.text ? { text: target.text } : {}), ...(media_ids.length ? { media: { media_ids } } : {}) }),
+      jsonBody({
+        ...(target.text ? { text: target.text } : {}),
+        ...(media_ids.length ? { media: { media_ids }, made_with_ai: target.made_with_ai === true } : {}),
+      }),
     ),
   );
   return { id: data.id, url: `https://x.com/i/status/${data.id}` };
@@ -167,6 +178,7 @@ async function instagram(c: Context, target: Target, media: Media[]): Promise<Pu
       await container({
         [isVideo(file) ? "video_url" : "image_url"]: url,
         ...(kind ? { media_type: kind } : {}),
+        is_ai_generated: target.made_with_ai === true,
         ...(single ? { caption: target.text } : { is_carousel_item: true }),
       }),
     );
@@ -224,6 +236,7 @@ async function youtube(c: Context, target: Target, [video]: Media[]): Promise<Pu
         snippet: { title: target.title, description: target.text, ...(target.tags ? { tags: target.tags } : {}) },
         status: {
           privacyStatus: target.privacy,
+          containsSyntheticMedia: target.made_with_ai === true,
           ...(target.made_for_kids === undefined ? {} : { selfDeclaredMadeForKids: target.made_for_kids }),
         },
       },

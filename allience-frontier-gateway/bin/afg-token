@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Fetch fresh account tokens from your gateway for a command-line tool. Standard library only.
+
+  afg-token --save URL          store the gateway address and a key (asked for, never an argument)
+  afg-token NAME                print one value, for example YOUTUBE_ACCESS_TOKEN
+  afg-token --run -- CMD ...    run CMD with every available token in its environment
+  afg-token --ledger DIR        write what the gateway posted, one file per post, for
+                                `media ledger import DIR/*.json`
+
+Exit codes: 0 done, 2 wrong usage, 3 you have to act (no key, account not connected), 1 other failure.
+"""
+
+from __future__ import annotations
+
+import getpass
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+from urllib.parse import quote, urlsplit
+
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "afg" / "config.json"
+
+
+class Stop(Exception):
+    def __init__(self, code: int, message: str) -> None:
+        super().__init__(message)
+        self.code = code
+
+
+def checked(url: str) -> str:
+    parts = urlsplit(url)
+    local = parts.hostname in ("127.0.0.1", "localhost", "::1")
+    if parts.scheme != "https" and not (parts.scheme == "http" and local):
+        raise Stop(2, "the gateway address has to start with https://")
+    if parts.username or parts.password or parts.query or parts.fragment:
+        raise Stop(2, "the gateway address must be plain, such as https://afg.example.workers.dev")
+    return f"{parts.scheme}://{parts.netloc}"
+
+
+def settings() -> tuple[str, str]:
+    url, key = os.environ.get("AFG_URL"), os.environ.get("AFG_KEY")
+    if not (url and key) and CONFIG.exists():
+        if CONFIG.stat().st_mode & 0o077:
+            raise Stop(3, f"{CONFIG} can be read by others; run: chmod 600 {CONFIG}")
+        saved = json.loads(CONFIG.read_text(encoding="utf-8"))
+        url, key = url or saved.get("url"), key or saved.get("key")
+    if not (url and key):
+        raise Stop(3, "no gateway is set up; run: afg-token --save https://<your gateway>")
+    return checked(url), key
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect would carry the key to another address."""
+
+    def redirect_request(self, *args, **kwargs):  # noqa: ANN002, ANN003
+        return None
+
+
+def ask(path: str) -> dict:
+    url, key = settings()
+    request = urllib.request.Request(url + path, headers={"Authorization": f"Bearer {key}", "User-Agent": "afg-token"})
+    opener = urllib.request.build_opener(NoRedirect)
+    try:
+        with opener.open(request, timeout=60) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        try:
+            reason = json.loads(error.read()).get("error", "")
+        except ValueError:
+            reason = ""
+        raise Stop(3 if error.code == 401 else 1, f"the gateway answered {error.code}: {reason or error.reason}") from None
+    except (urllib.error.URLError, TimeoutError, ValueError) as error:
+        raise Stop(1, f"the gateway could not be reached: {error}") from None
+
+
+def save(url: str) -> None:
+    url = checked(url)
+    key = getpass.getpass("Key from the gateway panel (afg_…): ").strip()
+    if not key.startswith("afg_"):
+        raise Stop(2, "that is not a gateway key")
+    CONFIG.parent.mkdir(parents=True, exist_ok=True)
+    handle = os.open(CONFIG, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(handle, "w", encoding="utf-8") as file:
+        json.dump({"url": url, "key": key}, file)
+    os.chmod(CONFIG, 0o600)
+    print(f"saved to {CONFIG}", file=sys.stderr)
+
+
+def one(name: str) -> None:
+    answer = ask("/v1/tokens?names=" + quote(name, safe=""))
+    if name not in answer.get("values", {}):
+        raise Stop(3, f"{name}: {answer.get('missing', {}).get(name, 'not available')}")
+    print(answer["values"][name])
+
+
+def run(command: list[str]) -> None:
+    if not command:
+        raise Stop(2, "give the command after --, for example: afg-token --run -- media channels")
+    answer = ask("/v1/tokens")
+    for name, reason in sorted(answer.get("missing", {}).items()):
+        print(f"afg-token: {name} is not set: {reason}", file=sys.stderr)
+    try:
+        os.execvpe(command[0], command, {**os.environ, **answer.get("values", {})})
+    except OSError as error:
+        raise Stop(1, f"{command[0]}: {error.strerror}") from None
+
+
+def ledger(folder: str) -> None:
+    target = Path(folder)
+    target.mkdir(parents=True, exist_ok=True)
+    documents = ask("/v1/ledger").get("documents", [])
+    for document in documents:
+        name = "".join(c for c in str(document.get("post", "")) if c.isalnum() or c in "-_") or "post"
+        (target / f"afg-{name}.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(documents)} posts written to {target}", file=sys.stderr)
+
+
+def main(argv: list[str]) -> int:
+    try:
+        if len(argv) == 2 and argv[0] == "--save":
+            save(argv[1])
+        elif len(argv) == 2 and argv[0] == "--ledger":
+            ledger(argv[1])
+        elif len(argv) >= 2 and argv[:2] == ["--run", "--"]:
+            run(argv[2:])
+        elif len(argv) == 1 and argv[0].replace("_", "").isalnum() and argv[0].isupper():
+            one(argv[0])
+        else:
+            print(__doc__.strip(), file=sys.stderr)
+            return 0 if argv in (["--help"], ["-h"]) else 2
+    except Stop as stop:
+        print(f"afg-token: {stop}", file=sys.stderr)
+        return stop.code
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

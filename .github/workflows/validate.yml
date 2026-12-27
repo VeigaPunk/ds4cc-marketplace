@@ -100,3 +100,21 @@ jobs:
       - run: go test -race ./...
       - run: ./install_test.sh
       - run: ./hooks/guard_test.sh
+
+  afg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: allience-frontier-gateway
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: allience-frontier-gateway/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run e2e

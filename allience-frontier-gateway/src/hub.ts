@@ -14,7 +14,7 @@ import {
   safeHeaders,
 } from "./catalog";
 import * as gmail from "./gmail";
-import { ApiError, call, type Env, jsonBody, page, random, readLimited, seal, sign, unseal, UserError } from "./lib";
+import { ApiError, base64url, call, type Env, jsonBody, page, random, readLimited, seal, sha256, sign, unseal, UserError } from "./lib";
 import { type Authed, describe, driveCreate, driveRead, driveSearch, type Media, serve } from "./media";
 import {
   type Account,
@@ -30,14 +30,33 @@ import { notes, type Platform, problems, publish, type Target } from "./publish"
 import { callTool, type Connection, finishSignIn, listTools, type McpSecret, SignIn } from "./upstream";
 
 /** Services that work with a connected account. `spec` describes everything that their API can do. */
-const BUILT_IN: Record<string, { account: ProviderId; base: string; spec?: string }> = {
+const BUILT_IN: Record<string, { account?: ProviderId; base: string; spec?: string }> = {
   gmail: { account: "google", base: "https://gmail.googleapis.com", spec: "https://gmail.googleapis.com/$discovery/rest?version=v1" },
   drive: { account: "google", base: "https://www.googleapis.com", spec: "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest" },
   youtube: { account: "google", base: "https://www.googleapis.com", spec: "https://www.googleapis.com/discovery/v1/apis/youtube/v3/rest" },
   x: { account: "x", base: "https://api.x.com", spec: "https://api.x.com/2/openapi.json" },
   instagram: { account: "instagram", base: "https://graph.instagram.com" },
   tiktok: { account: "tiktok", base: "https://open.tiktokapis.com" },
+  // The owner's frozen X archive. Public and read-only, so it needs no account and no key.
+  xsnap: { base: "https://xsnap.app", spec: "https://xsnap.app/api/openapi.json" },
 };
+
+/**
+ * Names under which command-line tools read a token. They are the variable names of the ytchan
+ * pipeline (`media channels`), so that it runs unchanged. `user` hands out the account's id.
+ */
+const VARIABLES: Record<string, { account: ProviderId; user?: true }> = {
+  YOUTUBE_ACCESS_TOKEN: { account: "google" },
+  GOOGLE_ACCESS_TOKEN: { account: "google" },
+  X_USER_ACCESS_TOKEN: { account: "x" },
+  TIKTOK_ACCESS_TOKEN: { account: "tiktok" },
+  // ytchan's Instagram client wants a Facebook Login token, which this is not: hence another name.
+  INSTAGRAM_LOGIN_ACCESS_TOKEN: { account: "instagram" },
+  INSTAGRAM_LOGIN_USER_ID: { account: "instagram", user: true },
+};
+
+/** A token handed to a tool is good for at least this long, enough for a large upload to start. */
+const HANDOUT_MARGIN = 20 * 60_000;
 
 const accountOf: Record<Platform, ProviderId> = { x: "x", instagram: "instagram", tiktok: "tiktok", youtube: "google" };
 
@@ -51,6 +70,8 @@ export interface PostRequest {
   media: string[];
   publish_at?: string;
   request_key?: string;
+  /** Without it, everything is checked and described, and nothing is posted. */
+  execute?: boolean;
 }
 
 export interface NewService {
@@ -91,6 +112,7 @@ export class Hub extends DurableObject<Env> {
       CREATE TABLE IF NOT EXISTS target (
         post TEXT NOT NULL, platform TEXT NOT NULL, options TEXT NOT NULL, state TEXT NOT NULL,
         attempts INTEGER NOT NULL DEFAULT 0, result TEXT, finished INTEGER, PRIMARY KEY (post, platform));
+      CREATE TABLE IF NOT EXISTS key (id TEXT PRIMARY KEY, name TEXT NOT NULL, hash TEXT NOT NULL, created INTEGER NOT NULL, used INTEGER);
     `);
   }
 
@@ -164,7 +186,7 @@ export class Hub extends DurableObject<Env> {
     return unseal(this.env.SEAL_KEY, `app:${id}`, row.sealed as string);
   }
 
-  private async token(id: ProviderId, force = false): Promise<string> {
+  private async token(id: ProviderId, force = false, margin?: number): Promise<string> {
     const running = this.refreshing.get(id);
     if (running) return running;
     const row = this.row("SELECT sealed, broken FROM account WHERE id = ?", id);
@@ -172,7 +194,7 @@ export class Hub extends DurableObject<Env> {
     if (row.broken) throw new UserError(`${provider(id).name} has to be connected again in the panel: ${row.broken}`);
     const work = (async () => {
       const tokens = await unseal<Tokens>(this.env.SEAL_KEY, `account:${id}`, row.sealed as string);
-      if (!force && !needsRefresh(id, tokens)) return tokens.access;
+      if (!force && !needsRefresh(id, tokens, Date.now(), margin)) return tokens.access;
       if (id !== "instagram" && !tokens.refresh) return tokens.access;
       try {
         const fresh = await provider(id).refresh(await this.app(id), tokens);
@@ -209,6 +231,81 @@ export class Hub extends DurableObject<Env> {
     };
   }
 
+  // Keys for command-line tools ------------------------------------------------------------------
+
+  keys() {
+    return this.rows("SELECT id, name, created, used FROM key ORDER BY created").map((k) => ({
+      id: k.id as string,
+      name: k.name as string,
+      created: new Date(k.created as number).toISOString(),
+      last_used: k.used ? new Date(k.used as number).toISOString() : null,
+    }));
+  }
+
+  /** The key is shown once. Only its hash is kept. */
+  async addKey(name: string) {
+    const label = name.trim().slice(0, 60);
+    if (!label) throw new UserError("Name the key after the tool or computer that will use it");
+    const id = Buffer.from(crypto.getRandomValues(new Uint8Array(6))).toString("hex");
+    const key = `afg_${id}_${random(32)}`;
+    this.sql.exec("INSERT INTO key VALUES (?, ?, ?, ?, NULL)", id, label, base64url(await sha256(key)), Date.now());
+    return { id, name: label, key };
+  }
+
+  removeKey(id: string) {
+    this.sql.exec("DELETE FROM key WHERE id = ?", id);
+  }
+
+  private async holder(key: string): Promise<void> {
+    const id = /^afg_([0-9a-f]{12})_[\w-]{43}$/.exec(key)?.[1];
+    const row = id && this.row("SELECT hash FROM key WHERE id = ?", id);
+    const hash = base64url(await sha256(key));
+    // Compared as hashes of the same length, so the time taken says nothing about the key.
+    if (!row || !crypto.subtle.timingSafeEqual(Buffer.from(hash), Buffer.from(row.hash as string))) throw new UserError("Unknown key");
+    this.sql.exec("UPDATE key SET used = ? WHERE id = ?", Date.now(), id!);
+  }
+
+  /** Fresh tokens for a tool on the owner's computer, under the names the tool reads. */
+  async tokens(key: string, names: string[]) {
+    await this.holder(key);
+    const wanted = names.length ? names : Object.keys(VARIABLES);
+    const values: Record<string, string> = {};
+    const missing: Record<string, string> = {};
+    for (const name of wanted) {
+      const variable = VARIABLES[name];
+      if (!variable) {
+        missing[name] = `Unknown name. Known: ${Object.keys(VARIABLES).join(", ")}`;
+        continue;
+      }
+      try {
+        const access = await this.token(variable.account, false, HANDOUT_MARGIN);
+        values[name] = variable.user ? (this.row("SELECT user FROM account WHERE id = ?", variable.account)!.user as string) : access;
+      } catch (error) {
+        missing[name] = error instanceof Error ? error.message : String(error);
+      }
+    }
+    return { values, missing };
+  }
+
+  /**
+   * What was posted, one document per post, in the shape that `media ledger import` of the ytchan
+   * pipeline reads: a platform, a permalink and the hash of the exact file.
+   */
+  async ledger(key: string) {
+    await this.holder(key);
+    const documents: object[] = [];
+    for (const post of this.posts(undefined, 200)) {
+      const platforms: Record<string, object> = {};
+      for (const target of post.targets) {
+        const file = post.files[0];
+        if (target.state !== "posted" || !target.url || post.files.length !== 1 || !file?.sha256) continue;
+        platforms[target.platform] = { status: "published", url: target.url, video: { sha256: file.sha256, bytes: file.size, name: file.name } };
+      }
+      if (Object.keys(platforms).length) documents.push({ kind: "afg-posts", schema_version: 1, post: post.id, published_at: post.publish_at, platforms });
+    }
+    return { documents };
+  }
+
   // Posts ----------------------------------------------------------------------------------------
 
   async post(request: PostRequest, origin: string) {
@@ -231,6 +328,16 @@ export class Hub extends DurableObject<Env> {
       if (!account.connected) found.push(`${platform}: ${account.service} is not connected`);
     }
     if (found.length) throw new UserError(`Nothing was posted. ${found.join(". ")}.`);
+    if (!request.execute) {
+      return {
+        dry_run: true,
+        would_post: request.targets.map(({ platform, text, title, privacy, made_with_ai }) => ({ platform, text, title, privacy, made_with_ai })),
+        publish_at: new Date(due).toISOString(),
+        media: media.map(({ name, mime, size }) => ({ name, mime, size })),
+        notes: request.targets.flatMap(notes),
+        next: "Everything checks out and nothing was sent. Call again with execute: true to post.",
+      };
+    }
 
     const id = random(9);
     this.ctx.storage.transactionSync(() => {
@@ -256,19 +363,21 @@ export class Hub extends DurableObject<Env> {
     return { ...this.posts(id)[0]!, notes: request.targets.flatMap(notes) };
   }
 
-  posts(id?: string) {
+  posts(id?: string, limit = 30) {
     const posts = id
       ? this.rows("SELECT * FROM post WHERE id = ?", id)
-      : this.rows("SELECT * FROM post ORDER BY due DESC LIMIT 30");
+      : this.rows("SELECT * FROM post ORDER BY due DESC LIMIT ?", limit);
     if (id && posts.length === 0) throw new UserError(`There is no post ${id}`);
     return posts.map((post) => ({
       id: post.id as string,
       publish_at: new Date(post.due as number).toISOString(),
       media: (JSON.parse(post.media as string) as Media[]).map((m) => m.name),
+      files: (JSON.parse(post.media as string) as Media[]).map(({ name, size, sha256: hash }) => ({ name, size, sha256: hash })),
       targets: this.rows("SELECT * FROM target WHERE post = ? ORDER BY platform", post.id!).map((t) => {
         const { text, title } = JSON.parse(t.options as string) as Target;
         const state = (t.state === "committing" ? "sending" : t.state) as State;
-        return { platform: t.platform as Platform, state, text, title, ...(t.result ? JSON.parse(t.result as string) : {}) };
+        const result = (t.result ? JSON.parse(t.result as string) : {}) as { url?: string; id?: string; note?: string; error?: string };
+        return { platform: t.platform as Platform, state, text, title, ...result };
       }),
     }));
   }
@@ -384,7 +493,7 @@ export class Hub extends DurableObject<Env> {
     const connected = new Set(this.accounts().filter((a) => a.connected).map((a) => a.id));
     return [
       ...Object.entries(BUILT_IN)
-        .filter(([, { account }]) => connected.has(account))
+        .filter(([, { account }]) => !account || connected.has(account))
         .map(([id, { base }]) => ({ id, kind: "openapi", address: base, ready: true, built_in: true, operations: Number(counts.get(id) ?? 0) })),
       ...this.rows("SELECT * FROM service ORDER BY id").map((s) => ({
         id: s.id as string,
@@ -427,6 +536,9 @@ export class Hub extends DurableObject<Env> {
     try {
       await this.map(id);
       this.sql.exec("UPDATE service SET ready = 1 WHERE id = ?", id);
+      if (Object.hasOwn(BUILT_IN, id) && !this.row("SELECT 1 FROM operation WHERE service = ?", id)) {
+        throw new UserError(`${id} does not publish a description of its API yet. Paths still work, for example "GET /path".`);
+      }
       return { id };
     } catch (error) {
       if (error instanceof SignIn) return { id, sign_in: error.url };
@@ -488,7 +600,7 @@ export class Hub extends DurableObject<Env> {
     if (!mayWrite && !["GET", "HEAD"].includes(method)) refuse();
     const request = args as CallArguments;
     const url = address(service.base, path, request).href;
-    const own = service.account ? {} : ((await this.secret(id)).headers ?? {});
+    const own = Object.hasOwn(BUILT_IN, id) ? {} : ((await this.secret(id)).headers ?? {});
     const headers: Record<string, string> = { accept: "application/json", ...safeHeaders(request.headers, own), ...own };
     const init: RequestInit = { method, headers };
     if (request.body !== undefined) {
@@ -514,8 +626,10 @@ export class Hub extends DurableObject<Env> {
     if (service.kind === "mcp") operations = await this.alone(id, async () => listTools(await this.connection(id)));
     else if (service.kind === "graphql") operations = await introspect(service.url, (await this.secret(id)).headers ?? {});
     else if (service.url) {
-      const spec = await fetchSpec(service.url);
-      operations = spec.discoveryVersion ? discovery(spec) : openapi(spec);
+      // A built-in service that needs no account may not describe itself yet: then it has no operations.
+      const quiet = Object.hasOwn(BUILT_IN, id) && !service.account;
+      const spec = quiet ? await fetchSpec(service.url).catch(() => null) : await fetchSpec(service.url);
+      operations = !spec ? [] : spec.discoveryVersion ? discovery(spec) : openapi(spec);
     }
     this.ctx.storage.transactionSync(() => {
       this.sql.exec("DELETE FROM operation WHERE service = ?", id);
@@ -584,7 +698,7 @@ export class Hub extends DurableObject<Env> {
 /** The methods that the Worker may call. */
 export type Method =
   | "accounts" | "saveApp" | "startConnect" | "finishConnect" | "disconnect"
-  | "post" | "posts" | "cancelPost"
+  | "post" | "posts" | "cancelPost" | "keys" | "addKey" | "removeKey" | "tokens" | "ledger"
   | "gmailSearch" | "gmailThread" | "gmailWrite" | "driveSearch" | "driveRead" | "driveCreate"
   | "services" | "inspect" | "addService" | "refreshService" | "finishService" | "removeService" | "find" | "use";
 
