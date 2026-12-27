@@ -23,8 +23,9 @@ computer and collects nothing from it.
   connection stops working after 90 days without use; its record may stay until you next connect an app.
 - **How to remove it.** Disconnect Claude at <https://xsnapshot.app/oauth/agents>. On the
   [account page](https://xsnapshot.app/account) you can delete a snapshot or the whole account, which also
-  ends every connection. After that, the salted password hash of an email account and the sign-in counters
-  remain, as does a note that a username was once used; ask below to have them deleted.
+  ends every connection and removes the password hash of an email account. The sign-in counters remain, as
+  does a note that a username was once used; ask below to have them deleted. An email account deleted
+  before 27 December 2026 kept its password hash: sign in once more and delete the account again.
 
 Questions and requests: <https://github.com/VeigaPunk/ds4cc-marketplace/issues>. Issues are public, so
 leave private details out.
