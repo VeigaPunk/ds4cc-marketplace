@@ -102,7 +102,11 @@ async function session<T>(c: Connection, use: (client: Client) => Promise<T>): P
     await client.connect(http);
     return await use(client);
   } catch (error) {
-    if (identity.redirect) throw new SignIn(identity.redirect.href);
+    if (identity.redirect) {
+      // The address comes from the other server. The owner's browser is sent there, so it has to be a web page.
+      if (identity.redirect.protocol !== "https:") throw new UserError("The server gave a sign-in address that is not https");
+      throw new SignIn(identity.redirect.href);
+    }
     if (error instanceof UnauthorizedError) throw new UserError("The server refused the credential. Connect it again.");
     throw error;
   } finally {
