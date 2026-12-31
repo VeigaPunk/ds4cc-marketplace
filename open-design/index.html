@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Building with Open Design from a phone in Brazil · DS4CC</title>
+<meta name="description" content="Two free Android apps, two games and two ads: what I made with Open Design from a phone, and what it costs in reais." />
+<meta property="og:title" content="Building with Open Design from a phone in Brazil" />
+<meta property="og:description" content="Two free Android apps, two games and two ads: what I made with Open Design from a phone, and what it costs in reais." />
+<meta property="og:url" content="https://ds4cc.com/open-design/" />
+<meta property="og:type" content="article" />
+<meta property="og:image" content="https://ds4cc.com/assets/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="DS4CC — ship-ready artifacts, one distribution home" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#050605" />
+<link rel="canonical" href="https://ds4cc.com/open-design/" />
+<link rel="alternate" hreflang="en" href="https://ds4cc.com/open-design/" />
+<link rel="alternate" hreflang="pt-BR" href="https://ds4cc.com/open-design/pt/" />
+<link rel="icon" type="image/svg+xml" href="../burnerchrome/favicon.svg" />
+<link rel="preload" href="../assets/fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+@font-face { font-family: "JetBrainsMonoNL"; src: url("../assets/fonts/JetBrainsMonoNLNerdFontMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JetBrainsMonoNL"; src: url("../assets/fonts/JetBrainsMonoNLNerdFontMono-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  --bg: #050605; --panel: #0d100d; --fg: #e8f0e6; --body: #c5d0c3; --muted: #8b9a89;
+  --green: #51ff00; --border: #2a332a; --rule: #1a201a;
+  --font: "JetBrainsMonoNL", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--body); font-family: var(--font); font-size: 1rem; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--green); color: #000; }
+a { color: var(--green); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.skip { position: fixed; top: 8px; left: 8px; z-index: 100; transform: translateY(-160%); padding: 8px 12px; background: var(--green); color: #000; border-radius: 4px; }
+.skip:focus { transform: none; }
+nav { border-bottom: 1px solid var(--rule); }
+.nav-inner { max-width: 760px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 12px 20px; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 0.85rem; }
+.brand { color: var(--fg); text-decoration: none; }
+.brand b { color: var(--green); }
+.brand span { color: var(--muted); }
+.nav-links { display: flex; gap: 18px; }
+main { max-width: 760px; margin: 0 auto; padding: 40px 20px 24px; }
+h1 { color: var(--fg); font-size: clamp(1.6rem, 5vw, 2.2rem); line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 10px; text-wrap: balance; }
+h2 { color: var(--fg); font-size: 1.2rem; line-height: 1.35; margin: 48px 0 12px; }
+p { margin: 0 0 16px; }
+.by, .small, figcaption { color: var(--muted); font-size: 0.85rem; }
+.lead { color: var(--fg); font-size: 1.08rem; margin-top: 20px; }
+.note { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 14px 16px; font-size: 0.9rem; }
+strong { color: var(--fg); }
+ul, ol { margin: 0 0 16px; padding-left: 1.5rem; }
+li { margin: 0 0 10px; }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 16px; margin: 22px 0 14px; }
+figure { margin: 0; }
+img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; }
+figcaption { margin-top: 8px; line-height: 1.5; }
+.scroll { overflow-x: auto; margin: 0 0 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-weight: 400; }
+td:first-child { color: var(--fg); }
+.cta { margin-top: 24px; }
+.cta span { color: var(--muted); font-size: 0.85rem; margin-left: 10px; }
+.btn { display: inline-block; background: var(--green); color: #000; font-weight: 700; text-decoration: none; border-radius: 4px; padding: 11px 18px; }
+.btn:hover { background: #7bff40; }
+footer { max-width: 760px; margin: 32px auto 0; padding: 18px 20px 60px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav aria-label="Primary navigation"><div class="nav-inner">
+  <a class="brand" href="../"><b>DS4CC</b> <span>// open design</span></a>
+  <div class="nav-links"><a href="../">home</a><a href="./pt/" lang="pt-BR" hreflang="pt-BR">Português</a></div>
+</div></nav>
+<main id="content">
+<h1>Building with Open Design from a phone in Brazil</h1>
+<p class="by">JP Veiga (VeigaPunk) · 31 December 2026</p>
+<p class="lead">In December I built two free Android apps that put Open Design on a phone. Then I used them to make two games and a 30-second ad for each. This is what I built, what a run costs in reais, and what still gets in the way in Brazil and Latin America.</p>
+<p class="note"><strong>Disclosure:</strong> links marked “affiliate link” pay me a commission if you subscribe or top up. OpenDesign also gave me 30 days of Go Max and $20 in API credit. The apps are independent projects, and OpenDesign does not make or endorse them.</p>
+
+<h2>Why a phone</h2>
+<p>In Brazil, 65% of internet users go online only through a phone. In the lowest income classes, D and E, it is 87%. Both figures come from <a href="https://cetic.br/media/docs/publicacoes/2/pt-br/20260511173151/tic_domicilios_2025_resumoexecutivo%20pt.pdf" target="_blank" rel="noopener">TIC Domicílios 2025</a>, the national household survey.</p>
+<p>Most AI design and coding tools assume a computer. For most people here, that rules them out before price comes up.</p>
+
+<h2>What I built</h2>
+<ul>
+<li><strong>OPD Code</strong> turns a description into a website, a script or an app, with a live preview on the phone. It includes 29 design systems and 16 templates from Open Design.</li>
+<li><strong>OPD Studio</strong> makes images, video and audio with your own Open Design key. Before every paid call it shows the published price and waits for you to confirm.</li>
+</ul>
+<div class="shots two">
+<figure><img src="../assets/open-design/opd-code.webp" width="540" height="1170" alt="OPD Code start screen: a text field asks what to make, with a Build it button and templates below" loading="lazy" /><figcaption>OPD Code: describe it, then tap Build it.</figcaption></figure>
+<figure><img src="../assets/open-design/opd-studio-price.webp" width="540" height="1170" alt="OPD Studio confirmation sheet showing the model, the estimated price range and a Confirm button" loading="lazy" /><figcaption>OPD Studio: the price comes before the charge.</figcaption></figure>
+</div>
+<p class="small">Both screens are from version 0.3.0, running against a test server.</p>
+<p>Both are free, and the source is on <a href="https://github.com/VeigaPunk/opendesignapk" target="_blank" rel="noopener">GitHub</a>. They need Android 10 or newer. The iPhone versions have only been tested in a simulator so far.</p>
+
+<h2>Two games and two ads</h2>
+<ul>
+<li><a href="https://github.com/VeigaPunk/poeira-82" target="_blank" rel="noopener">Poeira 82</a> is a racing game that looks like 1982. You carry the mail across the backlands and outrun a dust storm.</li>
+<li><a href="https://github.com/VeigaPunk/feira-furiosa" target="_blank" rel="noopener">Feira Furiosa</a> is a 3D arena game. Six market vendors fight three against three with what they sell.</li>
+</ul>
+<div class="shots two">
+<figure><img src="../assets/open-design/poeira-82.webp" width="540" height="959" alt="Poeira 82: a pixel racing game on the screen of a wooden 1980s console, with a joystick and a red gas button" loading="lazy" /><figcaption>Poeira 82</figcaption></figure>
+<figure><img src="../assets/open-design/feira-furiosa.webp" width="540" height="959" alt="Feira Furiosa title screen: six market vendors in 3D around a golden crate" loading="lazy" /><figcaption>Feira Furiosa</figcaption></figure>
+</div>
+<ol>
+<li>I described each game in OPD Code, and DeepSeek V4.1 Flash wrote the first version. Poeira 82 was driving after 12 minutes.</li>
+<li>In the same chat I switched to Kimi K3.2 Flash. For Poeira 82 it took three passes: art, game feel and a final review.</li>
+<li>In OPD Studio, Nano Banana 3 made an opening picture from a screenshot of each game.</li>
+<li>Kling 4.5 made the Poeira 82 ad, and Seedance 2.6 made the Feira Furiosa ad with sound.</li>
+</ol>
+<p>The phone was an Android phone running in the cloud, and a script did the tapping so I could film it. The <a href="https://github.com/VeigaPunk/trndsttr-media/tree/main/footage/opdgames" target="_blank" rel="noopener">prompts and scripts</a> are public. The online rooms in Feira Furiosa came later, and I made those with Claude Code.</p>
+
+<h2>What it costs in reais</h2>
+<p>Go, the cheapest plan, covers the coding models. Video needs Go Plus or higher, or prepaid API credit.</p>
+<div class="scroll"><table><thead><tr><th scope="col">What you pay for</th><th scope="col">Dollars</th><th scope="col">About, in reais</th></tr></thead><tbody><tr><td>Go, first month</td><td>$8</td><td>R$45</td></tr><tr><td>Go, each month after</td><td>$10</td><td>R$57</td></tr><tr><td>Go Plus, first month</td><td>$16</td><td>R$91</td></tr><tr><td>Go Plus, each month after</td><td>$20</td><td>R$114</td></tr><tr><td>Poeira 82 ad: 30 s of Kling 4.5 in 1080p</td><td>$6.59</td><td>R$37</td></tr><tr><td>Feira Furiosa ad: 30 s of Seedance 2.6 in 720p</td><td>$7.58 (estimate)</td><td>R$43</td></tr></tbody></table></div>
+<p class="small">Ad prices are for one take, so retries cost extra. The Kling price is what the app showed on 30 December. The <a href="https://router.open-design.ai/providers/kling/" target="_blank" rel="noopener">Kling page</a> now lists slightly less. Plan prices are from the <a href="https://open-design.ai/pricing/" target="_blank" rel="noopener">pricing page</a>, and the Seedance estimate uses its <a href="https://router.open-design.ai/models/seedance-2-6/" target="_blank" rel="noopener">list price</a>. Reais use the 29 December close of <a href="https://www.moneytimes.com.br/dolar-perde-folego-e-fecha-em-queda-de-003-a-r-56778-entenda-o-que-mexeu-com-a-moeda-hoje-davs/" target="_blank" rel="noopener">R$5.6778 per dollar</a>, before IOF and card fees.</p>
+<p>The games cost far less than the ads. I counted the tokens for two earlier 3D runner games, <a href="https://github.com/VeigaPunk/rota-nove" target="_blank" rel="noopener">Rota Nove</a> and <a href="https://github.com/VeigaPunk/rota-expressa" target="_blank" rel="noopener">Rota Expressa</a>. They used about 6% and 10% of one week on Go. That is <a href="https://github.com/VeigaPunk/trndsttr-media/blob/main/footage/opdcode/cost.py" target="_blank" rel="noopener">my estimate</a> from list prices, and it means a week could make roughly 10 to 15 games like them.</p>
+<p class="cta"><a class="btn" href="https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043" target="_blank" rel="sponsored nofollow noopener">See the Open Design plans</a> <span>affiliate link</span></p>
+
+<h2>What still gets in the way in Latin America</h2>
+<ul>
+<li><strong>Payment.</strong> OpenDesign’s <a href="https://open-design.ai/help/billing/" target="_blank" rel="noopener">billing help</a> lists cards and Alipay. It does not mention Pix, which many Brazilians use to pay online.</li>
+<li><strong>Currency.</strong> Plans are priced in dollars, so the monthly cost moves with the exchange rate.</li>
+<li><strong>Refunds.</strong> In Latin America you have 48 hours to ask for one. Subscribe on a day when you have time to try it.</li>
+</ul>
+
+<h2>What I gave back to Open Design</h2>
+<p>Between 11 and 18 December I opened <a href="https://github.com/nexu-io/open-design/pulls?q=is%3Apr+author%3AVeigaPunk" target="_blank" rel="noopener">37 pull requests</a> and <a href="https://github.com/nexu-io/open-design/issues?q=is%3Aissue+author%3AVeigaPunk" target="_blank" rel="noopener">11 issues</a> on the open source project. As of 31 December, 35 of the pull requests are open, two are closed and none has been merged. Three examples:</p>
+<ul>
+<li><a href="https://github.com/nexu-io/open-design/pull/9929" target="_blank" rel="noopener">A retry message</a> when a video or audio preview fails to load, in place of a dead player.</li>
+<li><a href="https://github.com/nexu-io/open-design/pull/9925" target="_blank" rel="noopener">A real endpoint for the waitlist template</a>, which told visitors they had signed up without sending anything.</li>
+<li><a href="https://github.com/nexu-io/open-design/pull/9913" target="_blank" rel="noopener">A fix for the terminal on Linux</a>, which could not start when Open Design was installed from source.</li>
+</ul>
+
+<h2>Try it</h2>
+<ol>
+<li>Install OPD Code or OPD Studio from <a href="https://veigapunk.dev/" target="_blank" rel="noopener">veigapunk.dev</a>.</li>
+<li>Create an account through <a href="https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043" target="_blank" rel="sponsored nofollow noopener">my Open Design link</a> (affiliate link). Go is enough for OPD Code. Choose Go Plus if you want images and video.</li>
+<li>Create an API key in the Open Design console and paste it into the app.</li>
+<li>Start with one small page or one short clip, and read the price before you confirm.</li>
+</ol>
+</main>
+<footer>DS4CC · VeigaPunk · <a href="../">home</a> · <a href="./pt/" lang="pt-BR">Português</a><br />Disclosure: <a href="https://go.open-design.ai/?utm_source=affiliate&amp;utm_medium=creator&amp;utm_campaign=affiliate_evergreen&amp;utm_content=aff_043" target="_blank" rel="sponsored nofollow noopener">the Open Design link</a> is a referral. DS4CC may receive a benefit if you sign up through it; eligibility and offer vary by region and time.</footer>
+</body>
+</html>
