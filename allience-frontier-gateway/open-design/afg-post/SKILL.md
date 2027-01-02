@@ -32,9 +32,9 @@ after any change to the text, file, platform, or time, show it and ask again.
    a prefix, such as `mcp__afg__status`.
    - No such tool: follow `references/setup.md` with the user, then stop. The
      tools appear in the next run.
-   - A platform is not connected: give the user the gateway's panel address and
-     the platform's line in `references/setup.md`. Continue with the platforms
-     that are connected if the user is happy with that.
+   - A platform is not connected: give the user the `panel` address from the
+     answer and the platform's line in `references/setup.md`. Continue with the
+     platforms that are connected if the user is happy with that.
 2. **Pick the deliverable.** Use the file the user named. Otherwise list the
    project's files and take the newest finished image, video, or page. Say which
    one you chose. Read text that is meant for the post from the project too.
@@ -73,7 +73,7 @@ platform. Send one `post` call for each different file, and ask once for all.
 ## Limits
 
 - Never ask for a password, token, or app secret. The user enters those in the
-  gateway's own page.
+  gateway's own page. Do not open or print `.mcp.json`, which holds a sign-in.
 - `unknown` means the post may be out. Never send it again. Ask the user to look
   at the account first.
 - TikTok receives a draft without its caption. Give the user the caption to paste.
