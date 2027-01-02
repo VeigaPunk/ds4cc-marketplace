@@ -26,7 +26,8 @@ process.on("exit", stop);
 let ready = false;
 for (let i = 0; i < 90 && !ready; i++) {
   await new Promise((done) => setTimeout(done, 1000));
-  ready = await fetch(base, { redirect: "manual" }).then((r) => r.status === 401, () => false);
+  // The first answer goes out under another address, as on a gateway with workers.dev and its own domain.
+  ready = await fetch(base.replace("127.0.0.1", "localhost"), { redirect: "manual" }).then((r) => r.status === 401, () => false);
 }
 if (!ready) {
   console.error(log);
