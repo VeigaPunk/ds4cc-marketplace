@@ -26,7 +26,7 @@ const INSTRUCTIONS = `The owner's gateway to their own accounts and services. It
 - For anything without a tool of its own, use service_find, then service_read or service_call. This covers the full API of each service.`;
 
 function build(env: Env, origin: string): McpServer {
-  const server = new McpServer({ name: "allience-frontier-gateway", version: "0.1.0" }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "allience-frontier-gateway", version: "0.2.0" }, { instructions: INSTRUCTIONS });
   const run = hub(env);
 
   const tool = <S extends z.ZodRawShape>(
@@ -61,7 +61,7 @@ function build(env: Env, origin: string): McpServer {
     OUTWARD,
     {
       text: z.string().default("").describe("Post text, caption or description"),
-      media: z.array(z.string()).max(10).default([]).describe("drive:<file id>, a Drive link, or an https address"),
+      media: z.array(z.string()).max(10).default([]).describe("drive:<file id>, a Drive link, or an https address. For a file on your computer, call media_upload first."),
       made_with_ai: z
         .boolean()
         .optional()
@@ -88,6 +88,19 @@ function build(env: Env, origin: string): McpServer {
       );
       return run("post", { targets, media, publish_at, request_key, execute }, origin);
     },
+  );
+  tool(
+    "media_upload",
+    "Upload a file to post",
+    "For an image or video on your computer. Returns an address that takes this one file into the owner's Drive; send the bytes there, then give post the drive:<id>. Nothing is posted.",
+    WRITE,
+    {
+      name: z.string().min(1).max(200).describe("File name, for example launch-card.jpg"),
+      mime: z.string().describe("image/jpeg, image/png, image/gif, video/mp4, …"),
+      size: z.number().int().positive().describe("Exact size in bytes"),
+      folder: z.string().optional().describe("Drive folder ID"),
+    },
+    ({ name, mime, size, folder }) => run("driveUpload", name, mime, size, folder),
   );
   tool("posts", "Posts and their state", "Lists recent and planned posts with their state and link, or one post.", READ, { id: z.string().optional() }, ({ id }) =>
     run("posts", id),

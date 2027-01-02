@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- **allience-frontier-gateway 0.2.0 (2027-01-02):** the new tool `media_upload` takes an image or video from the agent's computer into the owner's Drive, so a deliverable made in Open Design can be posted without moving it by hand. `open-design/afg-post` is the Open Design plugin that uses it, and the README explains how to connect Open Design and OPD Studio. A gateway that is already running needs `npx wrangler deploy` to get it.
 - **xsnapshot plugin (2026-12-27):** the Claude Code catalog lists `xsnapshot`, the MCP endpoint of xsnapshot.app with a skill for reading published snapshots.
 - **xsnap and allience-frontier-gateway plugins (2026-12-27):** the Claude Code catalog now lists `xsnap` (the MCP endpoint of xsnap.app, with a skill for reading any published snapshot) and `allience-frontier-gateway` (connects to the gateway you deployed, whose address you enter, with a guided setup).
 - **allience-frontier-gateway (2026-12-27):** `afg`, a gateway that you run on your own Cloudflare account. It connects straight to Gmail, Drive, YouTube, X, Instagram, TikTok and any service found through integrations.sh, with your own developer apps and keys, and maps each service's full API. Agents reach it at one MCP address; command-line tools such as the ytchan pipeline fetch fresh tokens over plain HTTPS with `afg-token`. xsnap has a built-in read-only slot.

@@ -22,6 +22,7 @@ Independent project. Not affiliated with Google, X, Meta, TikTok, Cloudflare or 
 | --- | --- |
 | `status` | Which accounts and services are connected |
 | `post`, `posts`, `cancel_post` | Post to X, Instagram, TikTok (as a draft) and YouTube, now or at a set time |
+| `media_upload` | Take an image or video from the agent's computer into your Drive, ready to post |
 | `gmail_search`, `gmail_thread`, `gmail_draft`, `gmail_send` | Read, draft and send mail |
 | `drive_search`, `drive_read`, `drive_create` | Find, read and create Drive files |
 | `service_find`, `service_read`, `service_call` | **Everything else**: any operation of any connected service |
@@ -72,6 +73,26 @@ agent sends you to the gateway, you sign in and allow it, and that is all. The g
 
 In Claude Code, the plugin does the same: `/plugin marketplace add VeigaPunk/ds4cc-marketplace`, then
 `/plugin install allience-frontier-gateway@ds4cc`. It asks for your gateway's address.
+
+### Post from Open Design
+
+[Open Design](https://github.com/nexu-io/open-design) makes the image or video, and the gateway
+posts it. In Open Design, open Settings, then External MCP:
+
+1. Choose **Add server**, then **Custom server**, and set the transport to **streamable HTTP**.
+2. Enter `https://<your gateway>/mcp` as the URL, choose **Managed OAuth** and save.
+3. Choose **Connect** and sign in with your owner password.
+
+Then install the **AFG Post** plugin, which lives in [`open-design/afg-post`](open-design/afg-post/):
+
+```sh
+od plugin install github:VeigaPunk/ds4cc-marketplace/allience-frontier-gateway/open-design/afg-post
+```
+
+It prepares the deliverable for each platform, uploads it with `media_upload`, shows you the post
+and sends it after you approve. In OPD Studio, the phone app for Open Design, a project's **Post**
+section starts the same plugin. Open Design passes HTTP servers on to Claude Code, CodeBuddy,
+OpenCode and MiMo.
 
 ### Add any other service
 
@@ -127,7 +148,8 @@ never writes to xsnap, and posting to X does not change a snapshot.
 
 - One owner. There are no other users, and no sharing.
 - A file to post has to be in Google Drive or at an https address. The gateway reads it in pieces
-  and stores no media.
+  and stores no media. `media_upload` puts a file from the agent's computer in Drive: the bytes go
+  straight to Google, at an address that takes that one file. Google has to be connected for it.
 - One post is sent at a time. A video that takes more than 15 minutes to transfer fails.
 - A post whose answer was lost is marked `unknown` and is never sent again by itself.
 - `service_call` can do whatever the service's API allows. The agent's client asks you first.

@@ -1,4 +1,4 @@
-import { ApiError, call, readLimited, UserError } from "./lib";
+import { ApiError, call, jsonBody, readLimited, UserError } from "./lib";
 
 /** A file to post: `drive:<id>`, a Drive link, or an https URL. Nothing is copied into the gateway. */
 export interface Media {
@@ -138,3 +138,25 @@ export async function driveCreate(google: Authed, name: string, text: string, as
   return (await google(url, init)).json<any>();
 }
 
+/**
+ * Opens an upload into the owner's Drive for a file that is on the agent's computer. Google's answer
+ * is an address that takes this one file and nothing else, so the bytes go straight to Drive and the
+ * agent never holds a token.
+ */
+export async function driveUpload(google: Authed, name: string, mime: string, size: number, folder?: string) {
+  if (!/^(image|video)\/[\w.+-]+$/.test(mime)) throw new UserError(`Only images and videos can be posted, not ${mime}`);
+  const url = "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,mimeType,size";
+  const response = await google(
+    url,
+    jsonBody({ name, mimeType: mime, ...(folder ? { parents: [folder] } : {}) }, { "x-upload-content-type": mime, "x-upload-content-length": String(size) }),
+  );
+  await response.body?.cancel();
+  const address = response.headers.get("location");
+  if (!address?.startsWith("https://www.googleapis.com/")) throw new UserError("Drive did not open an upload");
+  return {
+    upload_url: address,
+    method: "PUT",
+    headers: { "content-type": mime },
+    next: "Send the file's bytes to upload_url, for example: curl -sS -T FILE -H 'content-type: TYPE' 'UPLOAD_URL'. The answer has the file's id: use drive:<id> as media in post. Whoever has this address can fill this one file, so do not write it into a file or a message.",
+  };
+}

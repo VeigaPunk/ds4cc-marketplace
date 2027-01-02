@@ -97,7 +97,7 @@ function transport(c: Connection) {
 
 async function session<T>(c: Connection, use: (client: Client) => Promise<T>): Promise<T> {
   const { identity, http } = transport(c);
-  const client = new Client({ name: "allience-frontier-gateway", version: "0.1.0" }, { versionNegotiation: { mode: "auto" } });
+  const client = new Client({ name: "allience-frontier-gateway", version: "0.2.0" }, { versionNegotiation: { mode: "auto" } });
   try {
     await client.connect(http);
     return await use(client);
