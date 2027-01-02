@@ -15,7 +15,7 @@ import {
 } from "./catalog";
 import * as gmail from "./gmail";
 import { ApiError, base64url, call, type Env, jsonBody, page, random, readLimited, seal, sha256, sign, unseal, UserError } from "./lib";
-import { type Authed, describe, driveCreate, driveRead, driveSearch, type Media, serve } from "./media";
+import { type Authed, describe, driveCreate, driveRead, driveSearch, driveUpload, type Media, serve } from "./media";
 import {
   type Account,
   type AppKeys,
@@ -479,6 +479,8 @@ export class Hub extends DurableObject<Env> {
   driveSearch = (query: string, cursor?: string) => driveSearch(this.authed("google"), query, cursor);
   driveCreate = (name: string, text: string, asDocument: boolean, folder?: string) =>
     driveCreate(this.authed("google"), name, text, asDocument, folder);
+  driveUpload = (name: string, mime: string, size: number, folder?: string) =>
+    driveUpload(this.authed("google"), name, mime, size, folder);
   async driveRead(ref: string, offset: number) {
     const { file, text } = await driveRead(this.authed("google"), ref);
     return text === null
@@ -699,7 +701,7 @@ export class Hub extends DurableObject<Env> {
 export type Method =
   | "accounts" | "saveApp" | "startConnect" | "finishConnect" | "disconnect"
   | "post" | "posts" | "cancelPost" | "keys" | "addKey" | "removeKey" | "tokens" | "ledger"
-  | "gmailSearch" | "gmailThread" | "gmailWrite" | "driveSearch" | "driveRead" | "driveCreate"
+  | "gmailSearch" | "gmailThread" | "gmailWrite" | "driveSearch" | "driveRead" | "driveCreate" | "driveUpload"
   | "services" | "inspect" | "addService" | "refreshService" | "finishService" | "removeService" | "find" | "use";
 
 function https(url: string): string {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { address, discovery, graphqlWrites, openapi, rank, safeHeaders } from "../src/catalog";
 import { mime } from "../src/gmail";
 import { seal, sign, unseal, verify } from "../src/lib";
-import { driveId, type Media, pieces } from "../src/media";
+import { driveId, driveUpload, type Media, pieces } from "../src/media";
 import { needsRefresh } from "../src/providers";
 import { notes, problems, type Target } from "../src/publish";
 
@@ -88,6 +88,37 @@ describe("upload pieces", () => {
     expect(driveId("https://drive.google.com/file/d/1AbC-d_e/view?usp=sharing")).toBe("1AbC-d_e");
     expect(driveId("https://drive.google.com/open?id=xyz")).toBe("xyz");
     expect(driveId("https://example.com/file/d/abc")).toBeNull();
+  });
+});
+
+describe("an upload from the agent's computer", () => {
+  const address = "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=abc";
+  const google = (location?: string) => {
+    const sent: { url: string; init: RequestInit }[] = [];
+    const authed = async (url: string, init: RequestInit = {}) => {
+      sent.push({ url, init });
+      return new Response(null, { headers: location ? { location } : {} });
+    };
+    return { sent, authed };
+  };
+
+  it("opens one Drive upload and hands over its address", async () => {
+    const { sent, authed } = google(address);
+    const answer = await driveUpload(authed, "card.jpg", "image/jpeg", 1234, "folder1");
+    expect(answer.upload_url).toBe(address);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.url).toContain("uploadType=resumable");
+    expect(JSON.parse(sent[0]!.init.body as string)).toEqual({ name: "card.jpg", mimeType: "image/jpeg", parents: ["folder1"] });
+    expect(sent[0]!.init.headers).toMatchObject({ "x-upload-content-type": "image/jpeg", "x-upload-content-length": "1234" });
+  });
+  it("takes only images and videos", async () => {
+    const { sent, authed } = google(address);
+    await expect(driveUpload(authed, "page.html", "text/html", 10)).rejects.toThrow(/Only images and videos/);
+    expect(sent).toHaveLength(0);
+  });
+  it("hands over no address that is not Google's", async () => {
+    await expect(driveUpload(google("https://example.com/up").authed, "a.png", "image/png", 10)).rejects.toThrow(/did not open/);
+    await expect(driveUpload(google().authed, "a.png", "image/png", 10)).rejects.toThrow(/did not open/);
   });
 });
 

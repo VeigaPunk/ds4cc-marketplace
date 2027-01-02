@@ -204,5 +204,6 @@ function server(origin: string): OAuthProvider<Env> {
 }
 
 export default {
-  fetch: (request, env, ctx) => server(new URL(request.url).origin).fetch(request, env, ctx),
+  // The library keeps its helpers on env. A copy per request keeps one address's helpers from answering for another.
+  fetch: (request, env, ctx) => server(new URL(request.url).origin).fetch(request, { ...env }, ctx),
 } satisfies ExportedHandler<Env>;

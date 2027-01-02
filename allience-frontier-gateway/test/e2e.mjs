@@ -146,7 +146,7 @@ await step("the agent lists the tools and reads the status", async () => {
   };
   await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "e2e", version: "0" } });
   const names = (await rpc("tools/list")).tools.map((t) => t.name);
-  for (const name of ["status", "post", "posts", "gmail_search", "gmail_send", "drive_read", "service_find", "service_read", "service_call", "integrations_search"]) {
+  for (const name of ["status", "post", "posts", "media_upload", "gmail_search", "gmail_send", "drive_read", "service_find", "service_read", "service_call", "integrations_search"]) {
     assert.ok(names.includes(name), `tool ${name}`);
   }
   const status = JSON.parse((await rpc("tools/call", { name: "status", arguments: {} })).content[0].text);
@@ -154,6 +154,9 @@ await step("the agent lists the tools and reads the status", async () => {
   const refused = await rpc("tools/call", { name: "post", arguments: { text: "hi", x: {} } });
   assert.equal(refused.isError, true);
   assert.match(refused.content[0].text, /X is not connected/);
+  const page = await rpc("tools/call", { name: "media_upload", arguments: { name: "page.html", mime: "text/html", size: 10 } });
+  assert.equal(page.isError, true);
+  assert.match(page.content[0].text, /Only images and videos/);
   const write = await rpc("tools/call", { name: "service_read", arguments: { service: "xsnap", operation: "POST /api/unpublish" } });
   assert.equal(write.isError, true);
   assert.match(write.content[0].text, /Use service_call/);
